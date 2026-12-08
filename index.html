@@ -254,7 +254,8 @@ $('#bs').onclick=()=>{$('#sla').value=S.sla;$('#sd').showModal()};$('#scx').oncl
 $('#sok').onclick=()=>{S.sla=+$('#sla').value||24;LS.set('dt_sla',S.sla);$('#sd').close();render()};
 $('#sdel').onclick=()=>{if(!S.day||!confirm('Delete the report for '+fd(S.day)+'?'))return;LS.del('dt_r_'+S.day);S.days=S.days.filter(d=>d!==S.day);LS.set('dt_days',S.days);S.day=null;$('#sd').close();render()};
 /* ---------- Google Sheet sync ---------- */
-const SY={url:LS.get('dt_url',''),ts:LS.get('dt_ts',{}),q:{},timer:null,busy:false,iv:null},_set=LS.set,SK=k=>/^dt_(days$|r_|pr$|o_|pd_|po_|x_|cap$|fix$)/.test(k);
+const DEF_URL='https://script.google.com/macros/s/AKfycbwoGiqvZDDXjOHXt5xTsj-V-WST3ebSThRQt4y_Fk4nEyWtUiqlKR6vvw7maHer4qy1/exec';
+const SY={url:LS.get('dt_url','')||DEF_URL,ts:LS.get('dt_ts',{}),q:{},timer:null,busy:false,iv:null},_set=LS.set,SK=k=>/^dt_(days$|r_|pr$|o_|pd_|po_|x_|cap$|fix$)/.test(k);
 const ind=m=>{$('#syb').textContent=m;$('#sst').textContent=m},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 function mark(k){if(SK(k)&&SY.url){SY.ts[k]=Date.now();_set('dt_ts',SY.ts);SY.q[k]=1;clearTimeout(SY.timer);SY.timer=setTimeout(push,1200);ind('Saving…')}}
 LS.set=(k,v)=>{const ok=_set(k,v);mark(k);return ok};
