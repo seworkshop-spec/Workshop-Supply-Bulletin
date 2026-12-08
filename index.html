@@ -50,6 +50,7 @@ tr,.k{break-inside:avoid}.kp{grid-template-columns:repeat(4,1fr);gap:6px}.k b{fo
  <button id="b2">⬆ PR Data</button>
  <button id="bv">☰ View / Edit Data</button>
  <button id="bw">⚠ Wrong Complaint Dashboard</button>
+ <button id="bn">🔌 DT Complaints in No Supply</button>
  <button id="bx" class="x">⬇ Download Excel</button>
  <button id="bp">🖨 Print / PDF</button>
  <button id="bs" title="Settings">⚙</button>
@@ -63,12 +64,14 @@ tr,.k{break-inside:avoid}.kp{grid-template-columns:repeat(4,1fr);gap:6px}.k b{fo
  <label>SLA (hours), used to decide "beyond time" for older slots<br><input type="number" id="sla" min="1" max="200" style="width:100px;margin-top:6px"></label>
  <div class="mu" style="margin-top:8px">STS decides: WITHIN is never counted as beyond time. For BEYOND, earlier slots count it once it is older than the SLA. SLA alone is used only if STS says neither.</div>
  <div style="margin-top:12px"><label>Google Sheet sync link (Apps Script Web App URL)<br><input id="url" style="width:100%;margin-top:6px" placeholder="https://script.google.com/macros/s/.../exec"></label>
- <div class="row"><button id="surl">Connect &amp; sync</button><button id="sdis">Disconnect</button><span class="mu" id="sst"></span></div></div>
+ <div class="row"><button id="surl">Connect &amp; sync</button><button id="sdis">Disconnect</button><button id="slink">Copy public view link</button><span class="mu" id="sst"></span></div></div>
 <div class="row"><button class="p" id="sok">Save</button><button id="sdel" style="color:var(--bad)">Delete this day's report</button><button id="scx">Close</button></div></dialog>
 <dialog id="vd" style="width:min(1000px,96vw)"><div class="row" style="margin:0 0 8px"><h3 style="margin:0;flex:1">View &amp; edit data</h3><button id="vt1" class="p">1912 Complaints</button><button id="vt2">PR Data</button><button id="vt3">Wrong complaints</button><button id="vx">Close</button></div>
  <div class="row" style="margin:0 0 8px"><input id="vq" placeholder="Search complaint no / circle / indent no" style="flex:1;min-width:200px"><span class="mu" id="vc"></span></div>
  <div class="mu" id="vh" style="margin-bottom:6px"></div><div class="sc" style="max-height:58vh;overflow:auto" id="vb"></div></dialog>
 <dialog id="wd" style="width:min(800px,96vw)"><div class="row" style="margin:0 0 10px"><h3 style="margin:0;flex:1">Wrong Complaint Dashboard</h3><select id="wdate" title="Select date"></select><button id="wx">Close</button></div><div class="sc" style="max-height:65vh;overflow:auto" id="wb"></div></dialog>
+<dialog id="nd" style="width:min(1050px,96vw)"><div class="row" style="margin:0 0 8px"><h3 style="margin:0;flex:1">DT Complaints in No Supply</h3><button id="nx">Close</button></div><div class="mu" id="nh" style="margin-bottom:8px"></div><div class="sc" id="ns"></div>
+ <div class="row"><b id="nt" style="flex:1"></b><button id="ne" class="p">⬇ Download Excel</button></div><div class="sc" style="max-height:40vh;overflow:auto;margin-top:8px" id="nl"></div></dialog>
 <div id="toast"></div>
 <script>
 const $=s=>document.querySelector(s),H=36e5,DAY=864e5;
@@ -101,6 +104,8 @@ function cands(s){let t=String(s||'').toUpperCase().replace(/PU/g,'').replace(/O
 const full=s=>String(s==null?'':s).toUpperCase().replace(/\s+/g,'');
 function wrong(n){const m=String(n).match(/^PU(\d{2})(\d{2})(\d{2})\d{5}$/);if(!m)return true;const d=+m[1],mo=+m[2],t=new Date(2000+ +m[3],mo-1,d);return t.getDate()!==d||t.getMonth()!==mo-1}
 const idOf=c=>c.k||c.n;
+const TFBD=/TF\s*BD|T\/F\s*B\/?D|JAL\s*(GA?YA|GA?YI|GA?YE|GAI|GAE)/i;
+function withNS(rec){const m=(S.pr&&S.pr.m)||{},have=new Set(rec.rows.map(idOf));return rec.rows.concat((rec.ns||[]).filter(c=>c.k&&m[c.k]&&!have.has(c.k)))}
 const ZD={VARANASI:['VARANASI','CHANDAULI','GHAZIPUR','JAUNPUR'],AZAMGARH:['AZAMGARH','MAU','BALLIA'],PRAYAGRAJ:['PRAYAGRAJ','ALLAHABAD','KAUSHAMBI','PRATAPGARH','FATEHPUR'],MIRZAPUR:['MIRZAPUR','SONBHADRA','BHADOHI'],GORAKHPUR:['GORAKHPUR','DEORIA','KUSHINAGAR','MAHARAJGANJ'],BASTI:['BASTI','SIDDHARTHNAGAR','SIDDHARTH NAGAR','SANTKABIRNAGAR','SANT KABIR NAGAR','KHALILABAD']};
 function zoneFrom(vals){for(const v of vals){const t=' '+String(v==null?'':v).toUpperCase().replace(/[^A-Z]+/g,' ')+' ';for(const z in ZD)if(t.includes(' '+z+' '))return z;for(const z in ZD)if(ZD[z].some(d=>t.includes(' '+d+' ')))return z}return''}
 const pu=n=>{n=full(n);if(/^\d{11}$/.test(n))return'PU'+n;return n};
@@ -112,15 +117,17 @@ function uniqPR(rows){const m=new Map();for(const r of rows){const id=full(r.i),
 const CAP={VARANASI:131,AZAMGARH:85,PRAYAGRAJ:110,MIRZAPUR:47,GORAKHPUR:50,BASTI:34};
 function capOf(z){const o=LS.get('dt_cap',{});if(o[z]!=null)return o[z];if(!z)return Object.keys(CAP).reduce((t,k)=>t+(o[k]!=null?o[k]:CAP[k]),0);const k=Object.keys(CAP).find(k=>z.startsWith(k));return k?(o[k]!=null?o[k]:CAP[k]):''}
 /* ---------- paste / save ---------- */
-function load1912(R){const t=table(R,{z:['zone'],c:['circle'],r:['registrationdate','entrydate'],k:['complaintno'],s:['sts','complaintstatus'],u:['complaintsubtype','comsubtypename'],x:['closingdate']},['z','c','r','k','s']),ix=t.ix,rows=[],FX=fixes();let mx=0;DF=detectDF(t.rows.map(r=>r[ix.r]));
+function load1912(R){const t=table(R,{z:['zone'],c:['circle'],r:['registrationdate','entrydate'],k:['complaintno'],s:['sts','complaintstatus'],u:['complaintsubtype','comsubtypename'],x:['closingdate']},['z','c','r','k','s']),ix=t.ix,rows=[],NS=[],FX=fixes();let mx=0;DF=detectDF(t.rows.map(r=>r[ix.r]));
  const TC=(R[R.length-t.rows.length-1]||[]).map((h,j)=>/type|category/.test(nz(h))?j:-1).filter(j=>j>=0);if('u' in ix&&!TC.includes(ix.u))TC.push(ix.u);
+ const RC=(R[R.length-t.rows.length-1]||[]).map((h,j)=>/remark/.test(nz(h))?j:-1).filter(j=>j>=0);
  if(!TC.length)throw new Error('Complaint type / sub type column not found, so Distribution Transformer complaints cannot be separated');
- for(const r of t.rows){let n=pu(r[ix.k]);if(!n)continue;const fx=FX['1912|'+n];if(fx)n=fx.now;const k=cands(n)[0]||'';if(!TC.some(j=>/DISTRIBUTION[\s_-]*TRANSFORMER|^\s*DT\s*$/i.test(String(r[j]))))continue;
-  const reg=pdate(r[ix.r]);if(reg==null)continue;mx=Math.max(mx,reg);rows.push({z:String(r[ix.z]).trim().toUpperCase(),c:String(r[ix.c]).trim().toUpperCase(),reg,cl:'x' in ix?pdate(r[ix.x]):null,s:String(r[ix.s]).toUpperCase(),k,n})}
+ for(const r of t.rows){let n=pu(r[ix.k]);if(!n)continue;const fx=FX['1912|'+n];if(fx)n=fx.now;const k=cands(n)[0]||'';const isDT=TC.some(j=>/DISTRIBUTION[\s_-]*TRANSFORMER|^\s*DT\s*$/i.test(String(r[j])));let rm='';
+  if(!isDT){if(!TC.some(j=>/SUPPLY/i.test(String(r[j]))))continue;rm=RC.map(j=>String(r[j]==null?'':r[j]).trim()).filter(v=>TFBD.test(v)).join(' | ').slice(0,200);if(!rm)continue}
+  const reg=pdate(r[ix.r]);if(reg==null)continue;mx=Math.max(mx,reg);(isDT?rows:NS).push({...(isDT?{}:{rm}),z:String(r[ix.z]).trim().toUpperCase(),c:String(r[ix.c]).trim().toUpperCase(),reg,cl:'x' in ix?pdate(r[ix.x]):null,s:String(r[ix.s]).toUpperCase(),k,n})}
  const before=rows.length,U=uniq1912(rows),dup=before-U.length;rows.length=0;for(const c of U)rows.push(c);
- if(!rows.length)throw new Error('No transformer complaints found');const day=ds(mx);
- if(!LS.set('dt_r_'+day,{t:Date.now(),rows}))throw new Error('Could not save (storage full)');
- if(!S.days.includes(day)){S.days.push(day);S.days.sort();LS.set('dt_days',S.days)}S.day=day;S.slot=null;return rows.length+' complaints loaded, '+dup+' duplicates removed. Report for '+fd(day)+' is ready (dates read as '+(DF==='dm'?'day/month':'month/day')+')'}
+ if(!rows.length&&!NS.length)throw new Error('No transformer complaints found');const day=ds(mx);
+ if(!LS.set('dt_r_'+day,{t:Date.now(),rows,ns:uniq1912(NS)}))throw new Error('Could not save (storage full)');
+ if(!S.days.includes(day)){S.days.push(day);S.days.sort();LS.set('dt_days',S.days)}S.day=day;S.slot=null;return (RC.length?uniq1912(NS).length+' No Supply TFBD complaints found. ':'REMARKS COLUMN NOT FOUND. ')+rows.length+' complaints loaded, '+dup+' duplicates removed. Report for '+fd(day)+' is ready (dates read as '+(DF==='dm'?'day/month':'month/day')+')'}
 function buildPR(rows){rows=uniqPR(rows);const map={},ind={};let n=0,bad=0;
  for(const r of rows){const i=r.i;if(!i)continue;const open=!!r.o,dd=r.d?d0(r.d):0,e=ind[i]||(ind[i]=[dd,0]);if(open)e[1]=1;const cs=cands(r.k);if(!cs.length)bad++;
   for(const c of cs){const o=map[c];if(!o)map[c]=[i,dd,open?1:0,open?r.d:0];else if(open){o[2]=1;if(r.d&&(!o[3]||r.d<o[3]))o[3]=r.d}}n++}
@@ -140,7 +147,7 @@ const SL=["10 PM (prev)","10 AM","12 PM","2 PM","4 PM","6 PM","8 PM","10 PM"];
 const zn=z=>{z=String(z).toUpperCase().trim();return z.replace(/[\s\-_.]*\(?\d+\)?\s*$/,'').trim()||z},ca=a=>[a.prev,a.reg,a.prev+a.reg,a.cw,a.cbs,a.cb,a.pw,a.pb,a.prg,a.prp,a.tf,a.n10,a.prg],KEYS=['prev','reg','cw','cbs','cb','pw','pb','prg','prp','tf','n10','opr','o24'],Z=()=>Object.fromEntries(KEYS.map(k=>[k,0])),BASE=['prev','reg','cw','cbs','cb','pw','pb','prg','opr','n10'];
 const fix=a=>{a.tf=a.prg;a.prp=Math.max(0,a.pw+a.pb-a.prg)};
 function calc(rec,T,actual,D,zf,ext){const pr=(S.pr&&S.pr.m)||{},b=new Date(D+'T00:00:00').getTime(),cut=b-2*H,lim=ext?b+5*DAY:T,A={},st={open:0,prp:0,pb:0,opr:0,tf:0};
- for(const c of rec.rows){if(c.reg>T||(zf&&zn(c.z)!==zf))continue;
+ for(const c of withNS(rec)){if(c.reg>T||(zf&&zn(c.z)!==zf))continue;
   const isC=/CLOS|RESOLV/.test(c.s),pv=d0(c.reg)<b,closed=actual?(isC||!!(c.cl&&c.cl<=T)):!!(c.cl&&c.cl<=T);
   if(c.reg>=cut&&c.reg<b){const z0=zn(c.z),w0=c.c.split(/\s+/),d1=(w0.length>1?w0.slice(1).join(' '):w0[0])||'UNKNOWN',q=((A[z0]=A[z0]||{})[d1]=A[z0][d1]||Z());q.n10++}
   if(pv&&(closed||(!c.cl&&isC)))continue; // previous days: only STS pending ones
@@ -172,7 +179,7 @@ function render(){const out=$('#out');
  const PD=LS.get('dt_pd_'+S.day,{});const PO=LS.get('dt_po_'+S.day,{});let DD=0,DO=0;for(const k in PD)if(!S.zf||k.startsWith(S.zf+'|')){DD+=PD[k];DO+=PO[k]||0}
  const pv=new Date(T[0]),sl0='10 PM ('+String(pv.getDate()).padStart(2,'0')+'.'+String(pv.getMonth()+1).padStart(2,'0')+')',slotRows=[];
  SL.forEach((n,i)=>{const nm=i?n:sl0;if(i>0&&!valid[i]){slotRows.push([nm,'–','–','–','–','–']);return}const c=calc(rec,T[i],act(i),S.day,S.zf,i===last).st,e=i>0&&last>0?Math.round(DD*Math.pow(i/last,2)):0,eo=i>0&&last>0?Math.round(DO*Math.pow(i/last,2)):0,tf=Math.max(0,c.tf+e),pp=Math.max(0,c.prp-e);slotRows.push([nm,pp+tf,pp,c.pb,Math.max(0,c.opr+eo),tf])});
- const end=sel===-1?Math.min(rec.t,T[0]+26*H):T[sel],r48=rec.rows.filter(c=>(!S.zf||zn(c.z)===S.zf)&&c.reg<=end&&c.reg>end-2*DAY).length;
+ const end=sel===-1?Math.min(rec.t,T[0]+26*H):T[sel],r48=withNS(rec).filter(c=>(!S.zf||zn(c.z)===S.zf)&&c.reg<=end&&c.reg>end-2*DAY).length;
  let auto24=0;zs.forEach(z=>{for(const d in R.A[z])auto24+=Math.min(R.A[z][d].o24,R.A[z][d].opr)});
  const man=(k,v)=>x[k+'|'+S.zf+'|'+sel]??v,m={r48,pend:man('pend',tt.opr),o24:man('o24',auto24),rd:x.rd,rc:capOf(S.zf)};
  LAST={A:R.A,tt,zs,lbl,slotRows,m,base};
@@ -252,7 +259,7 @@ const ind=m=>{$('#syb').textContent=m;$('#sst').textContent=m},hhmm=()=>new Date
 function mark(k){if(SK(k)&&SY.url){SY.ts[k]=Date.now();_set('dt_ts',SY.ts);SY.q[k]=1;clearTimeout(SY.timer);SY.timer=setTimeout(push,1200);ind('Saving…')}}
 LS.set=(k,v)=>{const ok=_set(k,v);mark(k);return ok};
 LS.del=k=>{try{localStorage.removeItem(k)}catch(e){}mark(k)};
-async function push(){const keys=Object.keys(SY.q);if(!keys.length||!SY.url)return;SY.q={};
+async function push(){const keys=Object.keys(SY.q);if(!keys.length||!SY.url||VIEW)return;SY.q={};
  try{const items=keys.map(k=>{let v=localStorage.getItem(k);v=v==null?null:JSON.parse(v);if(k==='dt_pr'&&v)v={rows:v.rows||[]};return{k,v,t:SY.ts[k]}});
   const r=await fetch(SY.url,{method:'POST',body:JSON.stringify({action:'set',items})}).then(r=>r.json());if(!r.ok)throw new Error(r.error||'failed');ind('Synced '+hhmm())}
  catch(e){keys.forEach(k=>SY.q[k]=1);ind('Sync error: '+e.message)}}
@@ -268,6 +275,11 @@ function startSync(){clearInterval(SY.iv);if(SY.url){pull(true);SY.iv=setInterva
 $('#surl').onclick=()=>{const u=$('#url').value.trim();if(!/^https:\/\/script\.google\.com\/.+\/exec/.test(u)){$('#sst').textContent='Paste the Web App URL ending with /exec';return}SY.url=u;_set('dt_url',u);ind('Connecting…');startSync()};
 $('#sdis').onclick=()=>{SY.url='';_set('dt_url','');clearInterval(SY.iv);ind('Disconnected')};
 const _bs=$('#bs').onclick;$('#bs').onclick=()=>{$('#url').value=SY.url;_bs()};
+const HP=new URLSearchParams((typeof location!=='undefined'?location.hash:'').slice(1));
+if(/^https:\/\/script\.google\.com\/.+\/exec$/.test(HP.get('sync')||'')){SY.url=HP.get('sync');_set('dt_url',SY.url);_set('dt_view',true);SY.ts={};_set('dt_ts',{})}
+var VIEW=LS.get('dt_view',false);
+if(VIEW)for(const q of['#b1','#b2','#bv','#bs'])$(q).style.display='none';
+$('#slink').onclick=()=>{if(!SY.url)return toast('Connect Google Sheet sync first');const l=location.href.split('#')[0]+'#sync='+encodeURIComponent(SY.url);if(navigator.clipboard)navigator.clipboard.writeText(l).then(()=>toast('Link copied'),()=>prompt('Copy this link',l));else prompt('Copy this link',l)};
 startSync();
 
 /* ---------- wrong complaints ---------- */
@@ -285,6 +297,23 @@ function renderW(){const F=fixes(),P=wrongList(),seen=new Set(P.map(e=>e.key));
  for(const e of all){if(v&&e.d!==v)continue;const a=Zs[e.z]||(Zs[e.z]=[0,0,0]),j=e.ok?1:2;a[0]++;a[j]++;T[0]++;T[j]++}
  $('#wb').innerHTML='<table><tr><th>Zone</th><th>Wrong complaints</th><th>Corrected</th><th>Correction pending</th></tr>'+Object.keys(Zs).sort().map(z=>row([z].concat(Zs[z]))).join('')+row(['TOTAL'].concat(T),' class="g"')+'</table>'}
 $('#bw').onclick=()=>{$('#wd').showModal();renderW()};$('#wx').onclick=()=>$('#wd').close();$('#wdate').onchange=renderW;
+
+/* ---------- DT complaints in No Supply ---------- */
+const NH=['Complaint No','Zone','Circle','Registered','Status','PR Number','Remarks'],NC=['Pending within time','Pending beyond time','Closed within time','Closed beyond time','Total complaints'];
+let NSEL=['',4];
+const ncat=c=>(/CLOS|RESOLV/.test(c.s)?2:0)+(/BEYOND/.test(c.s)?1:0);
+function nsRows(){const rec=S.day&&LS.get('dt_r_'+S.day,null);return((rec&&rec.ns)||[]).filter(c=>!S.zf||zn(c.z)===S.zf)}
+function nsList(){const m=(S.pr&&S.pr.m)||{};return nsRows().filter(c=>(!NSEL[0]||zn(c.z)===NSEL[0])&&(NSEL[1]===4||ncat(c)===NSEL[1])).map(c=>[num1912(c),zn(c.z),c.c,fdt(c.reg),(ncat(c)>1?'CLOSED ':'PENDING ')+(ncat(c)%2?'BEYOND':'WITHIN'),m[c.k]?String(m[c.k][0]):'',c.rm||''])}
+function renderN(){const Zs={},T=[0,0,0,0,0];for(const c of nsRows()){const z=zn(c.z),a=Zs[z]||(Zs[z]=[0,0,0,0,0]),j=ncat(c);a[j]++;a[4]++;T[j]++;T[4]++}
+ const tr=(n,z,a,f)=>'<tr'+(f||'')+'><td>'+esc(n)+'</td>'+a.map((v,j)=>'<td data-z="'+esc(z)+'" data-j="'+j+'" style="cursor:pointer;text-decoration:underline">'+v+'</td>').join('')+'</tr>';
+ $('#nh').textContent=(S.day?'Report day '+fd(S.day)+'. ':'')+'No Supply complaints with TFBD / jal gaya in remarks. Click a number to see the list.';
+ $('#ns').innerHTML='<table><tr><th>Zone</th>'+NC.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+Object.keys(Zs).sort().map(z=>tr(z,z,Zs[z])).join('')+tr('TOTAL','',T,' class="g"')+'</table>';
+ const L=nsList();$('#nt').textContent=(NSEL[0]||'All zones')+' · '+NC[NSEL[1]]+' ('+L.length+')';
+ $('#nl').innerHTML='<table><tr>'+NH.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+L.slice(0,500).map(r=>row(r.map((v,i)=>i?esc(v):v))).join('')+'</table>'}
+$('#bn').onclick=()=>{NSEL=['',4];$('#nd').showModal();renderN()};$('#nx').onclick=()=>$('#nd').close();
+$('#ns').onclick=e=>{const d=e.target.dataset;if(d&&d.j!=null){NSEL=[d.z,+d.j];renderN()}};
+$('#ne').onclick=()=>{const L=nsList();if(!L.length)return toast('No complaints to download');if(typeof XLSX==='undefined')return toast('Excel library could not load');
+ const ws=XLSX.utils.aoa_to_sheet([NH].concat(L)),wb=XLSX.utils.book_new();ws['!cols']=[18,14,22,16,18,16,60].map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,ws,'No Supply DT');XLSX.writeFile(wb,'DT_NoSupply_'+S.day+'.xlsx')};
 
 /* ---------- view & edit data ---------- */
 let VT=1;const fdt=t=>t?new Date(t).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'–',STO=['PENDING WITHIN','PENDING BEYOND','CLOSED WITHIN','CLOSED BEYOND'];
