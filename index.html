@@ -61,7 +61,7 @@ tr,.k{break-inside:avoid}.kp{grid-template-columns:repeat(4,1fr);gap:6px}.k b{fo
  <div class="row"><button class="p" id="ok">Save</button><button id="cx">Close</button><span id="msg" class="mu"></span></div></dialog>
 <dialog id="sd"><h3 style="margin:0 0 8px">Settings</h3>
  <label>SLA (hours), used to decide "beyond time" for older slots<br><input type="number" id="sla" min="1" max="200" style="width:100px;margin-top:6px"></label>
- <div class="mu" style="margin-top:8px">For the latest slot, the real STS value (PENDING BEYOND / CLOSED BEYOND) is used.</div>
+ <div class="mu" style="margin-top:8px">A pending complaint is beyond time when it is older than the SLA at the report time, or (latest slot) its STS says BEYOND.</div>
  <div style="margin-top:12px"><label>Google Sheet sync link (Apps Script Web App URL)<br><input id="url" style="width:100%;margin-top:6px" placeholder="https://script.google.com/macros/s/.../exec"></label>
  <div class="row"><button id="surl">Connect &amp; sync</button><button id="sdis">Disconnect</button><span class="mu" id="sst"></span></div></div>
 <div class="row"><button class="p" id="sok">Save</button><button id="sdel" style="color:var(--bad)">Delete this day's report</button><button id="scx">Close</button></div></dialog>
@@ -111,7 +111,9 @@ const CAP={VARANASI:131,AZAMGARH:85,PRAYAGRAJ:110,MIRZAPUR:47,GORAKHPUR:50,BASTI
 function capOf(z){const o=LS.get('dt_cap',{});if(o[z]!=null)return o[z];if(!z)return Object.keys(CAP).reduce((t,k)=>t+(o[k]!=null?o[k]:CAP[k]),0);const k=Object.keys(CAP).find(k=>z.startsWith(k));return k?(o[k]!=null?o[k]:CAP[k]):''}
 /* ---------- paste / save ---------- */
 function load1912(R){const t=table(R,{z:['zone'],c:['circle'],r:['registrationdate','entrydate'],k:['complaintno'],s:['sts','complaintstatus'],u:['complaintsubtype','comsubtypename'],x:['closingdate']},['z','c','r','k','s']),ix=t.ix,rows=[],FX=fixes();let mx=0;DF=detectDF(t.rows.map(r=>r[ix.r]));
- for(const r of t.rows){let n=pu(r[ix.k]);if(!n)continue;const fx=FX['1912|'+n];if(fx)n=fx.now;const k=cands(n)[0]||'';if('u' in ix&&!/^(DISTRIBUTION TRANSFORMER|DT)$/i.test(String(r[ix.u]).trim()))continue;
+ const TC=(R[R.length-t.rows.length-1]||[]).map((h,j)=>/type|category/.test(nz(h))?j:-1).filter(j=>j>=0);if('u' in ix&&!TC.includes(ix.u))TC.push(ix.u);
+ if(!TC.length)throw new Error('Complaint type / sub type column not found, so Distribution Transformer complaints cannot be separated');
+ for(const r of t.rows){let n=pu(r[ix.k]);if(!n)continue;const fx=FX['1912|'+n];if(fx)n=fx.now;const k=cands(n)[0]||'';if(!TC.some(j=>/DISTRIBUTION[\s_-]*TRANSFORMER|^\s*DT\s*$/i.test(String(r[j]))))continue;
   const reg=pdate(r[ix.r]);if(reg==null)continue;mx=Math.max(mx,reg);rows.push({z:String(r[ix.z]).trim().toUpperCase(),c:String(r[ix.c]).trim().toUpperCase(),reg,cl:'x' in ix?pdate(r[ix.x]):null,s:String(r[ix.s]).toUpperCase(),k,n})}
  const before=rows.length,U=uniq1912(rows),dup=before-U.length;rows.length=0;for(const c of U)rows.push(c);
  if(!rows.length)throw new Error('No transformer complaints found');const day=ds(mx);
@@ -137,7 +139,7 @@ function calc(rec,T,actual,D,zf,ext){const pr=(S.pr&&S.pr.m)||{},b=new Date(D+'T
   const isC=/CLOS|RESOLV/.test(c.s),pv=d0(c.reg)<b,closed=actual?(isC||!!(c.cl&&c.cl<=T)):!!(c.cl&&c.cl<=T);
   if(c.reg>=cut&&c.reg<b){const z0=zn(c.z),w0=c.c.split(/\s+/),d1=(w0.length>1?w0.slice(1).join(' '):w0[0])||'UNKNOWN',q=((A[z0]=A[z0]||{})[d1]=A[z0][d1]||Z());q.n10++}
   if(pv&&(closed||(!c.cl&&isC)))continue; // previous days: only STS pending ones
-  const bey=closed?(/BEYOND/.test(c.s)||(!/WITHIN/.test(c.s)&&!!c.cl&&(c.cl-c.reg)/H>S.sla)):(actual?/BEYOND/.test(c.s):(T-c.reg)/H>S.sla);
+  const bey=closed?(/BEYOND/.test(c.s)||(!/WITHIN/.test(c.s)&&!!c.cl&&(c.cl-c.reg)/H>S.sla)):((actual&&/BEYOND/.test(c.s))||((isFinite(T)?T:rec.t)-c.reg)/H>S.sla);
   const z=zn(c.z),w=c.c.split(/\s+/),dn=(w.length>1?w.slice(1).join(' '):w[0])||'UNKNOWN',a=((A[z]=A[z]||{})[dn]=A[z][dn]||Z());
   pv?a.prev++:a.reg++;
   if(closed){bey?a.cb++:a.cw++;continue}
