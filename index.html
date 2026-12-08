@@ -109,7 +109,7 @@ function wrong(n){const m=String(n).match(/^PU(\d{2})(\d{2})(\d{2})\d{5}$/);if(!
 const idOf=c=>c.k||c.n;
 const clean=v=>String(v==null?'':v).replace(/(&#x?[0-9A-Fa-f]+;|_x000D_|xA;)/g,' ').replace(/\s+/g,' ').trim();
 const TFBD=/TF\s*BD|T\/F\s*B\/?D|JAL\s*(GA?YA|GA?YI|GA?YE|GAI|GAE)/i;
-function withNS(rec){const m=(S.pr&&S.pr.m)||{},have=new Set(rec.rows.map(idOf));return rec.rows.concat((rec.ns||[]).filter(c=>c.k&&m[c.k]&&!have.has(c.k)))}
+function withNS(rec){const m=(S.pr&&S.pr.m)||{},have=new Set(rec.rows.map(idOf));return rec.rows.concat((rec.ns||[]).filter(c=>c.k&&m[c.k]&&!have.has(c.k)).map(c=>({...c,nsf:1})))}
 const ZD={VARANASI:['VARANASI','CHANDAULI','GHAZIPUR','JAUNPUR'],AZAMGARH:['AZAMGARH','MAU','BALLIA'],PRAYAGRAJ:['PRAYAGRAJ','ALLAHABAD','KAUSHAMBI','PRATAPGARH','FATEHPUR'],MIRZAPUR:['MIRZAPUR','SONBHADRA','BHADOHI'],GORAKHPUR:['GORAKHPUR','DEORIA','KUSHINAGAR','MAHARAJGANJ'],BASTI:['BASTI','SIDDHARTHNAGAR','SIDDHARTH NAGAR','SANTKABIRNAGAR','SANT KABIR NAGAR','KHALILABAD']};
 function zoneFrom(vals){for(const v of vals){const t=' '+String(v==null?'':v).toUpperCase().replace(/[^A-Z]+/g,' ')+' ';for(const z in ZD)if(t.includes(' '+z+' '))return z;for(const z in ZD)if(ZD[z].some(d=>t.includes(' '+d+' ')))return z}return''}
 const pu=n=>{n=full(n);if(/^\d{11}$/.test(n))return'PU'+n;return n};
@@ -335,9 +335,9 @@ $('#wb').onclick=e=>{const x=e.target.dataset;if(!x||x.j==null)return;const v=$(
 $('#bw').onclick=()=>{$('#wd').showModal();renderW()};$('#wx').onclick=()=>$('#wd').close();$('#wdate').onchange=renderW;
 
 /* ---------- click a number: list + Excel ---------- */
-const CH=['Complaint No','Zone','Circle','Division','Substation Name','Consumer Address','Registered','Status','PR Number','Remarks'];
+const CH=['Complaint No','Zone','Circle','Division','Substation Name','Consumer Address','Registered','Status','PR Number','Remarks','Complaint Type'];
 const stat=c=>(/CLOS|RESOLV/.test(c.s)?'CLOSED':'PENDING')+(/BEYOND/.test(c.s)?' BEYOND':/WITHIN/.test(c.s)?' WITHIN':'');
-const crow=c=>{const e=((S.pr&&S.pr.m)||{})[c.k];return Object.assign([num1912(c),zn(c.z),c.c,c.dv||'',c.ss||'',c.ad||'',fdt(c.reg),stat(c),e?String(e[0]):'',c.rm||''],{id:idOf(c)})};
+const crow=c=>{const e=((S.pr&&S.pr.m)||{})[c.k];return Object.assign([num1912(c),zn(c.z),c.c,c.dv||'',c.ss||'',c.ad||'',fdt(c.reg),stat(c),e?String(e[0]):'',c.rm||'',c.nsf?'No Supply':'Distribution Transformer'],{id:idOf(c)})};
 const cell=(h,r,v,i)=>{if(h===CH&&i===7){const cur=(/CLOS/.test(v)?'CLOSED':'PENDING')+' '+(/BEYOND/.test(v)?'BEYOND':'WITHIN');return'<td><select data-e="s">'+opt(STO,cur)+'</select></td>'}
  if(h===CH&&i===8&&!v&&!/CLOS/.test(r[7]))return'<td><input data-e="p" placeholder="Enter PR number" style="width:140px"></td>';return'<td>'+esc(v)+'</td>'};
 const tbl=(h,L)=>'<table><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+L.slice(0,500).map((r,n)=>'<tr data-n="'+n+'">'+r.map((v,i)=>cell(h,r,v,i)).join('')+'</tr>').join('')+'</table>';
@@ -379,11 +379,12 @@ $('#out').addEventListener('click',e=>{const t=e.target,x=t.dataset||{};if(t.id=
 const NC=['Pending within time','Pending beyond time','Closed within time','Closed beyond time','Total complaints'];
 let NSEL=['',4];
 const ncat=c=>(/CLOS|RESOLV/.test(c.s)?2:0)+(/BEYOND/.test(c.s)?1:0);
-function nsRows(){const rec=S.day&&LS.get('dt_r_'+S.day,null);return((rec&&rec.ns)||[]).filter(c=>!S.zf||zn(c.z)===S.zf)}
+function nsRows(){const rec=S.day&&LS.get('dt_r_'+S.day,null);return((rec&&rec.ns)||[]).filter(c=>!S.zf||zn(c.z)===S.zf).map(c=>({...c,nsf:1}))}
 function nsList(){return nsRows().filter(c=>(!NSEL[0]||zn(c.z)===NSEL[0])&&(NSEL[1]===4||ncat(c)===NSEL[1])).map(crow)}
 function renderN(){const Zs={},T=[0,0,0,0,0];for(const c of nsRows()){const z=zn(c.z),a=Zs[z]||(Zs[z]=[0,0,0,0,0]),j=ncat(c);a[j]++;a[4]++;T[j]++;T[4]++}
  const tr=(n,z,a,f)=>'<tr'+(f||'')+'><td>'+esc(n)+'</td>'+a.map((v,j)=>'<td data-z="'+esc(z)+'" data-j="'+j+'" style="cursor:pointer;text-decoration:underline">'+v+'</td>').join('')+'</tr>';
- $('#nh').textContent=(S.day?'Report day '+fd(S.day)+'. ':'')+'No Supply complaints with TFBD / jal gaya in remarks. Click a number to see the list.';
+ const r0=S.day&&LS.get('dt_r_'+S.day,null);
+ $('#nh').textContent=(r0&&!r0.ns?'THIS DATA HAS NO NO-SUPPLY COMPLAINTS SAVED: UPLOAD THE 1912 SHEET AGAIN. ':'')+(S.day?'Report day '+fd(S.day)+'. ':'')+'No Supply complaints with TFBD / jal gaya in remarks. Click a number to see the list.';
  $('#ns').innerHTML='<table><tr><th>Zone</th>'+NC.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+Object.keys(Zs).sort().map(z=>tr(z,z,Zs[z])).join('')+tr('TOTAL','',T,' class="g"')+'</table>';
  const L=nsList();$('#nt').textContent=(NSEL[0]||'All zones')+' · '+NC[NSEL[1]]+' ('+L.length+')';
  $('#nl').innerHTML=tbl(CH,L)}
