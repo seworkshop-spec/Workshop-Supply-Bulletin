@@ -171,7 +171,7 @@ function calc(rec,T,actual,D,zf,ext){const pr=(S.pr&&S.pr.m)||{},b=new Date(D+'T
   it.f.push(e&&e[1]<=lim?'prg':'prp');if(e&&e[1]<=lim){if(e[2]){it.f.push('opr');if(e[3]&&(isFinite(T)?T:Date.now())-e[3]>DAY)it.f.push('o24')}a.tf++;a.prg++;st.tf++;if(e[2]){a.opr++;st.opr++;if(e[3]&&(isFinite(T)?T:Date.now())-e[3]>DAY)a.o24++}}else{a.prp++;st.prp++}}
  return{A,st,L}}
 const okey=()=>'dt_o_'+S.day+'_'+S.sel;
-function applyO(A){const O=LS.get(okey(),{});for(const z in A)for(const d in A[z]){const o=O[z+'|'+d];if(o){Object.assign(A[z][d],o);fix(A[z][d])}}}
+function applyO(A){const O=LS.get(okey(),{});for(const z in A)for(const d in A[z]){const o=O[z+'|'+d];if(o){const q={...o};delete q.prg;delete q.opr;Object.assign(A[z][d],q);fix(A[z][d])}}}
 function kpl(t,m){return[['Previous days pending',t.prev,'C'],['Registered',t.reg,'D'],['Total',t.prev+t.reg,'E'],['Closed within time',t.cw,'F','g'],['Closed beyond time',t.cb,'G'],['Pending within time',t.pw,'H'],['Pending beyond time',t.pb,'I','r'],['PR generated',t.prg,'J'],['PR pending',t.prp,'K'],['No. T/F damage',t.tf,'L'],['Not in 10pm report',t.n10,'M'],['Transformers damaged',t.prg,'J'],['Prs created',t.tf,'L'],['Prs open',t.opr],['Workshop PR pending',m.pend,0,'','pend'],['Workshop PR pending over 24hrs',m.o24,0,'','o24'],['Complaints received 48hrs',m.r48],['Pending ageing report total',t.pw+t.pb,'H+I'],['Repaired derived',m.rd,0,'','rd'],['Repairing capacity',m.rc,0,'','rc']]}
 const row=(a,f)=>'<tr'+(f||'')+'>'+a.map((v,i)=>'<td>'+(i?v:esc(v))+'</td>').join('')+'</tr>';
 let LAST=null;
@@ -188,7 +188,7 @@ function render(){const out=$('#out');
  const R=sel===-1?calc(rec,Infinity,true,S.day,S.zf,1):calc(rec,T[sel],act(sel),S.day,S.zf,sel===last);const base={};for(const z in R.A)for(const d in R.A[z])base[z+'|'+d]=[R.A[z][d].prg,R.A[z][d].opr];applyO(R.A);
  const zs=Object.keys(R.A).sort(),tt=Z();zs.forEach(z=>{for(const d in R.A[z])for(const k of KEYS)tt[k]+=R.A[z][d][k]});
  const lbl=sel===-1?'Latest':SL[sel],pr=S.pr||{pend:0,o24:0},x=LS.get('dt_x_'+S.day,{});
- const PD=LS.get('dt_pd_'+S.day,{});const PO=LS.get('dt_po_'+S.day,{});let DD=0,DO=0;for(const k in PD)if(!S.zf||k.startsWith(S.zf+'|')){DD+=PD[k];DO+=PO[k]||0}
+ const PD=LS.get('dt_pd_'+S.day,{});const PO=LS.get('dt_po_'+S.day,{});let DD=0,DO=0;for(const k in PD)if(!S.zf||k.startsWith(S.zf+'|')){DD+=0;DO+=0}
  const pv=new Date(T[0]),sl0='10 PM ('+String(pv.getDate()).padStart(2,'0')+'.'+String(pv.getMonth()+1).padStart(2,'0')+')',slotRows=[];
  SL.forEach((n,i)=>{const nm=i?n:sl0;if(i>0&&!valid[i]){slotRows.push([nm,'–','–','–','–','–']);return}const c=calc(rec,T[i],act(i),S.day,S.zf,i===last).st,e=i>0&&last>0?Math.round(DD*Math.pow(i/last,2)):0,eo=i>0&&last>0?Math.round(DO*Math.pow(i/last,2)):0,tf=Math.max(0,c.tf+e),pp=Math.max(0,c.prp-e);slotRows.push([nm,pp+tf,pp,c.pb,Math.max(0,c.opr+eo),tf])});
  const end=sel===-1?Math.min(rec.t,T[0]+26*H):T[sel],r48=withNS(rec).filter(c=>(!S.zf||zn(c.z)===S.zf)&&c.reg<=end&&c.reg>end-2*DAY).length;
@@ -200,7 +200,7 @@ function render(){const out=$('#out');
  const cells=ca;let dist='';
  zs.forEach(z=>{dist+='<tr class="z"><td colspan="15">'+esc(z)+'</td></tr>';const zt=Z();
   Object.keys(R.A[z]).sort((p,q)=>(R.A[z][q].prev+R.A[z][q].reg)-(R.A[z][p].prev+R.A[z][p].reg)).forEach(d=>{const a=R.A[z][d];for(const k of KEYS)zt[k]+=a[k];
-   dist+='<tr><td>'+esc(d)+'</td>'+ed(z,d,'prev',a.prev)+ed(z,d,'reg',a.reg)+'<td>'+(a.prev+a.reg)+'</td>'+ed(z,d,'cw',a.cw)+ed(z,d,'cbs',a.cbs)+ed(z,d,'cb',a.cb)+ed(z,d,'pw',a.pw)+ed(z,d,'pb',a.pb)+ed(z,d,'prg',a.prg)+'<td>'+a.prp+'</td><td>'+a.tf+'</td>'+ed(z,d,'n10',a.n10)+'<td>'+a.prg+'</td>'+ed(z,d,'opr',a.opr)+'</tr>'});
+   dist+='<tr><td>'+esc(d)+'</td>'+ed(z,d,'prev',a.prev)+ed(z,d,'reg',a.reg)+'<td>'+(a.prev+a.reg)+'</td>'+ed(z,d,'cw',a.cw)+ed(z,d,'cbs',a.cbs)+ed(z,d,'cb',a.cb)+ed(z,d,'pw',a.pw)+ed(z,d,'pb',a.pb)+'<td>'+a.prg+'</td>'+'<td>'+a.prp+'</td><td>'+a.tf+'</td>'+ed(z,d,'n10',a.n10)+'<td>'+a.prg+'</td>'+'<td>'+a.opr+'</td>'+'</tr>'});
   dist+=row([z+' Total'].concat(cells(zt),[zt.opr]),' class="t"')});
  dist+=row(['TOTAL'].concat(cells(tt),[tt.opr]),' class="g"');
  out.innerHTML='<div class="card"><h2>'+(S.zf||'PUVVNL')+' TOTAL<span>Transformer Replacement Demand (DT damage &amp; PR pendency) · '+lbl+'</span></h2><div class="kp">'
