@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DT Complaint Report</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<style>
+:root{--bg:#f1f4f9;--card:#fff;--tx:#172033;--mu:#64748b;--bd:#e2e8f0;--pr:#1d4ed8;--prt:#fff;--hd:#eaf0fb;--ok:#0f9d6b;--bad:#d64545;--zn:#1e3a8a;--sh:0 1px 3px rgba(15,23,42,.08);color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1320;--card:#161e2e;--tx:#e6ecf7;--mu:#94a3b8;--bd:#263250;--pr:#6b9bff;--prt:#0a1020;--hd:#1c2842;--zn:#27458f;--sh:none;color-scheme:dark}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#12296b;z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:linear-gradient(120deg,#12296b,#1d4ed8);color:#fff;padding:12px 18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+h1{font-size:18px;margin:0;flex:1 1 220px}h1 small{display:block;font-weight:400;opacity:.8;font-size:12px}
+select,button,input{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:7px 12px}
+button{cursor:pointer}header button,header select{border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.14);color:#fff}header option{color:#172033}
+header button.x{background:#fff;color:#12296b;font-weight:700}
+main{max-width:1200px;margin:0 auto;padding:16px}
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}.pills button{border-radius:999px;padding:6px 14px;font-size:13px}.pills .on{background:var(--pr);color:var(--prt);border-color:var(--pr);font-weight:600}.pills .off{opacity:.4}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:18px;box-shadow:var(--sh)}
+.card h2{font-size:16px;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.card h2 span{color:var(--mu);font-weight:400;font-size:12px}
+.sc{overflow-x:auto;border-radius:10px;border:1px solid var(--bd)}table{border-collapse:collapse;width:100%;font-size:13px}
+th{background:var(--hd);color:var(--pr);font-weight:600;padding:8px;text-align:center;border-bottom:1px solid var(--bd);font-size:12px}
+td{padding:7px 8px;border-bottom:1px solid var(--bd);text-align:center}td:first-child,th:first-child{text-align:left;white-space:nowrap}
+tr.z td{background:var(--zn);color:#fff;font-weight:700;text-align:left}tr.t td{background:var(--hd);font-weight:700}tr.g td{background:#12296b;color:#fff;font-weight:700}
+td.ed{cursor:text;background:rgba(29,78,216,.04)}td.ed:focus{outline:2px solid var(--pr);background:var(--card)}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}@media(max-width:760px){.kp{grid-template-columns:repeat(2,1fr)}}
+.k{background:var(--hd);border-radius:12px;padding:10px 12px;border-left:4px solid var(--pr)}.k b{display:block;font-size:24px;margin-top:2px}.k span{color:var(--mu);font-size:12px}
+.k.r{border-color:var(--bad)}.k.r b{color:var(--bad)}.k.g{border-color:var(--ok)}.k.g b{color:var(--ok)}.k.in{border-style:dashed;border-left-style:solid;border-color:#d97706}.k input{width:100%;margin-top:4px;font-weight:700;font-size:16px}
+.mu{color:var(--mu);font-size:12px}.sm{padding:5px 10px;font-size:12px}
+dialog{border:1px solid var(--bd);border-radius:16px;background:var(--card);color:var(--tx);width:min(640px,94vw);padding:18px}dialog::backdrop{background:rgba(0,0,0,.5)}
+textarea{width:100%;height:200px;font:12px monospace;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}button.p{background:var(--pr);color:var(--prt);border-color:var(--pr);font-weight:600}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:20;display:none;max-width:90vw}
+.empty{text-align:center;color:var(--mu);padding:50px 10px;line-height:2}
+</style></head><body>
+<header>
+ <h1>⚡ DT Complaint Report<small id="sub">Automatic report from 1912 + PR data</small></h1>
+ <span id="syb" style="font-size:12px;opacity:.85"></span>
+ <select id="zf" title="Select zone"><option value="">PUVVNL</option></select>
+ <select id="day" title="Select date"></select>
+ <button id="b1">⬆ 1912 Complaints</button>
+ <button id="b2">⬆ PR Data</button>
+ <button id="bv">☰ View / Edit Data</button>
+ <button id="bx" class="x">⬇ Download Excel</button>
+ <button id="bs" title="Settings">⚙</button>
+</header>
+<main><div class="pills" id="pills"></div><div id="out"></div></main>
+<dialog id="dlg"><h3 id="dt" style="margin:0 0 6px"></h3><div class="mu" id="dh"></div>
+ <textarea id="ta" placeholder="Copy from Excel and paste here (with header row)"></textarea>
+ <div class="row"><input type="file" id="fi" accept=".xlsx,.xls,.csv"><span class="mu">or choose a file</span></div>
+ <div class="row"><button class="p" id="ok">Save</button><button id="cx">Close</button><span id="msg" class="mu"></span></div></dialog>
+<dialog id="sd"><h3 style="margin:0 0 8px">Settings</h3>
+ <label>SLA (hours), used to decide "beyond time" for older slots<br><input type="number" id="sla" min="1" max="200" style="width:100px;margin-top:6px"></label>
+ <div class="mu" style="margin-top:8px">For the latest slot, the real STS value (PENDING BEYOND / CLOSED BEYOND) is used.</div>
+ <div style="margin-top:12px"><label>Google Sheet sync link (Apps Script Web App URL)<br><input id="url" style="width:100%;margin-top:6px" placeholder="https://script.google.com/macros/s/.../exec"></label>
+ <div class="row"><button id="surl">Connect &amp; sync</button><button id="sdis">Disconnect</button><span class="mu" id="sst"></span></div></div>
+<div class="row"><button class="p" id="sok">Save</button><button id="sdel" style="color:var(--bad)">Delete this day's report</button><button id="scx">Close</button></div></dialog>
+<dialog id="vd" style="width:min(1000px,96vw)"><div class="row" style="margin:0 0 8px"><h3 style="margin:0;flex:1">View &amp; edit data</h3><button id="vt1" class="p">1912 Complaints</button><button id="vt2">PR Data</button><button id="vx">Close</button></div>
+ <div class="row" style="margin:0 0 8px"><input id="vq" placeholder="Search complaint no / circle / indent no" style="flex:1;min-width:200px"><span class="mu" id="vc"></span></div>
+ <div class="mu" id="vh" style="margin-bottom:6px"></div><div class="sc" style="max-height:58vh;overflow:auto" id="vb"></div></dialog>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),H=36e5,DAY=864e5;
+const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const nz=s=>String(s==null?'':s).toLowerCase().replace(/[^a-z0-9]/g,'');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MON={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+let S={zf:LS.get('dt_zf',''),sel:-1,days:LS.get('dt_days',[]),day:null,slot:null,sla:LS.get('dt_sla',24),pr:LS.get('dt_pr',null),rec:null,kind:null};
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',3500)}
+function tsv(t){const R=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"'&&c==='')q=true;else if(ch==='\t'){r.push(c);c=''}else if(ch==='\n'){r.push(c);R.push(r);r=[];c=''}else if(ch!=='\r')c+=ch}if(c!==''||r.length){r.push(c);R.push(r)}return R}
+function table(R,want,req){for(let i=0;i<Math.min(30,R.length);i++){const h=R[i].map(nz),ix={};for(const k in want){const j=h.findIndex(x=>want[k].includes(x));if(j>=0)ix[k]=j}if(req.every(k=>k in ix))return{rows:R.slice(i+1),ix}}throw new Error('Required columns not found: '+req.join(', '))}
+let DF=null;
+function detectDF(a){let ar=[];for(const v of a){const m=String(v==null?'':v).trim().match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})/);if(m)ar.push([+m[1],+m[2],+m[3]<100?2000+ +m[3]:+m[3]])}
+ if(!ar.length)return null;if(ar.some(x=>x[0]>12))return'dm';if(ar.some(x=>x[1]>12))return'md';
+ const mx=f=>Math.max(...ar.map(x=>f(x))),md=mx(x=>new Date(x[2],x[0]-1,x[1]).getTime()),dm=mx(x=>new Date(x[2],x[1]-1,x[0]).getTime()),lim=Date.now()+DAY,a1=md<=lim,a2=dm<=lim;
+ if(a1&&a2)return md>=dm?'md':'dm';return a2&&!a1?'dm':'md'}
+function pdate(v){if(v==null||v==='')return null;if(v instanceof Date)return v.getTime();let s=String(v).trim();
+ if(/^\d{5}(\.\d+)?$/.test(s)){const d=new Date(Math.round((+s-25569)*DAY));return new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),d.getUTCHours(),d.getUTCMinutes(),d.getUTCSeconds()).getTime()}
+ let m=s.match(/^(\d{1,2})[-\/. ]([A-Za-z]{3})[a-z]*[-\/. ](\d{2,4})(?:[ T]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+ if(m){let y=+m[3];if(y<100)y+=2000;return new Date(y,MON[m[2].toLowerCase()],+m[1],+(m[4]||0),+(m[5]||0),+(m[6]||0)).getTime()}
+ m=s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})(?:[ T]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+ if(m){let y=+m[3],A=+m[1],B=+m[2];if(y<100)y+=2000;const dm=DF==='dm'||(DF!=='md'&&A>12),mo=dm?B:A,dy=dm?A:B;return new Date(y,mo-1,dy,+(m[4]||0),+(m[5]||0),+(m[6]||0)).getTime()}
+ const d=Date.parse(s);return isNaN(d)?null:d}
+const d0=t=>{const d=new Date(t);return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()};
+const ds=t=>{const d=new Date(t),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
+const fd=k=>{const [y,m,d]=k.split('-');return d+'-'+Object.keys(MON)[+m-1][0].toUpperCase()+Object.keys(MON)[+m-1].slice(1)+'-'+y};
+// Complaint no safai: PU na likha ho, space/galat akshar, 10 digit (0 chhuta) ya extra characters
+function cands(s){let t=String(s||'').toUpperCase().replace(/PU/g,'').replace(/O/g,'0').replace(/[IL]/g,'1'),d=t.replace(/\D/g,''),o=[];
+ if(d.length===10)o.push('0'+d);else if(d.length===11)o.push(d);else if(d.length>11)for(let i=0;i+11<=d.length;i++)o.push(d.slice(i,i+11));return o}
+/* ---------- paste / save ---------- */
+function load1912(R){const t=table(R,{z:['zone'],c:['circle'],r:['registrationdate','entrydate'],k:['complaintno'],s:['sts','complaintstatus'],u:['complaintsubtype','comsubtypename'],x:['closingdate']},['z','c','r','k','s']),ix=t.ix,rows=[];let mx=0;DF=detectDF(t.rows.map(r=>r[ix.r]));
+ for(const r of t.rows){const k=cands(r[ix.k])[0];if(!k)continue;if('u' in ix&&!/^(DISTRIBUTION TRANSFORMER|DT)$/i.test(String(r[ix.u]).trim()))continue;
+  const reg=pdate(r[ix.r]);if(reg==null)continue;mx=Math.max(mx,reg);rows.push({z:String(r[ix.z]).trim().toUpperCase(),c:String(r[ix.c]).trim().toUpperCase(),reg,cl:'x' in ix?pdate(r[ix.x]):null,s:String(r[ix.s]).toUpperCase(),k})}
+ if(!rows.length)throw new Error('No transformer complaints found');const day=ds(mx);
+ if(!LS.set('dt_r_'+day,{t:Date.now(),rows}))throw new Error('Could not save (storage full)');
+ if(!S.days.includes(day)){S.days.push(day);S.days.sort();LS.set('dt_days',S.days)}S.day=day;S.slot=null;return rows.length+' complaints loaded. Report for '+fd(day)+' is ready (dates read as '+(DF==='dm'?'day/month':'month/day')+')'}
+function buildPR(rows){const map={},ind={};let n=0,bad=0;
+ for(const r of rows){const i=r.i;if(!i)continue;const open=!!r.o,dd=r.d?d0(r.d):0,e=ind[i]||(ind[i]=[dd,0]);if(open)e[1]=1;const cs=cands(r.k);if(!cs.length)bad++;
+  for(const c of cs){const o=map[c];if(!o)map[c]=[i,dd,open?1:0];else if(open)o[2]=1}n++}
+ let pend=0,o24=0;const now=Date.now();for(const i in ind){if(!ind[i][1])continue;pend++;if(ind[i][0]&&now-ind[i][0]>DAY)o24++}
+ return{m:map,pend,o24,t:now,rows,n,bad}}
+function loadPR(R){const t=table(R,{k:['complaintno'],i:['indentno'],d:['indentcreateddate'],g:['gateoutstatus']},['k','i']),ix=t.ix,rows=[];DF='d' in ix?detectDF(t.rows.map(r=>r[ix.d])):null;
+ for(const r of t.rows){const i=String(r[ix.i]||'').trim();if(!i)continue;rows.push({i,k:String(r[ix.k]==null?'':r[ix.k]).trim(),d:('d' in ix&&pdate(r[ix.d]))||0,o:('g' in ix&&/CLOS/i.test(r[ix.g]))?0:1})}
+ const p=buildPR(rows);S.pr=p;if(!LS.set('dt_pr',S.pr)){toast('PR data is large; it will last only for this session')}
+ return p.n+' PR rows, '+Object.keys(p.m).length+' complaint match keys, '+p.bad+' rows without a valid complaint no.'}
+function slots(D){const b=new Date(D+"T00:00:00").getTime();return [b-2*H,...[10,12,14,16,18,20,22].map(h=>b+h*H)]}
+const SL=["10 PM (prev)","10 AM","12 PM","2 PM","4 PM","6 PM","8 PM","10 PM"];
+
+const zn=z=>{z=String(z).toUpperCase().trim();return z.replace(/[\s\-_.]*\(?\d+\)?\s*$/,'').trim()||z},ca=a=>[a.prev,a.reg,a.prev+a.reg,a.cw,a.cbs,a.cb,a.pw,a.pb,a.prg,a.prp,a.tf,a.n10,a.prg],KEYS=['prev','reg','cw','cbs','cb','pw','pb','prg','prp','tf','n10','opr'],Z=()=>Object.fromEntries(KEYS.map(k=>[k,0])),BASE=['prev','reg','cw','cbs','cb','pw','pb','prg','opr','n10'];
+const fix=a=>{a.tf=a.prg;a.prp=Math.max(0,a.pw+a.pb-a.prg)};
+function calc(rec,T,actual,D,zf,ext){const pr=(S.pr&&S.pr.m)||{},b=new Date(D+'T00:00:00').getTime(),cut=b-2*H,lim=ext?b+5*DAY:T,A={},st={open:0,prp:0,pb:0,opr:0,tf:0};
+ for(const c of rec.rows){if(c.reg>T||(zf&&zn(c.z)!==zf))continue;
+  const isC=/CLOS|RESOLV/.test(c.s),pv=d0(c.reg)<b,closed=actual?(isC||!!(c.cl&&c.cl<=T)):!!(c.cl&&c.cl<=T);
+  if(pv&&(closed||(!c.cl&&isC)))continue; // previous days: only STS pending ones
+  const bey=closed?(/BEYOND/.test(c.s)||(!/WITHIN/.test(c.s)&&!!c.cl&&(c.cl-c.reg)/H>S.sla)):(actual?/BEYOND/.test(c.s):(T-c.reg)/H>S.sla);
+  const z=zn(c.z),w=c.c.split(/\s+/),dn=(w.length>1?w.slice(1).join(' '):w[0])||'UNKNOWN',a=((A[z]=A[z]||{})[dn]=A[z][dn]||Z());
+  pv?a.prev++:a.reg++;if(c.reg>=cut)a.n10++;
+  if(closed){bey?a.cb++:a.cw++;continue}
+  bey?a.pb++:a.pw++;st.open++;if(bey)st.pb++;const e=pr[c.k];
+  if(e&&e[1]<=lim){a.tf++;a.prg++;st.tf++;if(e[2]){a.opr++;st.opr++}}else{a.prp++;st.prp++}}
+ return{A,st}}
+const okey=()=>'dt_o_'+S.day+'_'+S.sel;
+function applyO(A){const O=LS.get(okey(),{});for(const z in A)for(const d in A[z]){const o=O[z+'|'+d];if(o){Object.assign(A[z][d],o);fix(A[z][d])}}}
+function kpl(t,pr,x){return[['Previous days pending',t.prev,'C'],['Registered',t.reg,'D'],['Total',t.prev+t.reg,'E'],['Closed within time',t.cw,'F','g'],['Closed beyond time',t.cb,'G'],['Pending within time',t.pw,'H'],['Pending beyond time',t.pb,'I','r'],['PR generated',t.prg,'J'],['PR pending',t.prp,'K'],['No. T/F damage',t.tf,'L'],['Not in 10pm report',t.n10,'M'],['Transformers damaged',t.prg,'J'],['Prs created',t.tf,'L'],['Prs open',t.opr],['Workshop PR pending',pr.pend],['Workshop PR pending over 24hrs',pr.o24],['Complaints received 48hrs',t.prev+t.reg,'E'],['Pending ageing report total',t.pw+t.pb,'H+I'],['Repaired derived',x.rd,0,'','rd'],['Repairing capacity',x.rc,0,'','rc']]}
+const row=(a,f)=>'<tr'+(f||'')+'>'+a.map((v,i)=>'<td>'+(i?v:esc(v))+'</td>').join('')+'</tr>';
+let LAST=null;
+function render(){const out=$('#out');
+ $('#day').innerHTML=S.days.length?S.days.slice().reverse().map(d=>'<option value="'+d+'"'+(d===S.day?' selected':'')+'>'+fd(d)+'</option>').join(''):'<option>No days</option>';
+ if(!S.day||!S.days.includes(S.day))S.day=S.days[S.days.length-1]||null;
+ const rec=S.day&&LS.get('dt_r_'+S.day,null);LAST=null;
+ if(!rec){$('#pills').innerHTML='';out.innerHTML='<div class="card empty"><h2 style="justify-content:center">How to start</h2>1) Paste <b>PR Data</b> (once)<br>2) Paste <b>1912 Complaints</b>. The report is built automatically and saved day-wise.<br>Complaints of earlier dates in the paste are counted only if their STS is pending.</div>';return}
+ const T=slots(S.day),valid=T.map((t,i)=>i>0&&t<=rec.t),last=valid.lastIndexOf(true),sel=S.slot!=null&&valid[S.slot]?S.slot:(last>0?last:-1);S.sel=sel;
+ const act=i=>i===last;
+ $('#pills').innerHTML=['Latest'].concat(SL.slice(1)).map((n,i)=>{const on=(i===0&&sel===-1)||(i>0&&i===sel);return '<button class="'+(on?'on':'')+(i>0&&!valid[i]?' off':'')+'" data-i="'+(i?i:-1)+'">'+n+'</button>'}).join('');
+ const allZ=[...new Set(rec.rows.map(r=>zn(r.z)))].sort();if(S.zf&&!allZ.includes(S.zf))S.zf='';
+ $('#zf').innerHTML='<option value="">PUVVNL</option>'+allZ.map(z=>'<option'+(z===S.zf?' selected':'')+' value="'+esc(z)+'">'+esc(z)+'</option>').join('');
+ const R=sel===-1?calc(rec,Infinity,true,S.day,S.zf,1):calc(rec,T[sel],act(sel),S.day,S.zf,sel===last);const base={};for(const z in R.A)for(const d in R.A[z])base[z+'|'+d]=[R.A[z][d].prg,R.A[z][d].opr];applyO(R.A);
+ const zs=Object.keys(R.A).sort(),tt=Z();zs.forEach(z=>{for(const d in R.A[z])for(const k of KEYS)tt[k]+=R.A[z][d][k]});
+ const lbl=sel===-1?'Latest':SL[sel],pr=S.pr||{pend:0,o24:0},x=LS.get('dt_x_'+S.day,{});
+ const PD=LS.get('dt_pd_'+S.day,{});const PO=LS.get('dt_po_'+S.day,{});let DD=0,DO=0;for(const k in PD)if(!S.zf||k.startsWith(S.zf+'|')){DD+=PD[k];DO+=PO[k]||0}
+ const pv=new Date(T[0]),sl0='10 PM ('+String(pv.getDate()).padStart(2,'0')+'.'+String(pv.getMonth()+1).padStart(2,'0')+')',slotRows=[];
+ SL.forEach((n,i)=>{const nm=i?n:sl0;if(i>0&&!valid[i]){slotRows.push([nm,'–','–','–','–','–']);return}const c=calc(rec,T[i],act(i),S.day,S.zf,i===last).st,e=i>0&&last>0?Math.round(DD*Math.pow(i/last,2)):0,eo=i>0&&last>0?Math.round(DO*Math.pow(i/last,2)):0,tf=Math.max(0,c.tf+e),pp=Math.max(0,c.prp-e);slotRows.push([nm,pp+tf,pp,c.pb,Math.max(0,c.opr+eo),tf])});
+ LAST={A:R.A,tt,zs,lbl,slotRows,pr,x,base};
+ $('#sub').textContent=fd(S.day)+' · '+lbl+' · data '+new Date(rec.t).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+(S.pr?'':' · no PR data');
+ const ed=(z,d,f,v)=>'<td class="ed" contenteditable="true" inputmode="numeric" data-z="'+esc(z)+'" data-d="'+esc(d)+'" data-f="'+f+'">'+v+'</td>';
+ const cells=ca;let dist='';
+ zs.forEach(z=>{dist+='<tr class="z"><td colspan="15">'+esc(z)+'</td></tr>';const zt=Z();
+  Object.keys(R.A[z]).sort((p,q)=>(R.A[z][q].prev+R.A[z][q].reg)-(R.A[z][p].prev+R.A[z][p].reg)).forEach(d=>{const a=R.A[z][d];for(const k of KEYS)zt[k]+=a[k];
+   dist+='<tr><td>'+esc(d)+'</td>'+ed(z,d,'prev',a.prev)+ed(z,d,'reg',a.reg)+'<td>'+(a.prev+a.reg)+'</td>'+ed(z,d,'cw',a.cw)+ed(z,d,'cbs',a.cbs)+ed(z,d,'cb',a.cb)+ed(z,d,'pw',a.pw)+ed(z,d,'pb',a.pb)+ed(z,d,'prg',a.prg)+'<td>'+a.prp+'</td><td>'+a.tf+'</td>'+ed(z,d,'n10',a.n10)+'<td>'+a.prg+'</td>'+ed(z,d,'opr',a.opr)+'</tr>'});
+  dist+=row([z+' Total'].concat(cells(zt),[zt.opr]),' class="t"')});
+ dist+=row(['TOTAL'].concat(cells(tt),[tt.opr]),' class="g"');
+ out.innerHTML='<div class="card"><h2>'+(S.zf||'PUVVNL')+' TOTAL<span>Transformer Replacement Demand (DT damage &amp; PR pendency) · '+lbl+'</span></h2><div class="kp">'
+ +kpl(tt,pr,x).map(k=>k[4]?'<div class="k in"><span>'+k[0]+' (enter manually)</span><input type="number" min="0" data-x="'+k[4]+'" value="'+(k[1]??'')+'" placeholder="Enter"></div>':'<div class="k '+(k[3]||'')+'"><span>'+k[0]+'</span><b>'+k[1]+'</b></div>').join('')+'</div></div>'
+ +'<div class="card"><h2>Zone / District wise report<span>'+lbl+' · click a blue cell to edit; related values adjust automatically <button class="sm" id="rst">Reset edits</button></span></h2><div class="sc"><table><tr><th>District</th><th>Previous days pending</th><th>Registered</th><th>Total</th><th>Closed within</th><th>Closed beyond status</th><th>Closed beyond</th><th>Pending within</th><th>Pending beyond</th><th>PR generated</th><th>PR pending</th><th>No. T/F damage</th><th>Not in 10pm report</th><th>Transformers damaged</th><th>Open PR</th></tr>'+dist+'</table></div></div>'
+ +'<div class="card"><h2>Status through day<span>'+(S.zf||'PUVVNL')+'</span></h2><div class="sc"><table><tr><th>Report time</th><th>Open</th><th>PR creation pending</th><th>Beyond time</th><th>Open PR</th><th>No. T/F damage</th></tr>'+slotRows.map(r=>row(r)).join('')+'</table></div></div>'}
+async function edit(z,d,f,txt){if(SY.url)await pull(true);if(!LAST||!LAST.A[z]||!LAST.A[z][d])return;const a=LAST.A[z][d],v=Math.max(0,parseInt(txt,10)||0);if(v===a[f])return render();const n={...a};n[f]=v;
+ if(f==='cw')n.pw=Math.max(0,a.pw+a.cw-v);if(f==='pw')n.cw=Math.max(0,a.cw+a.pw-v);if(f==='cb')n.pb=Math.max(0,a.pb+a.cb-v);if(f==='pb')n.cb=Math.max(0,a.cb+a.pb-v);
+ if(f==='prg')n.opr=Math.max(0,a.opr+v-a.prg);if(f==='prg'||f==='opr'){const k=z+'|'+d,b=LAST.base[k]||[0,0],PD=LS.get('dt_pd_'+S.day,{}),PO=LS.get('dt_po_'+S.day,{});PD[k]=n.prg-b[0];PO[k]=n.opr-b[1];LS.set('dt_pd_'+S.day,PD);LS.set('dt_po_'+S.day,PO)}
+ const O=LS.get(okey(),{}),o={};BASE.forEach(k=>o[k]=n[k]);O[z+'|'+d]=o;LS.set(okey(),O);render()}
+async function xl(){if(!LAST)return toast('No report to export');if(typeof ExcelJS==='undefined')return toast('Excel library could not load (check internet)');
+ try{const L=LAST,wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('Summary'),wa=wb.addWorksheet('Area wise'),wt=wb.addWorksheet('Status through day');
+ const Bd={style:'thin',color:{argb:'FF7F9DB9'}},bd={top:Bd,left:Bd,bottom:Bd,right:Bd},ctr={horizontal:'center',vertical:'middle',wrapText:true},fl=c=>({type:'pattern',pattern:'solid',fgColor:{argb:'FF'+c}});
+ const put=(w,r,c,v,o)=>{const x=w.getCell(r,c);x.value=v;x.border=bd;x.alignment=ctr;if(o)Object.assign(x,o);return x};
+ const zone=S.zf||'PUVVNL',tl={font:{bold:true,size:12,color:{argb:'FF1F4E79'}}},COL='BCDEFGHIJKLMN';
+ /* Area wise */
+ wa.getCell('A1').value='Area wise';Object.assign(wa.getCell('A1'),tl);
+ ['Area','Previous days pending','Registered','Total','Closed within','Closed beyond status','Closed beyond','Pending within','Pending beyond','PR generated','PR pending','No. T/F damage','Not in 10pm report','Transformers damaged'].forEach((h,i)=>put(wa,3,i+1,h,{font:{bold:true,size:10},fill:fl('DCE6F1')}));
+ wa.getRow(3).height=48;wa.getColumn(1).width=26;for(let i=2;i<=14;i++)wa.getColumn(i).width=13;
+ let r=4;const zr=[],zv=[];
+ L.zs.forEach(z=>{const s0=r,zt=Z();
+  Object.keys(L.A[z]).sort().forEach(d=>{const a=L.A[z][d],v=ca(a);for(const k of KEYS)zt[k]+=a[k];put(wa,r,1,d,{font:{bold:true},alignment:{vertical:'middle'}});
+   v.forEach((n,i)=>{const fm=i===2?'B'+r+'+C'+r:i===9?'MAX(0,H'+r+'+I'+r+'-J'+r+')':(i===10||i===12)?'J'+r:null;put(wa,r,i+2,fm?{formula:fm,result:n}:n,{font:{bold:true}})});r++});
+  put(wa,r,1,z+' Total',{font:{bold:true},fill:fl('FFFF00'),alignment:{vertical:'middle'}});
+  ca(zt).forEach((n,i)=>put(wa,r,i+2,{formula:'SUM('+COL[i]+s0+':'+COL[i]+(r-1)+')',result:n},{font:{bold:true},fill:fl('FFFF00')}));zr.push(r);r++});
+ const tr=r,t=L.tt;put(wa,tr,1,zone.toUpperCase()+' TOTAL',{font:{bold:true,color:{argb:'FFFFFFFF'}},fill:fl('1F4E79'),alignment:{vertical:'middle'}});
+ ca(t).forEach((n,i)=>put(wa,tr,i+2,{formula:zr.map(q=>COL[i]+q).join('+'),result:n},{font:{bold:true,color:{argb:'FFFFFFFF'}},fill:fl('1F4E79')}));
+ wa.views=[{state:'frozen',xSplit:1,ySplit:3}];
+ /* Summary */
+ const M={'Previous days pending':'B','Registered':'C','Total':'D','Closed within time':'E','Closed beyond time':'G','Pending within time':'H','Pending beyond time':'I','PR generated':'J','PR pending':'K','No. T/F damage':'L','Not in 10pm report':'M','Transformers damaged':'N','Prs created':'L','Complaints received 48hrs':'D','Pending ageing report total':'H+I'};
+ ws.mergeCells('A1:D1');put(ws,1,1,'Transformer Replacement Demand (DT damage & PR pendency) ('+zone.toUpperCase()+') - '+fd(S.day)+' - '+L.lbl,{font:{bold:true,size:12,color:{argb:'FFFFFFFF'}},fill:fl('1F4E79')});ws.getRow(1).height=26;
+ ws.mergeCells('A2:D2');put(ws,2,1,'Summary',{font:{bold:true,color:{argb:'FF1F4E79'}}});
+ for(let i=1;i<=4;i++)ws.getColumn(i).width=32;
+ const K=kpl(t,L.pr,L.x);
+ K.forEach((k,i)=>{const row=3+Math.floor(i/4)*2,c=i%4+1,fm=M[k[0]];put(ws,row,c,k[0],{font:{color:{argb:'FF404040'}}});
+  put(ws,row+1,c,fm?{formula:fm.replace(/[A-Z]/g,m=>"'Area wise'!"+m+tr),result:k[1]}:(k[1]===''||k[1]==null?null:+k[1]),{font:{bold:true,size:12}})});
+ /* Status through day */
+ wt.getCell('A1').value='Status through day ('+zone+')';Object.assign(wt.getCell('A1'),tl);
+ ['Report time','Open','PR creation pending','Beyond time','Open PR','No. T/F damage'].forEach((h,i)=>put(wt,2,i+1,h,{font:{bold:true,size:10},fill:fl('DCE6F1')}));
+ L.slotRows.forEach((q,j)=>q.forEach((v,i)=>put(wt,3+j,i+1,v,i?{font:{bold:true}}:{alignment:{horizontal:'left',vertical:'middle'}})));
+ [18,12,22,14,12,18].forEach((w,i)=>wt.getColumn(i+1).width=w);
+ const buf=await wb.xlsx.writeBuffer(),u=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),a=document.createElement('a');
+ a.href=u;a.download='DT_Report_'+S.day+'.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)}catch(e){toast('Excel export failed: '+e.message)}}
+/* ---------- events ---------- */
+function openD(kind){S.kind=kind;$('#dt').textContent=kind==='c'?'Paste 1912 complaint data':'Paste PR data';
+ $('#dh').textContent=kind==='c'?'Columns: ZONE, CIRCLE, REGISTRATION_DATE, COMPLAINT_NO, STS, COMPLAINT_SUB_TYPE, CLOSINGDATE. The latest date in the paste becomes the report day; older dates are counted only if STS is pending.':'Columns: Complaint No, Indent No., Indent Created Date, Gate Out Status. Complaint No still matches even if "PU" is missing or there is a typo.';
+ $('#ta').value='';$('#fi').value='';$('#msg').textContent='';$('#dlg').showModal()}
+$('#b1').onclick=()=>openD('c');$('#b2').onclick=()=>openD('p');$('#cx').onclick=()=>$('#dlg').close();$('#bx').onclick=xl;
+$('#fi').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const wb=XLSX.read(rd.result,{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]];$('#ta').value=XLSX.utils.sheet_to_csv(ws,{FS:'\t',rawNumbers:true});$('#msg').textContent='File read. Press Save.'}catch(x){$('#msg').textContent='Could not read file: '+x.message}};rd.readAsArrayBuffer(f)};
+$('#ok').onclick=()=>{const v=$('#ta').value;if(!v.trim()){$('#msg').textContent='Paste data first';return}
+ $('#msg').textContent='Working…';setTimeout(()=>{try{const R=tsv(v),m=S.kind==='c'?load1912(R):loadPR(R);$('#dlg').close();render();toast(m)}catch(x){$('#msg').textContent=x.message}},30)};
+$('#zf').onchange=e=>{S.zf=e.target.value;LS.set('dt_zf',S.zf);S.slot=S.slot;render()};
+$('#day').onchange=e=>{S.day=e.target.value;S.slot=null;render()};
+$('#pills').onclick=e=>{const b=e.target.closest('button');if(!b||b.classList.contains('off'))return;const i=+b.dataset.i;S.slot=i<0?null:i;render()};
+const o=$('#out');
+o.addEventListener('focusout',e=>{const t=e.target;if(t.dataset&&t.dataset.f&&LAST)edit(t.dataset.z,t.dataset.d,t.dataset.f,t.textContent)});
+o.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.f){e.preventDefault();e.target.blur()}});
+o.addEventListener('change',e=>{const t=e.target;if(t.dataset.x){const x=LS.get('dt_x_'+S.day,{});x[t.dataset.x]=t.value;LS.set('dt_x_'+S.day,x);render()}});
+o.addEventListener('click',e=>{if(e.target.id==='rst'){LS.del(okey());LS.del('dt_pd_'+S.day);LS.del('dt_po_'+S.day);render()}});
+$('#bs').onclick=()=>{$('#sla').value=S.sla;$('#sd').showModal()};$('#scx').onclick=()=>$('#sd').close();
+$('#sok').onclick=()=>{S.sla=+$('#sla').value||24;LS.set('dt_sla',S.sla);$('#sd').close();render()};
+$('#sdel').onclick=()=>{if(!S.day||!confirm('Delete the report for '+fd(S.day)+'?'))return;LS.del('dt_r_'+S.day);S.days=S.days.filter(d=>d!==S.day);LS.set('dt_days',S.days);S.day=null;$('#sd').close();render()};
+/* ---------- Google Sheet sync ---------- */
+const SY={url:LS.get('dt_url',''),ts:LS.get('dt_ts',{}),q:{},timer:null,busy:false,iv:null},_set=LS.set,SK=k=>/^dt_(days$|r_|pr$|o_|pd_|po_|x_)/.test(k);
+const ind=m=>{$('#syb').textContent=m;$('#sst').textContent=m},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+function mark(k){if(SK(k)&&SY.url){SY.ts[k]=Date.now();_set('dt_ts',SY.ts);SY.q[k]=1;clearTimeout(SY.timer);SY.timer=setTimeout(push,1200);ind('Saving…')}}
+LS.set=(k,v)=>{const ok=_set(k,v);mark(k);return ok};
+LS.del=k=>{try{localStorage.removeItem(k)}catch(e){}mark(k)};
+async function push(){const keys=Object.keys(SY.q);if(!keys.length||!SY.url)return;SY.q={};
+ try{const items=keys.map(k=>{let v=localStorage.getItem(k);v=v==null?null:JSON.parse(v);if(k==='dt_pr'&&v)v={rows:v.rows||[]};return{k,v,t:SY.ts[k]}});
+  const r=await fetch(SY.url,{method:'POST',body:JSON.stringify({action:'set',items})}).then(r=>r.json());if(!r.ok)throw new Error(r.error||'failed');ind('Synced '+hhmm())}
+ catch(e){keys.forEach(k=>SY.q[k]=1);ind('Sync error: '+e.message)}}
+async function pull(force){if(!SY.url||SY.busy)return;const ae=document.activeElement;if(!force&&ae&&ae.isContentEditable)return;SY.busy=true;
+ try{const m=await fetch(SY.url+'?action=meta').then(r=>r.json());if(!m.ok)throw new Error(m.error||'bad response');let ch=false;
+  for(const k in m.meta){if(m.meta[k]>(SY.ts[k]||0)&&!SY.q[k]){const r=await fetch(SY.url+'?action=get&k='+encodeURIComponent(k)).then(r=>r.json());
+   if(k==='dt_pr'&&r.v){const b=buildPR(r.v.rows);_set(k,b)}else if(r.v===null)localStorage.removeItem(k);else _set(k,r.v);SY.ts[k]=m.meta[k];ch=true}}
+  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(SK(k)&&!(k in m.meta)&&!(SY.ts[k]>0)){SY.ts[k]=Date.now();SY.q[k]=1}}
+  _set('dt_ts',SY.ts);if(Object.keys(SY.q).length){clearTimeout(SY.timer);SY.timer=setTimeout(push,300)}
+  if(ch){S.days=LS.get('dt_days',[]);S.pr=LS.get('dt_pr',null);render();if($('#vd').open)renderV()}ind('Synced '+hhmm())}
+ catch(e){ind('Sync error: '+e.message)}finally{SY.busy=false}}
+function startSync(){clearInterval(SY.iv);if(SY.url){pull(true);SY.iv=setInterval(()=>pull(),30000)}else ind('')}
+$('#surl').onclick=()=>{const u=$('#url').value.trim();if(!/^https:\/\/script\.google\.com\/.+\/exec/.test(u)){$('#sst').textContent='Paste the Web App URL ending with /exec';return}SY.url=u;_set('dt_url',u);ind('Connecting…');startSync()};
+$('#sdis').onclick=()=>{SY.url='';_set('dt_url','');clearInterval(SY.iv);ind('Disconnected')};
+const _bs=$('#bs').onclick;$('#bs').onclick=()=>{$('#url').value=SY.url;_bs()};
+startSync();
+
+/* ---------- view & edit data ---------- */
+let VT=1;const fdt=t=>t?new Date(t).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'–',STO=['PENDING WITHIN','PENDING BEYOND','CLOSED WITHIN','CLOSED BEYOND'];
+const opt=(a,v)=>a.map(o=>'<option'+(o===v?' selected':'')+'>'+o+'</option>').join('');
+function renderV(){const q=$('#vq').value.trim().toUpperCase(),b=$('#vb');let h='',n=0,tot=0;$('#vt1').className=VT===1?'p':'';$('#vt2').className=VT===2?'p':'';
+ if(VT===1){const rec=S.day&&LS.get('dt_r_'+S.day,null);$('#vh').textContent=rec?'Report day '+fd(S.day)+(S.zf?' · zone '+S.zf:' · all zones')+'. Change the status or complaint no; the report updates instantly.':'';
+  if(!rec){b.innerHTML='<div class="empty">No 1912 data yet</div>';$('#vc').textContent='';return}
+  h='<table><tr><th>Complaint No</th><th>Zone</th><th>Circle</th><th>Registered</th><th>Status</th></tr>';
+  rec.rows.forEach((c,i)=>{if(S.zf&&zn(c.z)!==S.zf)return;if(q&&!(c.k+' '+c.z+' '+c.c).toUpperCase().includes(q))return;tot++;if(n>=300)return;n++;
+   h+='<tr><td class="ed" contenteditable="true" data-v="k" data-i="'+i+'">'+esc(c.k)+'</td><td>'+esc(c.z)+'</td><td>'+esc(c.c)+'</td><td>'+fdt(c.reg)+'</td><td><select data-v="s" data-i="'+i+'">'+opt(STO,(/CLOSED/.test(c.s)?'CLOSED':'PENDING')+' '+(/BEYOND/.test(c.s)?'BEYOND':'WITHIN'))+'</select></td></tr>'});h+='</table>'}
+ else{const rows=S.pr&&S.pr.rows;$('#vh').textContent='Edit the complaint no of a PR, or mark the indent Open / Closed; the report updates instantly.';
+  if(!rows){b.innerHTML='<div class="empty">'+(S.pr?'Paste PR data again once to see the list here':'No PR data yet')+'</div>';$('#vc').textContent='';return}
+  h='<table><tr><th>Indent No</th><th>Complaint No</th><th>Created</th><th>Status</th></tr>';
+  rows.forEach((r,i)=>{if(q&&!(r.i+' '+r.k).toUpperCase().includes(q))return;tot++;if(n>=300)return;n++;
+   h+='<tr><td>'+esc(r.i)+'</td><td class="ed" contenteditable="true" data-v="k" data-i="'+i+'">'+esc(r.k)+'</td><td>'+fdt(r.d)+'</td><td><select data-v="s" data-i="'+i+'">'+opt(['Open','Closed'],r.o?'Open':'Closed')+'</select></td></tr>'});h+='</table>'}
+ b.innerHTML=h;$('#vc').textContent=(tot>n?'Showing first '+n+' of '+tot:tot+' rows')+' — narrow with search'}
+async function vset(f,i,val){if(SY.url)await pull(true);if(VT===1){const rec=LS.get('dt_r_'+S.day,null),c=rec&&rec.rows[i];if(!c)return;
+  if(f==='k'){const k=cands(val)[0];if(!k)return toast('Invalid complaint no');c.k=k}else{c.s=val;c.cl=/CLOSED/.test(val)?(c.cl||Date.now()):null}
+  if(!LS.set('dt_r_'+S.day,rec))toast('Could not save (storage full)')}
+ else{const r=S.pr&&S.pr.rows&&S.pr.rows[i];if(!r)return;if(f==='k')r.k=String(val).trim();else r.o=val==='Open'?1:0;S.pr=buildPR(S.pr.rows);LS.set('dt_pr',S.pr)}
+ render();renderV()}
+$('#bv').onclick=()=>{$('#vd').showModal();renderV()};$('#vx').onclick=()=>$('#vd').close();
+$('#vt1').onclick=()=>{VT=1;renderV()};$('#vt2').onclick=()=>{VT=2;renderV()};$('#vq').oninput=renderV;
+$('#vb').addEventListener('focusout',e=>{const t=e.target;if(t.dataset&&t.dataset.v==='k')vset('k',+t.dataset.i,t.textContent)});
+$('#vb').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.v==='k'){e.preventDefault();e.target.blur()}});
+$('#vb').addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.v==='s')vset('s',+t.dataset.i,t.value)});
+render();
+</script></body></html>
