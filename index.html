@@ -67,8 +67,6 @@ tr,.k{break-inside:avoid}.kp{grid-template-columns:repeat(4,1fr);gap:6px}.k b{fo
  <div class="mu" style="margin-top:8px">STS decides: WITHIN is never counted as beyond time. For BEYOND, earlier slots count it once it is older than the SLA. SLA alone is used only if STS says neither.</div>
  <div style="margin-top:12px"><label>Google Sheet sync link (Apps Script Web App URL)<br><input id="url" style="width:100%;margin-top:6px" placeholder="https://script.google.com/macros/s/.../exec"></label>
  <div class="row"><button id="surl">Connect &amp; sync</button><button id="sdis">Disconnect</button><span class="mu" id="sst"></span></div></div>
-<div id="sbl" style="margin-top:12px;display:none"><b>Editor login</b> <span class="mu">(only needed to upload or change data)</span>
- <div class="row"><input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Password"><button id="lin">Login</button><button id="lout">Logout</button><span class="mu" id="ast"></span></div></div>
 <div class="row"><button class="p" id="sok">Save</button><button id="sdel" style="color:var(--bad)">Delete this day's report</button><button id="scx">Close</button></div></dialog>
 <dialog id="vd" style="width:min(1000px,96vw)"><div class="row" style="margin:0 0 8px"><h3 style="margin:0;flex:1">View &amp; edit data</h3><button id="vt1" class="p">1912 Complaints</button><button id="vt2">PR Data</button><button id="vt3">Wrong complaints</button><button id="vx">Close</button></div>
  <div class="row" style="margin:0 0 8px"><input id="vq" placeholder="Search complaint no / circle / indent no" style="flex:1;min-width:200px"><span class="mu" id="vc"></span></div>
@@ -269,12 +267,13 @@ $('#sok').onclick=()=>{S.sla=+$('#sla').value||24;LS.set('dt_sla',S.sla);$('#sd'
 $('#sdel').onclick=()=>{if(!S.day||!confirm('Delete the report for '+fd(S.day)+'?'))return;LS.del('dt_r_'+S.day);S.days=S.days.filter(d=>d!==S.day);LS.set('dt_days',S.days);S.day=null;$('#sd').close();render()};
 /* ---------- Google Sheet sync ---------- */
 /* ====== SUPABASE: paste your two values between the quotes ====== */
-const SB_URL='https://vdtjjuyhpvhcjxckwkzf.supabase.co/rest/v1/';   // Project URL, e.g. https://abcd.supabase.co
+const SB_URL='https://vdtjjuyhpvhcjxckwkzf.supabase.co';   // Project URL, e.g. https://abcd.supabase.co
 const SB_KEY='sb_publishable_AkQZvj_nFO4NJbqZDy09SA_2PEm2KwJ';   // anon / publishable key (never the service_role or secret key)
 /* ================================================================ */
 const SB=!!(SB_URL&&SB_KEY);
+function sbBase(u){u=u.trim();const d=u.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);if(d)return'https://'+d[1]+'.supabase.co';const m=u.match(/[a-z0-9-]+\.supabase\.co/i);return m?'https://'+m[0]:u.replace(/\/+$/,'')}
 const DEF_URL='https://script.google.com/macros/s/AKfycbwoGiqvZDDXjOHXt5xTsj-V-WST3ebSThRQt4y_Fk4nEyWtUiqlKR6vvw7maHer4qy1/exec';
-const SY={url:SB?SB_URL.replace(/\/+$/,''):DEF_URL,ts:LS.get(SB?'dt_ts_sb':'dt_ts',{}),q:{},timer:null,busy:false,iv:null},_set=LS.set,SK=k=>/^dt_(days$|r_|pr$|o_|pd_|po_|x_|cap$|fix$|mpr$)/.test(k);
+const SY={url:SB?sbBase(SB_URL):DEF_URL,ts:LS.get(SB?'dt_ts_sb':'dt_ts',{}),q:{},timer:null,busy:false,iv:null},_set=LS.set,SK=k=>/^dt_(days$|r_|pr$|o_|pd_|po_|x_|cap$|fix$|mpr$)/.test(k);
 const ind=m=>{$('#syb').textContent=m;$('#sst').textContent=m},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 function mark(k){if(SK(k)&&SY.url){SY.ts[k]=Date.now();_set(SB?'dt_ts_sb':'dt_ts',SY.ts);SY.q[k]=1;clearTimeout(SY.timer);SY.timer=setTimeout(push,1200);ind('Saving…')}}
 LS.set=(k,v)=>{const ok=_set(k,v);mark(k);return ok};
@@ -291,21 +290,17 @@ async function pull(force){if(SB)return sbPull(force);if(!SY.url||SY.busy)return
   _set('dt_ts',SY.ts);if(Object.keys(SY.q).length){clearTimeout(SY.timer);SY.timer=setTimeout(push,300)}
   if(ch){S.days=LS.get('dt_days',[]);S.pr=LS.get('dt_pr',null);render();if($('#vd').open)renderV()}ind('Synced '+hhmm())}
  catch(e){ind('Sync error: '+e.message);if(!S.days.length)setTimeout(()=>pull(true),5000)}finally{SY.busy=false}}
-async function sbToken(body,type){const r=await fetch(SY.url+'/auth/v1/token?grant_type='+type,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)}),j=await r.json();
- if(!r.ok)throw new Error(j.error_description||j.msg||'Login failed');const a={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in-60)*1000};_set('dt_auth',a);return a}
-async function sbReq(path,opt={},write){let a=LS.get('dt_auth',null);
- if(write){if(!a)throw new Error('Login in Settings to save changes');if(Date.now()>a.exp)a=await sbToken({refresh_token:a.rt},'refresh_token')}
- const h={apikey:SB_KEY,'Content-Type':'application/json',...(opt.headers||{})};if(write)h.Authorization='Bearer '+a.at;
+async function sbReq(path,opt={}){const h={apikey:SB_KEY,'Content-Type':'application/json',...(opt.headers||{})};
  const r=await fetch(SY.url+'/rest/v1/dt_kv'+path,{...opt,headers:h});if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.message||('HTTP '+r.status))}return opt.method?null:r.json()}
 async function sbPush(){const keys=Object.keys(SY.q);if(!keys.length)return;SY.q={};
  try{const items=keys.map(k=>{let v=localStorage.getItem(k);v=v==null?null:JSON.parse(v);if(k==='dt_pr'&&v)v={rows:v.rows||[]};return{k,v,t:SY.ts[k]||Date.now()}});
-  await sbReq('?on_conflict=k',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(items)},true);ind('Saved '+hhmm())}
+  await sbReq('?on_conflict=k',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(items)});ind('Saved '+hhmm())}
  catch(e){keys.forEach(k=>SY.q[k]=1);ind('Not saved: '+e.message)}}
 async function sbPull(force){if(SY.busy)return;const ae=document.activeElement;if(!force&&ae&&ae.isContentEditable)return;SY.busy=true;
  try{const meta=await sbReq('?select=k,t'),have=new Set(meta.map(m=>m.k)),need=meta.filter(m=>(m.t>(SY.ts[m.k]||0)||(m.k.startsWith('dt_r_')&&localStorage.getItem(m.k)==null&&m.t!==SY.ts[m.k]))&&!SY.q[m.k]).map(m=>m.k);
   if(need.length){for(const x of await sbReq('?select=k,v,t&k=in.('+encodeURIComponent(need.map(k=>'"'+k+'"').join(','))+')')){
     if(x.v===null)localStorage.removeItem(x.k);else _set(x.k,x.k==='dt_pr'?buildPR(x.v.rows):x.v);SY.ts[x.k]=x.t}}
-  if(LS.get('dt_auth',null))for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(SK(k)&&!have.has(k)){SY.ts[k]=SY.ts[k]||Date.now();SY.q[k]=1}}
+  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(SK(k)&&!have.has(k)){SY.ts[k]=SY.ts[k]||Date.now();SY.q[k]=1}}
   _set('dt_ts_sb',SY.ts);if(Object.keys(SY.q).length){clearTimeout(SY.timer);SY.timer=setTimeout(sbPush,300)}
   if(need.length){S.days=LS.get('dt_days',[]);S.pr=LS.get('dt_pr',null);render();if($('#vd').open)renderV()}ind('Synced '+hhmm())}
  catch(e){ind('Sync error: '+e.message);if(!S.days.length)setTimeout(()=>pull(true),5000)}finally{SY.busy=false}}
@@ -314,10 +309,7 @@ $('#surl').onclick=()=>{const u=$('#url').value.trim();if(!/^https:\/\/script\.g
 $('#sdis').onclick=()=>{SY.url='';_set('dt_url','');clearInterval(SY.iv);ind('Disconnected')};
 const _bs=$('#bs').onclick;$('#bs').onclick=()=>{$('#url').value=SY.url;_bs()};
 var VIEW=false;
-if(SB){$('#sbl').style.display='block';const u=$('#url');if(u.parentElement&&u.parentElement.parentElement)u.parentElement.parentElement.style.display='none';
- $('#ast').textContent=LS.get('dt_auth',null)?'Logged in':'Not logged in';
- $('#lin').onclick=async()=>{try{await sbToken({email:$('#em').value.trim(),password:$('#pw').value},'password');$('#pw').value='';$('#ast').textContent='Logged in';await pull(true);sbPush()}catch(e){$('#ast').textContent=e.message}};
- $('#lout').onclick=()=>{try{localStorage.removeItem('dt_auth')}catch(e){}$('#ast').textContent='Not logged in'}}
+if(SB){const u=$('#url');if(u.parentElement&&u.parentElement.parentElement)u.parentElement.parentElement.style.display='none'}
 startSync();
 
 /* ---------- wrong complaints ---------- */
