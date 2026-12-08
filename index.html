@@ -101,6 +101,8 @@ function cands(s){let t=String(s||'').toUpperCase().replace(/PU/g,'').replace(/O
 const full=s=>String(s==null?'':s).toUpperCase().replace(/\s+/g,'');
 function wrong(n){const m=String(n).match(/^PU(\d{2})(\d{2})(\d{2})\d{5}$/);if(!m)return true;const d=+m[1],mo=+m[2],t=new Date(2000+ +m[3],mo-1,d);return t.getDate()!==d||t.getMonth()!==mo-1}
 const idOf=c=>c.k||c.n;
+const ZD={VARANASI:['VARANASI','CHANDAULI','GHAZIPUR','JAUNPUR'],AZAMGARH:['AZAMGARH','MAU','BALLIA'],PRAYAGRAJ:['PRAYAGRAJ','ALLAHABAD','KAUSHAMBI','PRATAPGARH','FATEHPUR'],MIRZAPUR:['MIRZAPUR','SONBHADRA','BHADOHI'],GORAKHPUR:['GORAKHPUR','DEORIA','KUSHINAGAR','MAHARAJGANJ'],BASTI:['BASTI','SIDDHARTHNAGAR','SIDDHARTH NAGAR','SANTKABIRNAGAR','SANT KABIR NAGAR','KHALILABAD']};
+function zoneFrom(vals){for(const v of vals){const t=' '+String(v==null?'':v).toUpperCase().replace(/[^A-Z]+/g,' ')+' ';for(const z in ZD)if(t.includes(' '+z+' '))return z;for(const z in ZD)if(ZD[z].some(d=>t.includes(' '+d+' ')))return z}return''}
 const pu=n=>{n=full(n);if(/^\d{11}$/.test(n))return'PU'+n;return n};
 const num1912=c=>pu(c.n||c.k);
 const fixes=()=>LS.get('dt_fix',{});
@@ -125,8 +127,9 @@ function buildPR(rows){rows=uniqPR(rows);const map={},ind={};let n=0,bad=0;
  let pend=0,o24=0;const now=Date.now();for(const i in ind){if(!ind[i][1])continue;pend++;if(ind[i][0]&&now-ind[i][0]>DAY)o24++}
  return{m:map,pend,o24,t:now,rows,n,bad}}
 function loadPR(R){const t=table(R,{k:['complaintno'],i:['indentno'],d:['indentcreateddate'],g:['gateoutstatus'],pl:['placeofdamagedtransformer','placeofdamagedtransformers','placeofdamagetransformer','damagedtransformerplace','locationofdamagedtransformer','placeofdamage'],ss:['substationname','substation','nameofsubstation','33kvsubstationname'],cr:['indentcreatorname','indentcreatedby','creatorname','indentcreator'],z:['zone','zonename']},['k','i']),ix=t.ix,rows=[];DF='d' in ix?detectDF(t.rows.map(r=>r[ix.d])):null;
+ const HD=(R[R.length-t.rows.length-1]||[]).map(nz),ZC=[/zone/,/circle/,/district/,/division/,/substation/,/place|location|address/].flatMap(re=>HD.map((h,j)=>re.test(h)?j:-1).filter(j=>j>=0));
  const FX=fixes(),tx=(r,f)=>f in ix?String(r[ix[f]]==null?'':r[ix[f]]).trim():'';
- for(const r of t.rows){const i=String(r[ix.i]||'').trim();if(!i)continue;let k=tx(r,'k');const fx=FX['PR|'+full(i)];if(fx&&full(k)===fx.old)k=fx.now;rows.push({i,k,pl:tx(r,'pl'),ss:tx(r,'ss'),cr:tx(r,'cr'),z:tx(r,'z').toUpperCase(),d:('d' in ix&&pdate(r[ix.d]))||0,o:('g' in ix&&/CLOS/i.test(r[ix.g]))?0:1})}
+ for(const r of t.rows){const i=String(r[ix.i]||'').trim();if(!i)continue;let k=tx(r,'k');const fx=FX['PR|'+full(i)];if(fx&&full(k)===fx.old)k=fx.now;rows.push({i,k,pl:tx(r,'pl'),ss:tx(r,'ss'),cr:tx(r,'cr'),z:zoneFrom(ZC.map(j=>r[j])),d:('d' in ix&&pdate(r[ix.d]))||0,o:('g' in ix&&/CLOS/i.test(r[ix.g]))?0:1})}
  const p=buildPR(rows),dup=rows.length-p.rows.length;S.pr=p;if(!LS.set('dt_pr',S.pr)){toast('PR data is large; it will last only for this session')}
  return p.n+' unique PR numbers ('+dup+' duplicate rows merged), '+Object.keys(p.m).length+' complaint match keys, '+p.bad+' rows without a valid complaint no.'}
 function slots(D){const b=new Date(D+"T00:00:00").getTime();return [b-2*H,...[10,12,14,16,18,20,22].map(h=>b+h*H)]}
@@ -268,7 +271,7 @@ startSync();
 /* ---------- wrong complaints ---------- */
 function wrongList(){const rec=S.day&&LS.get('dt_r_'+S.day,null),rows=rec?uniq1912(rec.rows):[],pr=(S.pr&&S.pr.rows)||[],byK=new Map(),c1=new Map(),L=[];
  for(const r of pr)for(const k of cands(r.k))if(!byK.has(k))byK.set(k,r);for(const c of rows)if(c.k)c1.set(c.k,c);
- const mk=(src,i,no,p,c,t)=>({src,i,no,pr:p?p.i:'',pl:p&&p.pl||'',ss:p&&p.ss||'',cr:p&&p.cr||'',z:c?zn(c.z):(p&&p.z?zn(p.z):'ZONE NOT FOUND'),d:t?ds(t):'',key:src+'|'+(src==='PR'?full(p.i):no),old:full(no)});
+ const mk=(src,i,no,p,c,t)=>({src,i,no,pr:p?p.i:'',pl:p&&p.pl||'',ss:p&&p.ss||'',cr:p&&p.cr||'',z:c?zn(c.z):((p&&(p.z||zoneFrom([p.ss,p.pl])))||'ZONE NOT FOUND'),d:t?ds(t):'',key:src+'|'+(src==='PR'?full(p.i):no),old:full(no)});
  rows.forEach((c,i)=>{const n=num1912(c);if(wrong(n))L.push(mk('1912',i,n,byK.get(c.k),c,c.reg))});
  pr.forEach((r,i)=>{if(!wrong(full(r.k)))return;const c=cands(r.k).map(k=>c1.get(k)).find(Boolean);L.push(mk('PR',i,r.k,r,c,r.d))});
  return L}
