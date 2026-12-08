@@ -72,6 +72,7 @@ tr,.k{break-inside:avoid}.kp{grid-template-columns:repeat(4,1fr);gap:6px}.k b{fo
 <dialog id="wd" style="width:min(800px,96vw)"><div class="row" style="margin:0 0 10px"><h3 style="margin:0;flex:1">Wrong Complaint Dashboard</h3><select id="wdate" title="Select date"></select><button id="wx">Close</button></div><div class="sc" style="max-height:65vh;overflow:auto" id="wb"></div></dialog>
 <dialog id="nd" style="width:min(1050px,96vw)"><div class="row" style="margin:0 0 8px"><h3 style="margin:0;flex:1">DT Complaints in No Supply</h3><button id="nx">Close</button></div><div class="mu" id="nh" style="margin-bottom:8px"></div><div class="sc" id="ns"></div>
  <div class="row"><b id="nt" style="flex:1"></b><button id="ne" class="p">⬇ Download Excel</button></div><div class="sc" style="max-height:40vh;overflow:auto;margin-top:8px" id="nl"></div></dialog>
+<dialog id="ld" style="width:min(1250px,97vw)"><div class="row" style="margin:0 0 8px"><h3 id="lt" style="margin:0;flex:1"></h3><button id="le" class="p">⬇ Download Excel</button><button id="lx">Close</button></div><div class="mu" id="ln" style="margin-bottom:6px"></div><div class="sc" style="max-height:70vh;overflow:auto" id="lb"></div></dialog>
 <div id="toast"></div>
 <script>
 const $=s=>document.querySelector(s),H=36e5,DAY=864e5;
@@ -104,6 +105,7 @@ function cands(s){let t=String(s||'').toUpperCase().replace(/PU/g,'').replace(/O
 const full=s=>String(s==null?'':s).toUpperCase().replace(/\s+/g,'');
 function wrong(n){const m=String(n).match(/^PU(\d{2})(\d{2})(\d{2})\d{5}$/);if(!m)return true;const d=+m[1],mo=+m[2],t=new Date(2000+ +m[3],mo-1,d);return t.getDate()!==d||t.getMonth()!==mo-1}
 const idOf=c=>c.k||c.n;
+const clean=v=>String(v==null?'':v).replace(/(&#x?[0-9A-Fa-f]+;|_x000D_|xA;)/g,' ').replace(/\s+/g,' ').trim();
 const TFBD=/TF\s*BD|T\/F\s*B\/?D|JAL\s*(GA?YA|GA?YI|GA?YE|GAI|GAE)/i;
 function withNS(rec){const m=(S.pr&&S.pr.m)||{},have=new Set(rec.rows.map(idOf));return rec.rows.concat((rec.ns||[]).filter(c=>c.k&&m[c.k]&&!have.has(c.k)))}
 const ZD={VARANASI:['VARANASI','CHANDAULI','GHAZIPUR','JAUNPUR'],AZAMGARH:['AZAMGARH','MAU','BALLIA'],PRAYAGRAJ:['PRAYAGRAJ','ALLAHABAD','KAUSHAMBI','PRATAPGARH','FATEHPUR'],MIRZAPUR:['MIRZAPUR','SONBHADRA','BHADOHI'],GORAKHPUR:['GORAKHPUR','DEORIA','KUSHINAGAR','MAHARAJGANJ'],BASTI:['BASTI','SIDDHARTHNAGAR','SIDDHARTH NAGAR','SANTKABIRNAGAR','SANT KABIR NAGAR','KHALILABAD']};
@@ -120,10 +122,12 @@ function capOf(z){const o=LS.get('dt_cap',{});if(o[z]!=null)return o[z];if(!z)re
 function load1912(R){const t=table(R,{z:['zone'],c:['circle'],r:['registrationdate','entrydate'],k:['complaintno'],s:['sts','complaintstatus'],u:['complaintsubtype','comsubtypename'],x:['closingdate']},['z','c','r','k','s']),ix=t.ix,rows=[],NS=[],FX=fixes();let mx=0;DF=detectDF(t.rows.map(r=>r[ix.r]));
  const TC=(R[R.length-t.rows.length-1]||[]).map((h,j)=>/type|category/.test(nz(h))?j:-1).filter(j=>j>=0);if('u' in ix&&!TC.includes(ix.u))TC.push(ix.u);
  const RC=(R[R.length-t.rows.length-1]||[]).map((h,j)=>/remark/.test(nz(h))?j:-1).filter(j=>j>=0);
+ const H0=(R[R.length-t.rows.length-1]||[]).map(nz),col=(...res)=>{for(const re of res){const j=H0.findIndex(h=>re.test(h));if(j>=0)return j}return-1};
+ const XC={dv:col(/^division(name)?$/,/^(?!.*sub).*division/),ss:col(/sub(station|stn)/),ad:col(/consumeraddress/,/address/)},gx=(r,j)=>j<0?'':clean(r[j]).slice(0,200);
  if(!TC.length)throw new Error('Complaint type / sub type column not found, so Distribution Transformer complaints cannot be separated');
  for(const r of t.rows){let n=pu(r[ix.k]);if(!n)continue;const fx=FX['1912|'+n];if(fx)n=fx.now;const k=cands(n)[0]||'';const isDT=TC.some(j=>/DISTRIBUTION[\s_-]*TRANSFORMER|^\s*DT\s*$/i.test(String(r[j])));let rm='';
   if(!isDT){if(!TC.some(j=>/SUPPLY/i.test(String(r[j]))))continue;rm=RC.map(j=>String(r[j]==null?'':r[j]).trim()).filter(v=>TFBD.test(v)).join(' | ').slice(0,200);if(!rm)continue}
-  const reg=pdate(r[ix.r]);if(reg==null)continue;mx=Math.max(mx,reg);(isDT?rows:NS).push({...(isDT?{}:{rm}),z:String(r[ix.z]).trim().toUpperCase(),c:String(r[ix.c]).trim().toUpperCase(),reg,cl:'x' in ix?pdate(r[ix.x]):null,s:String(r[ix.s]).toUpperCase(),k,n})}
+  const reg=pdate(r[ix.r]);if(reg==null)continue;mx=Math.max(mx,reg);if(isDT)rm=gx(r,RC.length?RC[0]:-1);(isDT?rows:NS).push({rm:clean(rm),dv:gx(r,XC.dv),ss:gx(r,XC.ss),ad:gx(r,XC.ad),z:String(r[ix.z]).trim().toUpperCase(),c:String(r[ix.c]).trim().toUpperCase(),reg,cl:'x' in ix?pdate(r[ix.x]):null,s:String(r[ix.s]).toUpperCase(),k,n})}
  const before=rows.length,U=uniq1912(rows),dup=before-U.length;rows.length=0;for(const c of U)rows.push(c);
  if(!rows.length&&!NS.length)throw new Error('No transformer complaints found');const day=ds(mx);
  if(!LS.set('dt_r_'+day,{t:Date.now(),rows,ns:uniq1912(NS)}))throw new Error('Could not save (storage full)');
@@ -146,18 +150,19 @@ const SL=["10 PM (prev)","10 AM","12 PM","2 PM","4 PM","6 PM","8 PM","10 PM"];
 
 const zn=z=>{z=String(z).toUpperCase().trim();return z.replace(/[\s\-_.]*\(?\d+\)?\s*$/,'').trim()||z},ca=a=>[a.prev,a.reg,a.prev+a.reg,a.cw,a.cbs,a.cb,a.pw,a.pb,a.prg,a.prp,a.tf,a.n10,a.prg],KEYS=['prev','reg','cw','cbs','cb','pw','pb','prg','prp','tf','n10','opr','o24'],Z=()=>Object.fromEntries(KEYS.map(k=>[k,0])),BASE=['prev','reg','cw','cbs','cb','pw','pb','prg','opr','n10'];
 const fix=a=>{a.tf=a.prg;a.prp=Math.max(0,a.pw+a.pb-a.prg)};
-function calc(rec,T,actual,D,zf,ext){const pr=(S.pr&&S.pr.m)||{},b=new Date(D+'T00:00:00').getTime(),cut=b-2*H,lim=ext?b+5*DAY:T,A={},st={open:0,prp:0,pb:0,opr:0,tf:0};
+function calc(rec,T,actual,D,zf,ext){const pr=(S.pr&&S.pr.m)||{},b=new Date(D+'T00:00:00').getTime(),cut=b-2*H,lim=ext?b+5*DAY:T,A={},L=[],st={open:0,prp:0,pb:0,opr:0,tf:0};
  for(const c of withNS(rec)){if(c.reg>T||(zf&&zn(c.z)!==zf))continue;
   const isC=/CLOS|RESOLV/.test(c.s),pv=d0(c.reg)<b,closed=actual?(isC||!!(c.cl&&c.cl<=T)):!!(c.cl&&c.cl<=T);
-  if(c.reg>=cut&&c.reg<b){const z0=zn(c.z),w0=c.c.split(/\s+/),d1=(w0.length>1?w0.slice(1).join(' '):w0[0])||'UNKNOWN',q=((A[z0]=A[z0]||{})[d1]=A[z0][d1]||Z());q.n10++}
+  if(c.reg>=cut&&c.reg<b){const z0=zn(c.z),w0=c.c.split(/\s+/),d1=(w0.length>1?w0.slice(1).join(' '):w0[0])||'UNKNOWN',q=((A[z0]=A[z0]||{})[d1]=A[z0][d1]||Z());q.n10++;L.push({c,z:z0,d:d1,f:['n10']})}
   if(pv&&(closed||(!c.cl&&isC)))continue; // previous days: only STS pending ones
   const bey=closed?(/BEYOND/.test(c.s)||(!/WITHIN/.test(c.s)&&!!c.cl&&(c.cl-c.reg)/H>S.sla)):(/WITHIN/.test(c.s)?false:/BEYOND/.test(c.s)?(actual||(T-c.reg)/H>S.sla):((isFinite(T)?T:rec.t)-c.reg)/H>S.sla);
   const z=zn(c.z),w=c.c.split(/\s+/),dn=(w.length>1?w.slice(1).join(' '):w[0])||'UNKNOWN',a=((A[z]=A[z]||{})[dn]=A[z][dn]||Z());
-  pv?a.prev++:a.reg++;
-  if(closed){bey?a.cb++:a.cw++;continue}
+  pv?a.prev++:a.reg++;const it={c,z,d:dn,f:[pv?'prev':'reg','total']};L.push(it);
+  if(closed){bey?a.cb++:a.cw++;it.f.push(bey?'cb':'cw');continue}
+  it.f.push(bey?'pb':'pw','open');
   bey?a.pb++:a.pw++;st.open++;if(bey)st.pb++;const e=pr[c.k];
-  if(e&&e[1]<=lim){a.tf++;a.prg++;st.tf++;if(e[2]){a.opr++;st.opr++;if(e[3]&&(isFinite(T)?T:Date.now())-e[3]>DAY)a.o24++}}else{a.prp++;st.prp++}}
- return{A,st}}
+  it.f.push(e&&e[1]<=lim?'prg':'prp');if(e&&e[1]<=lim){if(e[2]){it.f.push('opr');if(e[3]&&(isFinite(T)?T:Date.now())-e[3]>DAY)it.f.push('o24')}a.tf++;a.prg++;st.tf++;if(e[2]){a.opr++;st.opr++;if(e[3]&&(isFinite(T)?T:Date.now())-e[3]>DAY)a.o24++}}else{a.prp++;st.prp++}}
+ return{A,st,L}}
 const okey=()=>'dt_o_'+S.day+'_'+S.sel;
 function applyO(A){const O=LS.get(okey(),{});for(const z in A)for(const d in A[z]){const o=O[z+'|'+d];if(o){Object.assign(A[z][d],o);fix(A[z][d])}}}
 function kpl(t,m){return[['Previous days pending',t.prev,'C'],['Registered',t.reg,'D'],['Total',t.prev+t.reg,'E'],['Closed within time',t.cw,'F','g'],['Closed beyond time',t.cb,'G'],['Pending within time',t.pw,'H'],['Pending beyond time',t.pb,'I','r'],['PR generated',t.prg,'J'],['PR pending',t.prp,'K'],['No. T/F damage',t.tf,'L'],['Not in 10pm report',t.n10,'M'],['Transformers damaged',t.prg,'J'],['Prs created',t.tf,'L'],['Prs open',t.opr],['Workshop PR pending',m.pend,0,'','pend'],['Workshop PR pending over 24hrs',m.o24,0,'','o24'],['Complaints received 48hrs',m.r48],['Pending ageing report total',t.pw+t.pb,'H+I'],['Repaired derived',m.rd,0,'','rd'],['Repairing capacity',m.rc,0,'','rc']]}
@@ -182,7 +187,7 @@ function render(){const out=$('#out');
  const end=sel===-1?Math.min(rec.t,T[0]+26*H):T[sel],r48=withNS(rec).filter(c=>(!S.zf||zn(c.z)===S.zf)&&c.reg<=end&&c.reg>end-2*DAY).length;
  let auto24=0;zs.forEach(z=>{for(const d in R.A[z])auto24+=Math.min(R.A[z][d].o24,R.A[z][d].opr)});
  const man=(k,v)=>x[k+'|'+S.zf+'|'+sel]??v,m={r48,pend:man('pend',tt.opr),o24:man('o24',auto24),rd:x.rd,rc:capOf(S.zf)};
- LAST={A:R.A,tt,zs,lbl,slotRows,m,base};
+ LAST={A:R.A,tt,zs,lbl,slotRows,m,base,L:R.L,r48L:withNS(rec).filter(c=>(!S.zf||zn(c.z)===S.zf)&&c.reg<=end&&c.reg>end-2*DAY),rec,T,last};
  $('#sub').textContent=fd(S.day)+' · '+lbl+' · data '+new Date(rec.t).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+(S.pr?'':' · no PR data');
  const ed=(z,d,f,v)=>'<td class="ed" contenteditable="true" inputmode="numeric" data-z="'+esc(z)+'" data-d="'+esc(d)+'" data-f="'+f+'">'+v+'</td>';
  const cells=ca;let dist='';
@@ -194,7 +199,7 @@ function render(){const out=$('#out');
  out.innerHTML='<div class="card"><h2>'+(S.zf||'PUVVNL')+' TOTAL<span>Transformer Replacement Demand (DT damage &amp; PR pendency) · '+lbl+'</span></h2><div class="kp">'
  +kpl(tt,m).map(k=>k[4]?'<div class="k in"><span>'+k[0]+' </span><input type="number" min="0" data-x="'+k[4]+'" value="'+(k[1]??'')+'" placeholder="Enter"></div>':'<div class="k '+(k[3]||'')+'"><span>'+k[0]+'</span><b>'+k[1]+'</b></div>').join('')+'</div></div>'
  +'<div class="card"><h2>Zone / District wise report<span>'+lbl+' · click a blue cell to edit; related values adjust automatically <button class="sm" id="rst">Reset edits</button></span></h2><div class="sc"><table><tr><th>District</th><th>Previous days pending</th><th>Registered</th><th>Total</th><th>Closed within</th><th>Closed beyond status</th><th>Closed beyond</th><th>Pending within</th><th>Pending beyond</th><th>PR generated</th><th>PR pending</th><th>No. T/F damage</th><th>Not in 10pm report</th><th>Transformers damaged</th><th>Open PR</th></tr>'+dist+'</table></div></div>'
- +'<div class="card"><h2>Status through day<span>'+(S.zf||'PUVVNL')+'</span></h2><div class="sc"><table><tr><th>Report time</th><th>Open</th><th>PR creation pending</th><th>Beyond time</th><th>Open PR</th><th>No. T/F damage</th></tr>'+slotRows.map(r=>row(r)).join('')+'</table></div></div>'}
+ +'<div class="card"><h2>Status through day<span>'+(S.zf||'PUVVNL')+'</span></h2><div class="sc"><table><tr><th>Report time</th><th>Open</th><th>PR creation pending</th><th>Beyond time</th><th>Open PR</th><th>No. T/F damage</th></tr>'+slotRows.map(r=>row(r)).join('')+'</table></div></div>';decorate()}
 async function edit(z,d,f,txt){if(SY.url)await pull(true);if(!LAST||!LAST.A[z]||!LAST.A[z][d])return;const a=LAST.A[z][d],v=Math.max(0,parseInt(txt,10)||0);if(v===a[f])return render();const n={...a};n[f]=v;
  if(f==='cw')n.pw=Math.max(0,a.pw+a.cw-v);if(f==='pw')n.cw=Math.max(0,a.cw+a.pw-v);if(f==='cb')n.pb=Math.max(0,a.pb+a.cb-v);if(f==='pb')n.cb=Math.max(0,a.cb+a.pb-v);
  if(f==='prg')n.opr=Math.max(0,a.opr+v-a.prg);if(f==='prg'||f==='opr'){const k=z+'|'+d,b=LAST.base[k]||[0,0],PD=LS.get('dt_pd_'+S.day,{}),PO=LS.get('dt_po_'+S.day,{});PD[k]=n.prg-b[0];PO[k]=n.opr-b[1];LS.set('dt_pd_'+S.day,PD);LS.set('dt_po_'+S.day,PO)}
@@ -282,35 +287,69 @@ startSync();
 /* ---------- wrong complaints ---------- */
 function wrongList(){const rec=S.day&&LS.get('dt_r_'+S.day,null),rows=rec?uniq1912(rec.rows):[],pr=(S.pr&&S.pr.rows)||[],byK=new Map(),c1=new Map(),L=[];
  for(const r of pr)for(const k of cands(r.k))if(!byK.has(k))byK.set(k,r);for(const c of rows)if(c.k)c1.set(c.k,c);
- const mk=(src,i,no,p,c,t)=>({src,i,no,pr:p?p.i:'',pl:p&&p.pl||'',ss:p&&p.ss||'',cr:p&&p.cr||'',z:c?zn(c.z):((p&&(p.z||zoneFrom([p.ss,p.pl])))||'ZONE NOT FOUND'),d:t?ds(t):'',key:src+'|'+(src==='PR'?full(p.i):no),old:full(no)});
+ const mk=(src,i,no,p,c,t)=>({src,i,no,pr:p?p.i:'',pl:(p&&p.pl)||(c&&c.ad)||'',ss:(p&&p.ss)||(c&&c.ss)||'',cr:p&&p.cr||'',dv:c&&c.dv||'',z:c?zn(c.z):((p&&(p.z||zoneFrom([p.ss,p.pl])))||'ZONE NOT FOUND'),d:t?ds(t):'',key:src+'|'+(src==='PR'?full(p.i):no),old:full(no)});
  rows.forEach((c,i)=>{const n=num1912(c);if(wrong(n))L.push(mk('1912',i,n,byK.get(c.k),c,c.reg))});
  pr.forEach((r,i)=>{if(!wrong(full(r.k)))return;const c=cands(r.k).map(k=>c1.get(k)).find(Boolean);L.push(mk('PR',i,r.k,r,c,r.d))});
  return L}
+let WALL=[];
 function renderW(){const F=fixes(),P=wrongList(),seen=new Set(P.map(e=>e.key));
- const all=P.map(e=>({z:e.z,d:e.d,ok:0})).concat(Object.keys(F).filter(k=>!seen.has(k)&&!wrong(F[k].now)).map(k=>({z:F[k].z,d:F[k].d,ok:1})));
+ const rec=S.day&&LS.get('dt_r_'+S.day,null),c1=new Map(((rec&&rec.rows)||[]).map(c=>[c.k,c]));
+ const all=P.map(e=>({z:e.z,d:e.d,ok:0,r:['Correction pending',e.no,'',e.pr,e.z,e.dv,e.ss,e.pl,e.cr]})).concat(Object.keys(F).filter(k=>!seen.has(k)&&!wrong(F[k].now)).map(k=>{const f=F[k],c=c1.get(cands(f.now)[0])||{};return{z:f.z,d:f.d,ok:1,r:['Corrected',f.now,f.old||'',k.startsWith('PR|')?k.slice(3):'',f.z,c.dv||'',c.ss||'',c.ad||'','']}}));
+ WALL=all;
  const sel=$('#wdate'),cur=sel.value,dates=[...new Set(all.map(e=>e.d).filter(Boolean))].sort().reverse();
  sel.innerHTML='<option value="">All dates</option>'+dates.map(d=>'<option value="'+d+'"'+(d===cur?' selected':'')+'>'+fd(d)+'</option>').join('');
  const v=dates.includes(cur)?cur:'',Zs={},T=[0,0,0];
  for(const e of all){if(v&&e.d!==v)continue;const a=Zs[e.z]||(Zs[e.z]=[0,0,0]),j=e.ok?1:2;a[0]++;a[j]++;T[0]++;T[j]++}
- $('#wb').innerHTML='<table><tr><th>Zone</th><th>Wrong complaints</th><th>Corrected</th><th>Correction pending</th></tr>'+Object.keys(Zs).sort().map(z=>row([z].concat(Zs[z]))).join('')+row(['TOTAL'].concat(T),' class="g"')+'</table>'}
+ $('#wb').innerHTML='<table><tr><th>Zone</th><th>Wrong complaints</th><th>Corrected</th><th>Correction pending</th></tr>'+Object.keys(Zs).sort().map(z=>wr(z,z,Zs[z])).join('')+wr('TOTAL','',T,' class="g"')+'</table>'}
+const wr=(n,z,a,f)=>'<tr'+(f||'')+'><td>'+esc(n)+'</td>'+a.map((v,j)=>'<td data-z="'+esc(z)+'" data-j="'+j+'" style="cursor:pointer;text-decoration:underline">'+v+'</td>').join('')+'</tr>';
+$('#wb').onclick=e=>{const x=e.target.dataset;if(!x||x.j==null)return;const v=$('#wdate').value,j=+x.j;
+ showList((x.z||'All zones')+' - '+['Wrong complaints','Corrected','Correction pending'][j],['Correction status','Complaint Number','Old Number','PR Number','Zone','Division','Substation Name','Consumer Address / Transformer Place','INDENT Creator Name'],WALL.filter(a=>(!x.z||a.z===x.z)&&(!v||a.d===v)&&(j===0||(j===1)===!!a.ok)).map(a=>a.r))};
 $('#bw').onclick=()=>{$('#wd').showModal();renderW()};$('#wx').onclick=()=>$('#wd').close();$('#wdate').onchange=renderW;
 
+/* ---------- click a number: list + Excel ---------- */
+const CH=['Complaint No','Zone','Circle','Division','Substation Name','Consumer Address','Registered','Status','PR Number','Remarks'];
+const stat=c=>(/CLOS|RESOLV/.test(c.s)?'CLOSED':'PENDING')+(/BEYOND/.test(c.s)?' BEYOND':/WITHIN/.test(c.s)?' WITHIN':'');
+const crow=c=>{const e=((S.pr&&S.pr.m)||{})[c.k];return[num1912(c),zn(c.z),c.c,c.dv||'',c.ss||'',c.ad||'',fdt(c.reg),stat(c),e?String(e[0]):'',c.rm||'']};
+const tbl=(h,L)=>'<table><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+L.slice(0,500).map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</table>';
+let LL=null;
+function showList(title,head,rows,note){LL={title,head,rows};$('#lt').textContent=title+' ('+rows.length+')';$('#ln').textContent=(note||'')+(rows.length>500?' Showing first 500; Excel has all.':'');$('#lb').innerHTML=tbl(head,rows);$('#ld').showModal()}
+function xlsxDown(head,rows,name){if(!rows.length)return toast('No complaints to download');if(typeof XLSX==='undefined')return toast('Excel library could not load');
+ const ws=XLSX.utils.aoa_to_sheet([head].concat(rows)),wb=XLSX.utils.book_new();ws['!cols']=head.map(h=>({wch:/Address|Remarks|Place/.test(h)?50:20}));XLSX.utils.book_append_sheet(wb,ws,'List');XLSX.writeFile(wb,name.replace(/[^A-Za-z0-9]+/g,'_')+'_'+S.day+'.xlsx')}
+$('#le').onclick=()=>xlsxDown(LL.head,LL.rows,LL.title);$('#lx').onclick=()=>$('#ld').close();
+function drill(k,z,d,title,shown,items){const keys=k==='total'?['total']:k.split('+');
+ const rows=(items||LAST.L).filter(i=>(!z||i.z===z)&&(!d||i.d===d)&&keys.some(x=>i.f.includes(x))).map(i=>crow(i.c));
+ showList(title,CH,rows,shown!=null&&+shown!==rows.length?'The report shows '+shown+' because of manual edits or adjustments; this list has the actual complaints in the uploaded data.':'')}
+const COLK=['prev','reg','total','cw','cbs','cb','pw','pb','prg','prp','prg','n10','prg','opr'];
+const CARDK={'Previous days pending':'prev','Registered':'reg','Total':'total','Closed within time':'cw','Closed beyond time':'cb','Pending within time':'pw','Pending beyond time':'pb','PR generated':'prg','PR pending':'prp','No. T/F damage':'prg','Not in 10pm report':'n10','Transformers damaged':'prg','Prs created':'prg','Prs open':'opr','Workshop PR pending':'opr','Workshop PR pending over 24hrs':'o24','Complaints received 48hrs':'r48','Pending ageing report total':'open'};
+let EDIT=false;
+const link=el=>{el.style.cursor='pointer';el.style.textDecoration='underline'};
+function decorate(){const out=$('#out');if(!out.querySelectorAll)return;
+ out.querySelectorAll('.k').forEach(el=>{const sp=el.querySelector('span'),n=sp.textContent.trim(),k=CARDK[n];if(!k)return;const b=el.querySelector('b')||sp;link(b);b.dataset.card=k;b.dataset.title=n});
+ const tables=out.querySelectorAll('table');let z='';
+ if(tables[0])tables[0].querySelectorAll('tr').forEach(tr=>{if(tr.classList.contains('z')){z=tr.textContent;return}const td=[...tr.children];if(td[0].tagName==='TH')return;
+  const g=tr.classList.contains('g'),t=tr.classList.contains('t');td.slice(1).forEach((c,i)=>{c.dataset.k=COLK[i];c.dataset.zz=g?'':z;c.dataset.dd=g||t?'':td[0].textContent;if(!EDIT||!c.classList.contains('ed')){link(c);if(c.classList.contains('ed'))c.contentEditable='false'}})});
+ if(tables[1])[...tables[1].querySelectorAll('tr')].slice(1).forEach((tr,i)=>[...tr.children].slice(1).forEach((c,j)=>{if(c.textContent==='–')return;c.dataset.slot=i;c.dataset.col=j;link(c)}));
+ const r=$('#rst');if(r){const b=document.createElement('button');b.className='sm'+(EDIT?' p':'');b.id='edm';b.textContent=EDIT?'✔ Done editing':'✏ Edit cells';r.before(b)}}
+$('#out').addEventListener('click',e=>{const t=e.target,x=t.dataset||{};if(t.id==='edm'){EDIT=!EDIT;return render()}if(!LAST)return;
+ if(x.card){const items=x.card==='r48'?LAST.r48L.map(c=>({c,f:['r48']})):null;return drill(x.card,'','',x.title,t.tagName==='B'?t.textContent:null,items)}
+ if(x.k&&!(EDIT&&t.classList.contains('ed')))return drill(x.k,x.zz,x.dd,[x.dd||x.zz||S.zf||'PUVVNL',t.closest('table').querySelector('tr').children[t.cellIndex].textContent].join(' - '),t.textContent);
+ if(x.slot!=null){const i=+x.slot,j=+x.col,R=calc(LAST.rec,LAST.T[i],i===LAST.last,S.day,S.zf,i===LAST.last);drill(['open','prp','pb','opr','prg'][j],'','',LAST.slotRows[i][0]+' - '+['Open','PR creation pending','Beyond time','Open PR','No. T/F damage'][j],t.textContent,R.L)}});
+
 /* ---------- DT complaints in No Supply ---------- */
-const NH=['Complaint No','Zone','Circle','Registered','Status','PR Number','Remarks'],NC=['Pending within time','Pending beyond time','Closed within time','Closed beyond time','Total complaints'];
+const NC=['Pending within time','Pending beyond time','Closed within time','Closed beyond time','Total complaints'];
 let NSEL=['',4];
 const ncat=c=>(/CLOS|RESOLV/.test(c.s)?2:0)+(/BEYOND/.test(c.s)?1:0);
 function nsRows(){const rec=S.day&&LS.get('dt_r_'+S.day,null);return((rec&&rec.ns)||[]).filter(c=>!S.zf||zn(c.z)===S.zf)}
-function nsList(){const m=(S.pr&&S.pr.m)||{};return nsRows().filter(c=>(!NSEL[0]||zn(c.z)===NSEL[0])&&(NSEL[1]===4||ncat(c)===NSEL[1])).map(c=>[num1912(c),zn(c.z),c.c,fdt(c.reg),(ncat(c)>1?'CLOSED ':'PENDING ')+(ncat(c)%2?'BEYOND':'WITHIN'),m[c.k]?String(m[c.k][0]):'',c.rm||''])}
+function nsList(){return nsRows().filter(c=>(!NSEL[0]||zn(c.z)===NSEL[0])&&(NSEL[1]===4||ncat(c)===NSEL[1])).map(crow)}
 function renderN(){const Zs={},T=[0,0,0,0,0];for(const c of nsRows()){const z=zn(c.z),a=Zs[z]||(Zs[z]=[0,0,0,0,0]),j=ncat(c);a[j]++;a[4]++;T[j]++;T[4]++}
  const tr=(n,z,a,f)=>'<tr'+(f||'')+'><td>'+esc(n)+'</td>'+a.map((v,j)=>'<td data-z="'+esc(z)+'" data-j="'+j+'" style="cursor:pointer;text-decoration:underline">'+v+'</td>').join('')+'</tr>';
  $('#nh').textContent=(S.day?'Report day '+fd(S.day)+'. ':'')+'No Supply complaints with TFBD / jal gaya in remarks. Click a number to see the list.';
  $('#ns').innerHTML='<table><tr><th>Zone</th>'+NC.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+Object.keys(Zs).sort().map(z=>tr(z,z,Zs[z])).join('')+tr('TOTAL','',T,' class="g"')+'</table>';
  const L=nsList();$('#nt').textContent=(NSEL[0]||'All zones')+' · '+NC[NSEL[1]]+' ('+L.length+')';
- $('#nl').innerHTML='<table><tr>'+NH.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+L.slice(0,500).map(r=>row(r.map((v,i)=>i?esc(v):v))).join('')+'</table>'}
+ $('#nl').innerHTML=tbl(CH,L)}
 $('#bn').onclick=()=>{NSEL=['',4];$('#nd').showModal();renderN()};$('#nx').onclick=()=>$('#nd').close();
 $('#ns').onclick=e=>{const d=e.target.dataset;if(d&&d.j!=null){NSEL=[d.z,+d.j];renderN()}};
-$('#ne').onclick=()=>{const L=nsList();if(!L.length)return toast('No complaints to download');if(typeof XLSX==='undefined')return toast('Excel library could not load');
- const ws=XLSX.utils.aoa_to_sheet([NH].concat(L)),wb=XLSX.utils.book_new();ws['!cols']=[18,14,22,16,18,16,60].map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,ws,'No Supply DT');XLSX.writeFile(wb,'DT_NoSupply_'+S.day+'.xlsx')};
+$('#ne').onclick=()=>xlsxDown(CH,nsList(),'DT NoSupply '+(NSEL[0]||'All')+' '+NC[NSEL[1]]);
 
 /* ---------- view & edit data ---------- */
 let VT=1;const fdt=t=>t?new Date(t).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'–',STO=['PENDING WITHIN','PENDING BEYOND','CLOSED WITHIN','CLOSED BEYOND'];
@@ -323,9 +362,9 @@ function renderV(){const q=$('#vq').value.trim().toUpperCase(),b=$('#vb');let h=
   $('#vc').textContent=F.length>500?'Showing first 500 of '+F.length:F.length+' wrong complaint numbers';return}
  if(VT===1){const rec=S.day&&LS.get('dt_r_'+S.day,null);if(rec)rec.rows=uniq1912(rec.rows);$('#vh').textContent=rec?'Report day '+fd(S.day)+(S.zf?' · zone '+S.zf:' · all zones')+'. Change the status or complaint no; the report updates instantly.':'';
   if(!rec){b.innerHTML='<div class="empty">No 1912 data yet</div>';$('#vc').textContent='';return}
-  h='<table><tr><th>Complaint No</th><th>Zone</th><th>Circle</th><th>Registered</th><th>Status</th></tr>';
+  h='<table><tr><th>Complaint No</th><th>Zone</th><th>Circle</th><th>Registered</th><th>Status</th><th>Division</th><th>Substation Name</th><th>Consumer Address</th><th>Remarks</th></tr>';
   rec.rows.forEach((c,i)=>{if(S.zf&&zn(c.z)!==S.zf)return;if(q&&!(num1912(c)+' '+c.z+' '+c.c).toUpperCase().includes(q))return;tot++;if(n>=300)return;n++;
-   h+='<tr><td class="ed" contenteditable="true" data-v="k" data-i="'+i+'">'+esc(num1912(c))+'</td><td>'+esc(c.z)+'</td><td>'+esc(c.c)+'</td><td>'+fdt(c.reg)+'</td><td><select data-v="s" data-i="'+i+'">'+opt(STO,(/CLOSED/.test(c.s)?'CLOSED':'PENDING')+' '+(/BEYOND/.test(c.s)?'BEYOND':'WITHIN'))+'</select></td></tr>'});h+='</table>'}
+   h+='<tr><td class="ed" contenteditable="true" data-v="k" data-i="'+i+'">'+esc(num1912(c))+'</td><td>'+esc(c.z)+'</td><td>'+esc(c.c)+'</td><td>'+fdt(c.reg)+'</td><td><select data-v="s" data-i="'+i+'">'+opt(STO,(/CLOSED/.test(c.s)?'CLOSED':'PENDING')+' '+(/BEYOND/.test(c.s)?'BEYOND':'WITHIN'))+'</select></td>'+[c.dv,c.ss,c.ad,c.rm].map(v=>'<td>'+esc(v||'')+'</td>').join('')+'</tr>'});h+='</table>'}
  else{const rows=S.pr&&S.pr.rows;$('#vh').textContent='Edit the complaint no of a PR, or mark the indent Open / Closed; the report updates instantly.';
   if(!rows){b.innerHTML='<div class="empty">'+(S.pr?'Paste PR data again once to see the list here':'No PR data yet')+'</div>';$('#vc').textContent='';return}
   h='<table><tr><th>Indent No</th><th>Complaint No</th><th>Created</th><th>Status</th></tr>';
