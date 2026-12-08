@@ -159,18 +159,19 @@ function loadPR(R){const t=table(R,{k:['complaintno'],i:['indentno'],d:['indentc
 function slots(D){const b=new Date(D+"T00:00:00").getTime();return [b-2*H,...[10,12,14,16,18,20,22].map(h=>b+h*H)]}
 const SL=["10 PM (prev)","10 AM","12 PM","2 PM","4 PM","6 PM","8 PM","10 PM"];
 
-const zn=z=>{z=String(z).toUpperCase().trim();return z.replace(/[\s\-_.]*\(?\d+\)?\s*$/,'').trim()||z},ca=a=>[a.prev,a.reg,a.prev+a.reg,a.cw,a.cbs,a.cb,a.pw,a.pb,a.prg,a.prp,a.tf,a.n10,a.prg],KEYS=['prev','reg','cw','cbs','cb','pw','pb','prg','prp','tf','n10','opr','o24'],Z=()=>Object.fromEntries(KEYS.map(k=>[k,0])),BASE=['prev','reg','cw','cbs','cb','pw','pb','prg','opr','n10'];
-const fix=a=>{a.tf=a.prg;a.prp=Math.max(0,a.pw+a.pb-a.prg)};
+const zn=z=>{z=String(z).toUpperCase().trim();return z.replace(/[\s\-_.]*\(?\d+\)?\s*$/,'').trim()||z},ca=a=>[a.prev,a.reg,a.prev+a.reg,a.cw,a.cbs,a.cb,a.pw,a.pb,a.prg,a.prp,a.tf,a.n10,a.prg],KEYS=['prev','reg','cw','cbs','cb','pw','pb','prg','prp','tf','n10','opr','o24','prc'],Z=()=>Object.fromEntries(KEYS.map(k=>[k,0])),BASE=['prev','reg','cw','cbs','cb','pw','pb','prg','opr','n10'];
+const fix=a=>{a.tf=a.prg;a.prp=Math.max(0,a.pw+a.pb-(a.prg-(a.prc||0)))};
 function calc(rec,T,actual,D,zf,ext){const pr=(S.pr&&S.pr.m)||{},b=new Date(D+'T00:00:00').getTime(),cut=b-2*H,lim=ext?b+5*DAY:T,A={},L=[],st={open:0,prp:0,pb:0,opr:0,tf:0};
+ const prX=(c,a,f)=>{const e=pr[c.k];if(!e||e[1]>lim)return;f.push('prg');a.tf++;a.prg++;a.prc++;st.tf++;if(e[2]){f.push('opr');a.opr++;st.opr++;if(e[3]&&(isFinite(T)?T:Date.now())-e[3]>DAY){f.push('o24');a.o24++}}};
  for(const c of withNS(rec)){if(c.reg>T||(zf&&zn(c.z)!==zf))continue;
   if(c.nsf&&!(pr[c.k]&&pr[c.k][1]<=lim))continue;
   const isC=/CLOS|RESOLV/.test(c.s),pv=d0(c.reg)<b,closed=actual?(isC||!!(c.cl&&c.cl<=T)):!!(c.cl&&c.cl<=T);
   if(c.reg>=cut&&c.reg<b){const z0=zn(c.z),w0=c.c.split(/\s+/),d1=(w0.length>1?w0.slice(1).join(' '):w0[0])||'UNKNOWN',q=((A[z0]=A[z0]||{})[d1]=A[z0][d1]||Z());q.n10++;L.push({c,z:z0,d:d1,f:['n10']})}
-  if(pv&&(closed||(!c.cl&&isC)))continue; // previous days: only STS pending ones
+  if(pv&&(closed||(!c.cl&&isC))){const e0=pr[c.k];if(e0&&e0[1]<=lim){const z=zn(c.z),w=c.c.split(/\s+/),dn=(w.length>1?w.slice(1).join(' '):w[0])||'UNKNOWN',a=((A[z]=A[z]||{})[dn]=A[z][dn]||Z()),f=[];prX(c,a,f);L.push({c,z,d:dn,f})}continue}
   const bey=closed?(/BEYOND/.test(c.s)||(!/WITHIN/.test(c.s)&&!!c.cl&&(c.cl-c.reg)/H>S.sla)):(/WITHIN/.test(c.s)?false:/BEYOND/.test(c.s)?(actual||(T-c.reg)/H>S.sla):((isFinite(T)?T:rec.t)-c.reg)/H>S.sla);
   const z=zn(c.z),w=c.c.split(/\s+/),dn=(w.length>1?w.slice(1).join(' '):w[0])||'UNKNOWN',a=((A[z]=A[z]||{})[dn]=A[z][dn]||Z());
   pv?a.prev++:a.reg++;const it={c,z,d:dn,f:[pv?'prev':'reg','total']};L.push(it);
-  if(closed){bey?a.cb++:a.cw++;it.f.push(bey?'cb':'cw');continue}
+  if(closed){bey?a.cb++:a.cw++;it.f.push(bey?'cb':'cw');prX(c,a,it.f);continue}
   it.f.push(bey?'pb':'pw','open');
   bey?a.pb++:a.pw++;st.open++;if(bey)st.pb++;const e=pr[c.k];
   it.f.push(e&&e[1]<=lim?'prg':'prp');if(e&&e[1]<=lim){if(e[2]){it.f.push('opr');if(e[3]&&(isFinite(T)?T:Date.now())-e[3]>DAY)it.f.push('o24')}a.tf++;a.prg++;st.tf++;if(e[2]){a.opr++;st.opr++;if(e[3]&&(isFinite(T)?T:Date.now())-e[3]>DAY)a.o24++}}else{a.prp++;st.prp++}}
