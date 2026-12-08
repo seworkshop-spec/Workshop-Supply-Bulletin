@@ -110,7 +110,7 @@ function wrong(n){const m=String(n).match(/^PU(\d{2})(\d{2})(\d{2})\d{5}$/);if(!
 const idOf=c=>c.k||c.n;
 const clean=v=>String(v==null?'':v).replace(/(&#x?[0-9A-Fa-f]+;|_x000D_|xA;)/g,' ').replace(/\s+/g,' ').trim();
 const TFBD=/TF\s*BD|T\/F\s*B\/?D|JAL\s*(GA?YA|GA?YI|GA?YE|GAI|GAE)/i;
-function withNS(rec){const m=(S.pr&&S.pr.m)||{},have=new Set(rec.rows.map(idOf));return rec.rows.concat((rec.ns||[]).filter(c=>c.k&&m[c.k]&&!have.has(c.k)).map(c=>({...c,nsf:1})))}
+function withNS(rec){const m=(S.pr&&S.pr.m)||{},have=new Set(rec.rows.map(idOf));return rec.rows.concat((rec.ns||[]).concat(rec.ot||[]).filter(c=>c.k&&m[c.k]&&!have.has(c.k)).map(c=>({...c,nsf:1})))}
 const ZD={VARANASI:['VARANASI','CHANDAULI','GHAZIPUR','JAUNPUR'],AZAMGARH:['AZAMGARH','MAU','BALLIA'],PRAYAGRAJ:['PRAYAGRAJ','ALLAHABAD','KAUSHAMBI','PRATAPGARH','FATEHPUR'],MIRZAPUR:['MIRZAPUR','SONBHADRA','BHADOHI'],GORAKHPUR:['GORAKHPUR','DEORIA','KUSHINAGAR','MAHARAJGANJ'],BASTI:['BASTI','SIDDHARTHNAGAR','SIDDHARTH NAGAR','SANTKABIRNAGAR','SANT KABIR NAGAR','KHALILABAD']};
 function distFrom(vals){for(const v of vals){const t=' '+String(v==null?'':v).toUpperCase().replace(/[^A-Z]+/g,' ')+' ';for(const z in ZD)for(const d of ZD[z])if(t.includes(' '+d+' '))return d}return''}
 const dist1912=c=>{const w=String(c.c).split(/\s+/);return(w.length>1?w.slice(1).join(' '):w[0])||''};
@@ -124,19 +124,20 @@ function uniqPR(rows){const m=new Map();for(const r of rows){const id=full(r.i),
 const CAP={VARANASI:131,AZAMGARH:85,PRAYAGRAJ:110,MIRZAPUR:47,GORAKHPUR:50,BASTI:34};
 function capOf(z){const o=LS.get('dt_cap',{});if(o[z]!=null)return o[z];if(!z)return Object.keys(CAP).reduce((t,k)=>t+(o[k]!=null?o[k]:CAP[k]),0);const k=Object.keys(CAP).find(k=>z.startsWith(k));return k?(o[k]!=null?o[k]:CAP[k]):''}
 /* ---------- paste / save ---------- */
-function load1912(R){const t=table(R,{z:['zone'],c:['circle'],r:['registrationdate','entrydate'],k:['complaintno'],s:['sts','complaintstatus'],u:['complaintsubtype','comsubtypename'],x:['closingdate']},['z','c','r','k','s']),ix=t.ix,rows=[],NS=[],FX=fixes();let mx=0;DF=detectDF(t.rows.map(r=>r[ix.r]));
+function load1912(R){const t=table(R,{z:['zone'],c:['circle'],r:['registrationdate','entrydate'],k:['complaintno'],s:['sts','complaintstatus'],u:['complaintsubtype','comsubtypename'],x:['closingdate']},['z','c','r','k','s']),ix=t.ix,rows=[],NS=[],OT=[],PRM=(S.pr&&S.pr.m)||{},FX=fixes();let mx=0;DF=detectDF(t.rows.map(r=>r[ix.r]));
  const TC=(R[R.length-t.rows.length-1]||[]).map((h,j)=>/type|category/.test(nz(h))?j:-1).filter(j=>j>=0);if('u' in ix&&!TC.includes(ix.u))TC.push(ix.u);
  const RC=(R[R.length-t.rows.length-1]||[]).map((h,j)=>/remark/.test(nz(h))?j:-1).filter(j=>j>=0);
  const H0=(R[R.length-t.rows.length-1]||[]).map(nz),col=(...res)=>{for(const re of res){const j=H0.findIndex(h=>re.test(h));if(j>=0)return j}return-1};
  const XC={dv:col(/^division(name)?$/,/^(?!.*sub).*division/),ss:col(/sub(station|stn)/),ad:col(/consumeraddress/,/address/)},gx=(r,j)=>j<0?'':clean(r[j]).slice(0,200);
  if(!TC.length)throw new Error('Complaint type / sub type column not found, so Distribution Transformer complaints cannot be separated');
  for(const r of t.rows){let n=pu(r[ix.k]);if(!n)continue;const fx=FX['1912|'+n];if(fx)n=fx.now;const k=cands(n)[0]||'';const isDT=TC.some(j=>/DISTRIBUTION[\s_-]*TRANSFORMER|^\s*DT\s*$/i.test(String(r[j])));let rm='';
-  if(!isDT){if(!TC.some(j=>/SUPPLY/i.test(String(r[j]))))continue;rm=RC.map(j=>String(r[j]==null?'':r[j]).trim()).filter(v=>TFBD.test(v)).join(' | ').slice(0,200);if(!rm)continue}
-  const reg=pdate(r[ix.r]);if(reg==null)continue;mx=Math.max(mx,reg);if(isDT)rm=gx(r,RC.length?RC[0]:-1);(isDT?rows:NS).push({rm:clean(rm),dv:gx(r,XC.dv),ss:gx(r,XC.ss),ad:gx(r,XC.ad),z:String(r[ix.z]).trim().toUpperCase(),c:String(r[ix.c]).trim().toUpperCase(),reg,cl:'x' in ix?pdate(r[ix.x]):null,s:String(r[ix.s]).toUpperCase(),k,n})}
+  let isNS=false;if(!isDT){if(TC.some(j=>/SUPPLY/i.test(String(r[j])))){rm=RC.map(j=>String(r[j]==null?'':r[j]).trim()).filter(v=>TFBD.test(v)).join(' | ').slice(0,200);isNS=!!rm}
+   if(!isNS){const kk=cands(pu(r[ix.k]))[0];if(!kk||!PRM[kk])continue;rm=RC.length?String(r[RC[0]]==null?'':r[RC[0]]).slice(0,200):''}}
+  const reg=pdate(r[ix.r]);if(reg==null)continue;mx=Math.max(mx,reg);if(isDT)rm=gx(r,RC.length?RC[0]:-1);(isDT?rows:isNS?NS:OT).push({st:clean(r['u' in ix?ix.u:TC[0]]).slice(0,60),rm:clean(rm),dv:gx(r,XC.dv),ss:gx(r,XC.ss),ad:gx(r,XC.ad),z:String(r[ix.z]).trim().toUpperCase(),c:String(r[ix.c]).trim().toUpperCase(),reg,cl:'x' in ix?pdate(r[ix.x]):null,s:String(r[ix.s]).toUpperCase(),k,n})}
  const before=rows.length,U=uniq1912(rows),dup=before-U.length;rows.length=0;for(const c of U)rows.push(c);
- if(!rows.length&&!NS.length)throw new Error('No transformer complaints found');const day=ds(mx);
- if(!LS.set('dt_r_'+day,{t:Date.now(),rows,ns:uniq1912(NS)}))throw new Error('Could not save (storage full)');
- if(!S.days.includes(day)){S.days.push(day);S.days.sort();LS.set('dt_days',S.days)}S.day=day;S.slot=null;return (RC.length?uniq1912(NS).length+' No Supply TFBD complaints found. ':'REMARKS COLUMN NOT FOUND. ')+rows.length+' complaints loaded, '+dup+' duplicates removed. Report for '+fd(day)+' is ready (dates read as '+(DF==='dm'?'day/month':'month/day')+')'}
+ if(!rows.length&&!NS.length&&!OT.length)throw new Error('No transformer complaints found');const day=ds(mx);
+ if(!LS.set('dt_r_'+day,{t:Date.now(),rows,ns:uniq1912(NS),ot:uniq1912(OT)}))throw new Error('Could not save (storage full)');
+ if(!S.days.includes(day)){S.days.push(day);S.days.sort();LS.set('dt_days',S.days)}S.day=day;S.slot=null;return (RC.length?uniq1912(NS).length+' No Supply TFBD complaints found, '+uniq1912(OT).length+' other type complaints matched with PR. ':'REMARKS COLUMN NOT FOUND. ')+rows.length+' complaints loaded, '+dup+' duplicates removed. Report for '+fd(day)+' is ready (dates read as '+(DF==='dm'?'day/month':'month/day')+')'}
 function buildPR(rows){rows=uniqPR(rows);const map={},ind={};let n=0,bad=0;
  for(const r of rows){const i=r.i;if(!i)continue;const open=!!r.o,dd=r.d?d0(r.d):0,e=ind[i]||(ind[i]=[dd,0]);if(open)e[1]=1;const cs=cands(r.k);if(!cs.length)bad++;
   for(const c of cs){const o=map[c];if(!o)map[c]=[i,dd,open?1:0,open?r.d:0];else if(open){o[2]=1;if(r.d&&(!o[3]||r.d<o[3]))o[3]=r.d}}n++}
@@ -350,14 +351,14 @@ $('#wq').oninput=renderW;$('#wse').onclick=()=>xlsxDown(['Zone','District','Wron
 $('#bw').onclick=()=>{$('#wd').showModal();renderW()};$('#wx').onclick=()=>$('#wd').close();$('#wdate').onchange=renderW;
 
 /* ---------- click a number: list + Excel ---------- */
-const CH=['Complaint No','Zone','Circle','Division','Substation Name','Consumer Address','Registered','Status','PR Number','Remarks','Complaint Type'];
+const CH=['Complaint No','Zone','Circle','Division','Substation Name','Consumer Address','Registered','Status','PR Number','Remarks','Complaint Sub Type'];
 const stat=c=>(/CLOS|RESOLV/.test(c.s)?'CLOSED':'PENDING')+(/BEYOND/.test(c.s)?' BEYOND':/WITHIN/.test(c.s)?' WITHIN':'');
-const crow=c=>{const e=((S.pr&&S.pr.m)||{})[c.k];return Object.assign([num1912(c),zn(c.z),c.c,c.dv||'',c.ss||'',c.ad||'',fdt(c.reg),stat(c),e?String(e[0]):'',c.rm||'',c.nsf?'No Supply':'Distribution Transformer'],{id:idOf(c)})};
+const crow=c=>{const e=((S.pr&&S.pr.m)||{})[c.k];return Object.assign([num1912(c),zn(c.z),c.c,c.dv||'',c.ss||'',c.ad||'',fdt(c.reg),stat(c),e?String(e[0]):'',c.rm||'',c.st||(c.nsf?'No Supply':'Distribution Transformer')],{id:idOf(c)})};
 const cell=(h,r,v,i)=>{if(h===CH&&i===7){const cur=(/CLOS/.test(v)?'CLOSED':'PENDING')+' '+(/BEYOND/.test(v)?'BEYOND':'WITHIN');return'<td><select data-e="s">'+opt(STO,cur)+'</select></td>'}
  if(h===CH&&i===8&&!v&&!/CLOS/.test(r[7]))return'<td><input data-e="p" placeholder="Enter PR number" style="width:140px"></td>';return'<td>'+esc(v)+'</td>'};
 const tbl=(h,L)=>'<table><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+L.slice(0,500).map((r,n)=>'<tr data-n="'+n+'">'+r.map((v,i)=>cell(h,r,v,i)).join('')+'</tr>').join('')+'</table>';
 async function listEdit(e,list){const t=e.target,f=t.dataset&&t.dataset.e;if(!f)return;const r=list[+t.closest('tr').dataset.n];if(!r)return;const val=t.value.trim();if(!val)return;
- if(SY.url)await pull(true);const rec=LS.get('dt_r_'+S.day,null);if(!rec)return;const hit=rec.rows.concat(rec.ns||[]).filter(c=>idOf(c)===r.id);if(!hit.length)return;
+ if(SY.url)await pull(true);const rec=LS.get('dt_r_'+S.day,null);if(!rec)return;const hit=rec.rows.concat(rec.ns||[],rec.ot||[]).filter(c=>idOf(c)===r.id);if(!hit.length)return;
  if(f==='s'){for(const c of hit){c.s=val;c.cl=/CLOSED/.test(val)?(c.cl||Date.now()):null}if(!LS.set('dt_r_'+S.day,rec))return toast('Could not save (storage full)');r[7]=val;toast('Status saved')}
  else{const k=hit[0].k;if(!k)return toast('Correct the complaint number first');const rows=((S.pr&&S.pr.rows)||[]).slice(),old=rows.find(x=>full(x.i)===full(val));
   if(old&&cands(old.k).length&&!cands(old.k).includes(k)){t.value='';return toast('This PR number is already used for '+old.k)}
