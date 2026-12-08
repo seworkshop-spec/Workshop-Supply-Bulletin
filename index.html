@@ -33,6 +33,13 @@ textarea{width:100%;height:200px;font:12px monospace;background:var(--bg);color:
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}button.p{background:var(--pr);color:var(--prt);border-color:var(--pr);font-weight:600}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:20;display:none;max-width:90vw}
 .empty{text-align:center;color:var(--mu);padding:50px 10px;line-height:2}
+#ph{display:none}
+@media print{@page{size:A4 landscape;margin:12mm}
+:root{--bg:#fff;--card:#fff;--tx:#000;--mu:#444;--bd:#999;--pr:#12296b;--hd:#eaf0fb;--zn:#1e3a8a}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+header,.pills,#toast,dialog,#rst,body::before{display:none!important}body{padding:0;font-size:11px}main{max-width:none;padding:0}#ph{display:block;margin:0 0 8px}
+.card{border:0;box-shadow:none;padding:0;margin:0 0 12px}.sc{overflow:visible;border:0}table{font-size:8.5px}th,td{border:1px solid #999;padding:3px;font-size:8.5px}td:first-child{white-space:normal}
+tr,.k{break-inside:avoid}.kp{grid-template-columns:repeat(4,1fr);gap:6px}.k b{font-size:16px}.k input{border:0;padding:0;background:transparent}}
 </style></head><body>
 <header>
  <h1>⚡ DT Complaint Report<small id="sub">Automatic report from 1912 + PR data</small></h1>
@@ -43,9 +50,10 @@ textarea{width:100%;height:200px;font:12px monospace;background:var(--bg);color:
  <button id="b2">⬆ PR Data</button>
  <button id="bv">☰ View / Edit Data</button>
  <button id="bx" class="x">⬇ Download Excel</button>
+ <button id="bp">🖨 Print / PDF</button>
  <button id="bs" title="Settings">⚙</button>
 </header>
-<main><div class="pills" id="pills"></div><div id="out"></div></main>
+<main><h3 id="ph"></h3><div class="pills" id="pills"></div><div id="out"></div></main>
 <dialog id="dlg"><h3 id="dt" style="margin:0 0 6px"></h3><div class="mu" id="dh"></div>
  <textarea id="ta" placeholder="Copy from Excel and paste here (with header row)"></textarea>
  <div class="row"><input type="file" id="fi" accept=".xlsx,.xls,.csv"><span class="mu">or choose a file</span></div>
@@ -56,7 +64,7 @@ textarea{width:100%;height:200px;font:12px monospace;background:var(--bg);color:
  <div style="margin-top:12px"><label>Google Sheet sync link (Apps Script Web App URL)<br><input id="url" style="width:100%;margin-top:6px" placeholder="https://script.google.com/macros/s/.../exec"></label>
  <div class="row"><button id="surl">Connect &amp; sync</button><button id="sdis">Disconnect</button><span class="mu" id="sst"></span></div></div>
 <div class="row"><button class="p" id="sok">Save</button><button id="sdel" style="color:var(--bad)">Delete this day's report</button><button id="scx">Close</button></div></dialog>
-<dialog id="vd" style="width:min(1000px,96vw)"><div class="row" style="margin:0 0 8px"><h3 style="margin:0;flex:1">View &amp; edit data</h3><button id="vt1" class="p">1912 Complaints</button><button id="vt2">PR Data</button><button id="vx">Close</button></div>
+<dialog id="vd" style="width:min(1000px,96vw)"><div class="row" style="margin:0 0 8px"><h3 style="margin:0;flex:1">View &amp; edit data</h3><button id="vt1" class="p">1912 Complaints</button><button id="vt2">PR Data</button><button id="vt3">Wrong complaints</button><button id="vx">Close</button></div>
  <div class="row" style="margin:0 0 8px"><input id="vq" placeholder="Search complaint no / circle / indent no" style="flex:1;min-width:200px"><span class="mu" id="vc"></span></div>
  <div class="mu" id="vh" style="margin-bottom:6px"></div><div class="sc" style="max-height:58vh;overflow:auto" id="vb"></div></dialog>
 <div id="toast"></div>
@@ -88,26 +96,34 @@ const fd=k=>{const [y,m,d]=k.split('-');return d+'-'+Object.keys(MON)[+m-1][0].t
 // Complaint no safai: PU na likha ho, space/galat akshar, 10 digit (0 chhuta) ya extra characters
 function cands(s){let t=String(s||'').toUpperCase().replace(/PU/g,'').replace(/O/g,'0').replace(/[IL]/g,'1'),d=t.replace(/\D/g,''),o=[];
  if(d.length===10)o.push('0'+d);else if(d.length===11)o.push(d);else if(d.length>11)for(let i=0;i+11<=d.length;i++)o.push(d.slice(i,i+11));return o}
+const full=s=>String(s==null?'':s).toUpperCase().replace(/\s+/g,'');
+function wrong(n){const m=String(n).match(/^PU(\d{2})(\d{2})(\d{2})\d{5}$/);if(!m)return true;const d=+m[1],mo=+m[2],t=new Date(2000+ +m[3],mo-1,d);return t.getDate()!==d||t.getMonth()!==mo-1}
+const idOf=c=>c.k||c.n;
+function uniq1912(rows){const m=new Map();for(const c of rows){const id=idOf(c),o=m.get(id);if(!o||(!/CLOS|RESOLV/.test(o.s)||/CLOS|RESOLV/.test(c.s)))m.set(id,c)}return[...m.values()]}
+function uniqPR(rows){const m=new Map();for(const r of rows){const id=full(r.i),o=m.get(id);if(!o){m.set(id,{...r});continue}if(r.o)o.o=1;if(!cands(o.k).length&&cands(r.k).length)o.k=r.k;if(!o.d)o.d=r.d}return[...m.values()]}
+const CAP={VARANASI:131,AZAMGARH:85,PRAYAGRAJ:110,MIRZAPUR:47,GORAKHPUR:50,BASTI:34};
+function capOf(z){const o=LS.get('dt_cap',{});if(o[z]!=null)return o[z];if(!z)return Object.keys(CAP).reduce((t,k)=>t+(o[k]!=null?o[k]:CAP[k]),0);const k=Object.keys(CAP).find(k=>z.startsWith(k));return k?(o[k]!=null?o[k]:CAP[k]):''}
 /* ---------- paste / save ---------- */
 function load1912(R){const t=table(R,{z:['zone'],c:['circle'],r:['registrationdate','entrydate'],k:['complaintno'],s:['sts','complaintstatus'],u:['complaintsubtype','comsubtypename'],x:['closingdate']},['z','c','r','k','s']),ix=t.ix,rows=[];let mx=0;DF=detectDF(t.rows.map(r=>r[ix.r]));
- for(const r of t.rows){const k=cands(r[ix.k])[0];if(!k)continue;if('u' in ix&&!/^(DISTRIBUTION TRANSFORMER|DT)$/i.test(String(r[ix.u]).trim()))continue;
-  const reg=pdate(r[ix.r]);if(reg==null)continue;mx=Math.max(mx,reg);rows.push({z:String(r[ix.z]).trim().toUpperCase(),c:String(r[ix.c]).trim().toUpperCase(),reg,cl:'x' in ix?pdate(r[ix.x]):null,s:String(r[ix.s]).toUpperCase(),k})}
+ for(const r of t.rows){const n=full(r[ix.k]),k=cands(n)[0]||'';if(!n)continue;if('u' in ix&&!/^(DISTRIBUTION TRANSFORMER|DT)$/i.test(String(r[ix.u]).trim()))continue;
+  const reg=pdate(r[ix.r]);if(reg==null)continue;mx=Math.max(mx,reg);rows.push({z:String(r[ix.z]).trim().toUpperCase(),c:String(r[ix.c]).trim().toUpperCase(),reg,cl:'x' in ix?pdate(r[ix.x]):null,s:String(r[ix.s]).toUpperCase(),k,n})}
+ const before=rows.length,U=uniq1912(rows),dup=before-U.length;rows.length=0;for(const c of U)rows.push(c);
  if(!rows.length)throw new Error('No transformer complaints found');const day=ds(mx);
  if(!LS.set('dt_r_'+day,{t:Date.now(),rows}))throw new Error('Could not save (storage full)');
- if(!S.days.includes(day)){S.days.push(day);S.days.sort();LS.set('dt_days',S.days)}S.day=day;S.slot=null;return rows.length+' complaints loaded. Report for '+fd(day)+' is ready (dates read as '+(DF==='dm'?'day/month':'month/day')+')'}
-function buildPR(rows){const map={},ind={};let n=0,bad=0;
+ if(!S.days.includes(day)){S.days.push(day);S.days.sort();LS.set('dt_days',S.days)}S.day=day;S.slot=null;return rows.length+' complaints loaded, '+dup+' duplicates removed. Report for '+fd(day)+' is ready (dates read as '+(DF==='dm'?'day/month':'month/day')+')'}
+function buildPR(rows){rows=uniqPR(rows);const map={},ind={};let n=0,bad=0;
  for(const r of rows){const i=r.i;if(!i)continue;const open=!!r.o,dd=r.d?d0(r.d):0,e=ind[i]||(ind[i]=[dd,0]);if(open)e[1]=1;const cs=cands(r.k);if(!cs.length)bad++;
-  for(const c of cs){const o=map[c];if(!o)map[c]=[i,dd,open?1:0];else if(open)o[2]=1}n++}
+  for(const c of cs){const o=map[c];if(!o)map[c]=[i,dd,open?1:0,open?r.d:0];else if(open){o[2]=1;if(r.d&&(!o[3]||r.d<o[3]))o[3]=r.d}}n++}
  let pend=0,o24=0;const now=Date.now();for(const i in ind){if(!ind[i][1])continue;pend++;if(ind[i][0]&&now-ind[i][0]>DAY)o24++}
  return{m:map,pend,o24,t:now,rows,n,bad}}
 function loadPR(R){const t=table(R,{k:['complaintno'],i:['indentno'],d:['indentcreateddate'],g:['gateoutstatus']},['k','i']),ix=t.ix,rows=[];DF='d' in ix?detectDF(t.rows.map(r=>r[ix.d])):null;
  for(const r of t.rows){const i=String(r[ix.i]||'').trim();if(!i)continue;rows.push({i,k:String(r[ix.k]==null?'':r[ix.k]).trim(),d:('d' in ix&&pdate(r[ix.d]))||0,o:('g' in ix&&/CLOS/i.test(r[ix.g]))?0:1})}
- const p=buildPR(rows);S.pr=p;if(!LS.set('dt_pr',S.pr)){toast('PR data is large; it will last only for this session')}
- return p.n+' PR rows, '+Object.keys(p.m).length+' complaint match keys, '+p.bad+' rows without a valid complaint no.'}
+ const p=buildPR(rows),dup=rows.length-p.rows.length;S.pr=p;if(!LS.set('dt_pr',S.pr)){toast('PR data is large; it will last only for this session')}
+ return p.n+' unique PR numbers ('+dup+' duplicate rows merged), '+Object.keys(p.m).length+' complaint match keys, '+p.bad+' rows without a valid complaint no.'}
 function slots(D){const b=new Date(D+"T00:00:00").getTime();return [b-2*H,...[10,12,14,16,18,20,22].map(h=>b+h*H)]}
 const SL=["10 PM (prev)","10 AM","12 PM","2 PM","4 PM","6 PM","8 PM","10 PM"];
 
-const zn=z=>{z=String(z).toUpperCase().trim();return z.replace(/[\s\-_.]*\(?\d+\)?\s*$/,'').trim()||z},ca=a=>[a.prev,a.reg,a.prev+a.reg,a.cw,a.cbs,a.cb,a.pw,a.pb,a.prg,a.prp,a.tf,a.n10,a.prg],KEYS=['prev','reg','cw','cbs','cb','pw','pb','prg','prp','tf','n10','opr'],Z=()=>Object.fromEntries(KEYS.map(k=>[k,0])),BASE=['prev','reg','cw','cbs','cb','pw','pb','prg','opr','n10'];
+const zn=z=>{z=String(z).toUpperCase().trim();return z.replace(/[\s\-_.]*\(?\d+\)?\s*$/,'').trim()||z},ca=a=>[a.prev,a.reg,a.prev+a.reg,a.cw,a.cbs,a.cb,a.pw,a.pb,a.prg,a.prp,a.tf,a.n10,a.prg],KEYS=['prev','reg','cw','cbs','cb','pw','pb','prg','prp','tf','n10','opr','o24'],Z=()=>Object.fromEntries(KEYS.map(k=>[k,0])),BASE=['prev','reg','cw','cbs','cb','pw','pb','prg','opr','n10'];
 const fix=a=>{a.tf=a.prg;a.prp=Math.max(0,a.pw+a.pb-a.prg)};
 function calc(rec,T,actual,D,zf,ext){const pr=(S.pr&&S.pr.m)||{},b=new Date(D+'T00:00:00').getTime(),cut=b-2*H,lim=ext?b+5*DAY:T,A={},st={open:0,prp:0,pb:0,opr:0,tf:0};
  for(const c of rec.rows){if(c.reg>T||(zf&&zn(c.z)!==zf))continue;
@@ -118,17 +134,17 @@ function calc(rec,T,actual,D,zf,ext){const pr=(S.pr&&S.pr.m)||{},b=new Date(D+'T
   pv?a.prev++:a.reg++;if(c.reg>=cut)a.n10++;
   if(closed){bey?a.cb++:a.cw++;continue}
   bey?a.pb++:a.pw++;st.open++;if(bey)st.pb++;const e=pr[c.k];
-  if(e&&e[1]<=lim){a.tf++;a.prg++;st.tf++;if(e[2]){a.opr++;st.opr++}}else{a.prp++;st.prp++}}
+  if(e&&e[1]<=lim){a.tf++;a.prg++;st.tf++;if(e[2]){a.opr++;st.opr++;if(e[3]&&(isFinite(T)?T:Date.now())-e[3]>DAY)a.o24++}}else{a.prp++;st.prp++}}
  return{A,st}}
 const okey=()=>'dt_o_'+S.day+'_'+S.sel;
 function applyO(A){const O=LS.get(okey(),{});for(const z in A)for(const d in A[z]){const o=O[z+'|'+d];if(o){Object.assign(A[z][d],o);fix(A[z][d])}}}
-function kpl(t,pr,x){return[['Previous days pending',t.prev,'C'],['Registered',t.reg,'D'],['Total',t.prev+t.reg,'E'],['Closed within time',t.cw,'F','g'],['Closed beyond time',t.cb,'G'],['Pending within time',t.pw,'H'],['Pending beyond time',t.pb,'I','r'],['PR generated',t.prg,'J'],['PR pending',t.prp,'K'],['No. T/F damage',t.tf,'L'],['Not in 10pm report',t.n10,'M'],['Transformers damaged',t.prg,'J'],['Prs created',t.tf,'L'],['Prs open',t.opr],['Workshop PR pending',pr.pend],['Workshop PR pending over 24hrs',pr.o24],['Complaints received 48hrs',t.prev+t.reg,'E'],['Pending ageing report total',t.pw+t.pb,'H+I'],['Repaired derived',x.rd,0,'','rd'],['Repairing capacity',x.rc,0,'','rc']]}
+function kpl(t,m){return[['Previous days pending',t.prev,'C'],['Registered',t.reg,'D'],['Total',t.prev+t.reg,'E'],['Closed within time',t.cw,'F','g'],['Closed beyond time',t.cb,'G'],['Pending within time',t.pw,'H'],['Pending beyond time',t.pb,'I','r'],['PR generated',t.prg,'J'],['PR pending',t.prp,'K'],['No. T/F damage',t.tf,'L'],['Not in 10pm report',t.n10,'M'],['Transformers damaged',t.prg,'J'],['Prs created',t.tf,'L'],['Prs open',t.opr],['Workshop PR pending',m.pend,0,'','pend'],['Workshop PR pending over 24hrs',m.o24,0,'','o24'],['Complaints received 48hrs',m.r48],['Pending ageing report total',t.pw+t.pb,'H+I'],['Repaired derived',m.rd,0,'','rd'],['Repairing capacity',m.rc,0,'','rc']]}
 const row=(a,f)=>'<tr'+(f||'')+'>'+a.map((v,i)=>'<td>'+(i?v:esc(v))+'</td>').join('')+'</tr>';
 let LAST=null;
 function render(){const out=$('#out');
  $('#day').innerHTML=S.days.length?S.days.slice().reverse().map(d=>'<option value="'+d+'"'+(d===S.day?' selected':'')+'>'+fd(d)+'</option>').join(''):'<option>No days</option>';
  if(!S.day||!S.days.includes(S.day))S.day=S.days[S.days.length-1]||null;
- const rec=S.day&&LS.get('dt_r_'+S.day,null);LAST=null;
+ const rec=S.day&&LS.get('dt_r_'+S.day,null);if(rec)rec.rows=uniq1912(rec.rows);LAST=null;
  if(!rec){$('#pills').innerHTML='';out.innerHTML='<div class="card empty"><h2 style="justify-content:center">How to start</h2>1) Paste <b>PR Data</b> (once)<br>2) Paste <b>1912 Complaints</b>. The report is built automatically and saved day-wise.<br>Complaints of earlier dates in the paste are counted only if their STS is pending.</div>';return}
  const T=slots(S.day),valid=T.map((t,i)=>i>0&&t<=rec.t),last=valid.lastIndexOf(true),sel=S.slot!=null&&valid[S.slot]?S.slot:(last>0?last:-1);S.sel=sel;
  const act=i=>i===last;
@@ -141,7 +157,10 @@ function render(){const out=$('#out');
  const PD=LS.get('dt_pd_'+S.day,{});const PO=LS.get('dt_po_'+S.day,{});let DD=0,DO=0;for(const k in PD)if(!S.zf||k.startsWith(S.zf+'|')){DD+=PD[k];DO+=PO[k]||0}
  const pv=new Date(T[0]),sl0='10 PM ('+String(pv.getDate()).padStart(2,'0')+'.'+String(pv.getMonth()+1).padStart(2,'0')+')',slotRows=[];
  SL.forEach((n,i)=>{const nm=i?n:sl0;if(i>0&&!valid[i]){slotRows.push([nm,'–','–','–','–','–']);return}const c=calc(rec,T[i],act(i),S.day,S.zf,i===last).st,e=i>0&&last>0?Math.round(DD*Math.pow(i/last,2)):0,eo=i>0&&last>0?Math.round(DO*Math.pow(i/last,2)):0,tf=Math.max(0,c.tf+e),pp=Math.max(0,c.prp-e);slotRows.push([nm,pp+tf,pp,c.pb,Math.max(0,c.opr+eo),tf])});
- LAST={A:R.A,tt,zs,lbl,slotRows,pr,x,base};
+ const end=sel===-1?Math.min(rec.t,T[0]+26*H):T[sel],r48=rec.rows.filter(c=>(!S.zf||zn(c.z)===S.zf)&&c.reg<=end&&c.reg>end-2*DAY).length;
+ let auto24=0;zs.forEach(z=>{for(const d in R.A[z])auto24+=Math.min(R.A[z][d].o24,R.A[z][d].opr)});
+ const man=(k,v)=>x[k+'|'+S.zf+'|'+sel]??v,m={r48,pend:man('pend',tt.opr),o24:man('o24',auto24),rd:x.rd,rc:capOf(S.zf)};
+ LAST={A:R.A,tt,zs,lbl,slotRows,m,base};
  $('#sub').textContent=fd(S.day)+' · '+lbl+' · data '+new Date(rec.t).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+(S.pr?'':' · no PR data');
  const ed=(z,d,f,v)=>'<td class="ed" contenteditable="true" inputmode="numeric" data-z="'+esc(z)+'" data-d="'+esc(d)+'" data-f="'+f+'">'+v+'</td>';
  const cells=ca;let dist='';
@@ -151,7 +170,7 @@ function render(){const out=$('#out');
   dist+=row([z+' Total'].concat(cells(zt),[zt.opr]),' class="t"')});
  dist+=row(['TOTAL'].concat(cells(tt),[tt.opr]),' class="g"');
  out.innerHTML='<div class="card"><h2>'+(S.zf||'PUVVNL')+' TOTAL<span>Transformer Replacement Demand (DT damage &amp; PR pendency) · '+lbl+'</span></h2><div class="kp">'
- +kpl(tt,pr,x).map(k=>k[4]?'<div class="k in"><span>'+k[0]+' (enter manually)</span><input type="number" min="0" data-x="'+k[4]+'" value="'+(k[1]??'')+'" placeholder="Enter"></div>':'<div class="k '+(k[3]||'')+'"><span>'+k[0]+'</span><b>'+k[1]+'</b></div>').join('')+'</div></div>'
+ +kpl(tt,m).map(k=>k[4]?'<div class="k in"><span>'+k[0]+' (editable)</span><input type="number" min="0" data-x="'+k[4]+'" value="'+(k[1]??'')+'" placeholder="Enter"></div>':'<div class="k '+(k[3]||'')+'"><span>'+k[0]+'</span><b>'+k[1]+'</b></div>').join('')+'</div></div>'
  +'<div class="card"><h2>Zone / District wise report<span>'+lbl+' · click a blue cell to edit; related values adjust automatically <button class="sm" id="rst">Reset edits</button></span></h2><div class="sc"><table><tr><th>District</th><th>Previous days pending</th><th>Registered</th><th>Total</th><th>Closed within</th><th>Closed beyond status</th><th>Closed beyond</th><th>Pending within</th><th>Pending beyond</th><th>PR generated</th><th>PR pending</th><th>No. T/F damage</th><th>Not in 10pm report</th><th>Transformers damaged</th><th>Open PR</th></tr>'+dist+'</table></div></div>'
  +'<div class="card"><h2>Status through day<span>'+(S.zf||'PUVVNL')+'</span></h2><div class="sc"><table><tr><th>Report time</th><th>Open</th><th>PR creation pending</th><th>Beyond time</th><th>Open PR</th><th>No. T/F damage</th></tr>'+slotRows.map(r=>row(r)).join('')+'</table></div></div>'}
 async function edit(z,d,f,txt){if(SY.url)await pull(true);if(!LAST||!LAST.A[z]||!LAST.A[z][d])return;const a=LAST.A[z][d],v=Math.max(0,parseInt(txt,10)||0);if(v===a[f])return render();const n={...a};n[f]=v;
@@ -177,11 +196,11 @@ async function xl(){if(!LAST)return toast('No report to export');if(typeof Excel
  ca(t).forEach((n,i)=>put(wa,tr,i+2,{formula:zr.map(q=>COL[i]+q).join('+'),result:n},{font:{bold:true,color:{argb:'FFFFFFFF'}},fill:fl('1F4E79')}));
  wa.views=[{state:'frozen',xSplit:1,ySplit:3}];
  /* Summary */
- const M={'Previous days pending':'B','Registered':'C','Total':'D','Closed within time':'E','Closed beyond time':'G','Pending within time':'H','Pending beyond time':'I','PR generated':'J','PR pending':'K','No. T/F damage':'L','Not in 10pm report':'M','Transformers damaged':'N','Prs created':'L','Complaints received 48hrs':'D','Pending ageing report total':'H+I'};
+ const M={'Previous days pending':'B','Registered':'C','Total':'D','Closed within time':'E','Closed beyond time':'G','Pending within time':'H','Pending beyond time':'I','PR generated':'J','PR pending':'K','No. T/F damage':'L','Not in 10pm report':'M','Transformers damaged':'N','Prs created':'L','Pending ageing report total':'H+I'};
  ws.mergeCells('A1:D1');put(ws,1,1,'Transformer Replacement Demand (DT damage & PR pendency) ('+zone.toUpperCase()+') - '+fd(S.day)+' - '+L.lbl,{font:{bold:true,size:12,color:{argb:'FFFFFFFF'}},fill:fl('1F4E79')});ws.getRow(1).height=26;
  ws.mergeCells('A2:D2');put(ws,2,1,'Summary',{font:{bold:true,color:{argb:'FF1F4E79'}}});
  for(let i=1;i<=4;i++)ws.getColumn(i).width=32;
- const K=kpl(t,L.pr,L.x);
+ const K=kpl(t,L.m);
  K.forEach((k,i)=>{const row=3+Math.floor(i/4)*2,c=i%4+1,fm=M[k[0]];put(ws,row,c,k[0],{font:{color:{argb:'FF404040'}}});
   put(ws,row+1,c,fm?{formula:fm.replace(/[A-Z]/g,m=>"'Area wise'!"+m+tr),result:k[1]}:(k[1]===''||k[1]==null?null:+k[1]),{font:{bold:true,size:12}})});
  /* Status through day */
@@ -195,7 +214,8 @@ async function xl(){if(!LAST)return toast('No report to export');if(typeof Excel
 function openD(kind){S.kind=kind;$('#dt').textContent=kind==='c'?'Paste 1912 complaint data':'Paste PR data';
  $('#dh').textContent=kind==='c'?'Columns: ZONE, CIRCLE, REGISTRATION_DATE, COMPLAINT_NO, STS, COMPLAINT_SUB_TYPE, CLOSINGDATE. The latest date in the paste becomes the report day; older dates are counted only if STS is pending.':'Columns: Complaint No, Indent No., Indent Created Date, Gate Out Status. Complaint No still matches even if "PU" is missing or there is a typo.';
  $('#ta').value='';$('#fi').value='';$('#msg').textContent='';$('#dlg').showModal()}
-$('#b1').onclick=()=>openD('c');$('#b2').onclick=()=>openD('p');$('#cx').onclick=()=>$('#dlg').close();$('#bx').onclick=xl;
+$('#b1').onclick=()=>openD('c');$('#b2').onclick=()=>openD('p');$('#cx').onclick=()=>$('#dlg').close();$('#bx').onclick=xl;$('#bp').onclick=()=>{if(!LAST)return toast('No report to print');window.print()};
+window.addEventListener('beforeprint',()=>{$('#ph').textContent=(S.zf||'PUVVNL')+' - DT Complaint Report - '+$('#sub').textContent});
 $('#fi').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const wb=XLSX.read(rd.result,{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]];$('#ta').value=XLSX.utils.sheet_to_csv(ws,{FS:'\t',rawNumbers:true});$('#msg').textContent='File read. Press Save.'}catch(x){$('#msg').textContent='Could not read file: '+x.message}};rd.readAsArrayBuffer(f)};
 $('#ok').onclick=()=>{const v=$('#ta').value;if(!v.trim()){$('#msg').textContent='Paste data first';return}
  $('#msg').textContent='Working…';setTimeout(()=>{try{const R=tsv(v),m=S.kind==='c'?load1912(R):loadPR(R);$('#dlg').close();render();toast(m)}catch(x){$('#msg').textContent=x.message}},30)};
@@ -205,13 +225,14 @@ $('#pills').onclick=e=>{const b=e.target.closest('button');if(!b||b.classList.co
 const o=$('#out');
 o.addEventListener('focusout',e=>{const t=e.target;if(t.dataset&&t.dataset.f&&LAST)edit(t.dataset.z,t.dataset.d,t.dataset.f,t.textContent)});
 o.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.f){e.preventDefault();e.target.blur()}});
-o.addEventListener('change',e=>{const t=e.target;if(t.dataset.x){const x=LS.get('dt_x_'+S.day,{});x[t.dataset.x]=t.value;LS.set('dt_x_'+S.day,x);render()}});
+o.addEventListener('change',e=>{const t=e.target;const f=t.dataset.x;if(!f)return;if(f==='rc'){const c=LS.get('dt_cap',{}),z=S.zf&&(Object.keys(CAP).find(k=>S.zf.startsWith(k))||S.zf);if(t.value==='')delete c[z];else c[z]=+t.value;LS.set('dt_cap',c)}
+ else{const x=LS.get('dt_x_'+S.day,{}),k=f==='rd'?f:f+'|'+S.zf+'|'+S.sel;if(t.value==='')delete x[k];else x[k]=+t.value;LS.set('dt_x_'+S.day,x)}render()});
 o.addEventListener('click',e=>{if(e.target.id==='rst'){LS.del(okey());LS.del('dt_pd_'+S.day);LS.del('dt_po_'+S.day);render()}});
 $('#bs').onclick=()=>{$('#sla').value=S.sla;$('#sd').showModal()};$('#scx').onclick=()=>$('#sd').close();
 $('#sok').onclick=()=>{S.sla=+$('#sla').value||24;LS.set('dt_sla',S.sla);$('#sd').close();render()};
 $('#sdel').onclick=()=>{if(!S.day||!confirm('Delete the report for '+fd(S.day)+'?'))return;LS.del('dt_r_'+S.day);S.days=S.days.filter(d=>d!==S.day);LS.set('dt_days',S.days);S.day=null;$('#sd').close();render()};
 /* ---------- Google Sheet sync ---------- */
-const SY={url:LS.get('dt_url',''),ts:LS.get('dt_ts',{}),q:{},timer:null,busy:false,iv:null},_set=LS.set,SK=k=>/^dt_(days$|r_|pr$|o_|pd_|po_|x_)/.test(k);
+const SY={url:LS.get('dt_url',''),ts:LS.get('dt_ts',{}),q:{},timer:null,busy:false,iv:null},_set=LS.set,SK=k=>/^dt_(days$|r_|pr$|o_|pd_|po_|x_|cap$)/.test(k);
 const ind=m=>{$('#syb').textContent=m;$('#sst').textContent=m},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 function mark(k){if(SK(k)&&SY.url){SY.ts[k]=Date.now();_set('dt_ts',SY.ts);SY.q[k]=1;clearTimeout(SY.timer);SY.timer=setTimeout(push,1200);ind('Saving…')}}
 LS.set=(k,v)=>{const ok=_set(k,v);mark(k);return ok};
@@ -237,26 +258,33 @@ startSync();
 /* ---------- view & edit data ---------- */
 let VT=1;const fdt=t=>t?new Date(t).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'–',STO=['PENDING WITHIN','PENDING BEYOND','CLOSED WITHIN','CLOSED BEYOND'];
 const opt=(a,v)=>a.map(o=>'<option'+(o===v?' selected':'')+'>'+o+'</option>').join('');
-function renderV(){const q=$('#vq').value.trim().toUpperCase(),b=$('#vb');let h='',n=0,tot=0;$('#vt1').className=VT===1?'p':'';$('#vt2').className=VT===2?'p':'';
- if(VT===1){const rec=S.day&&LS.get('dt_r_'+S.day,null);$('#vh').textContent=rec?'Report day '+fd(S.day)+(S.zf?' · zone '+S.zf:' · all zones')+'. Change the status or complaint no; the report updates instantly.':'';
+function renderV(){const q=$('#vq').value.trim().toUpperCase(),b=$('#vb');let h='',n=0,tot=0;$('#vt1').className=VT===1?'p':'';$('#vt2').className=VT===2?'p':'';$('#vt3').className=VT===3?'p':'';
+ if(VT===3){const rec=S.day&&LS.get('dt_r_'+S.day,null),L=[];let old=false;if(rec)rec.rows=uniq1912(rec.rows);
+  if(rec)rec.rows.forEach((c,i)=>{if(S.zf&&zn(c.z)!==S.zf)return;if(c.n==null)old=true;else if(wrong(c.n))L.push(['1912',c.n,c.c,i])});
+  ((S.pr&&S.pr.rows)||[]).forEach((r,i)=>{if(wrong(full(r.k)))L.push(['PR',r.k,r.i,i])});
+  const F=L.filter(r=>!q||(r[1]+' '+r[2]).toUpperCase().includes(q));
+  $('#vh').textContent='Correct format: PU + date (2) + month (2) + year (2) + 5 digits = 13 characters. Click a number to correct it.'+(old?' Upload 1912 data again to check it.':'');
+  b.innerHTML='<table><tr><th>Source</th><th>Complaint No</th><th>Circle / PR No</th></tr>'+F.slice(0,500).map(r=>'<tr><td>'+r[0]+'</td><td class="ed" contenteditable="true" data-v="k" data-src="'+r[0]+'" data-i="'+r[3]+'">'+esc(r[1])+'</td><td>'+esc(r[2])+'</td></tr>').join('')+'</table>';
+  $('#vc').textContent=F.length>500?'Showing first 500 of '+F.length:F.length+' wrong complaint numbers';return}
+ if(VT===1){const rec=S.day&&LS.get('dt_r_'+S.day,null);if(rec)rec.rows=uniq1912(rec.rows);$('#vh').textContent=rec?'Report day '+fd(S.day)+(S.zf?' · zone '+S.zf:' · all zones')+'. Change the status or complaint no; the report updates instantly.':'';
   if(!rec){b.innerHTML='<div class="empty">No 1912 data yet</div>';$('#vc').textContent='';return}
   h='<table><tr><th>Complaint No</th><th>Zone</th><th>Circle</th><th>Registered</th><th>Status</th></tr>';
-  rec.rows.forEach((c,i)=>{if(S.zf&&zn(c.z)!==S.zf)return;if(q&&!(c.k+' '+c.z+' '+c.c).toUpperCase().includes(q))return;tot++;if(n>=300)return;n++;
-   h+='<tr><td class="ed" contenteditable="true" data-v="k" data-i="'+i+'">'+esc(c.k)+'</td><td>'+esc(c.z)+'</td><td>'+esc(c.c)+'</td><td>'+fdt(c.reg)+'</td><td><select data-v="s" data-i="'+i+'">'+opt(STO,(/CLOSED/.test(c.s)?'CLOSED':'PENDING')+' '+(/BEYOND/.test(c.s)?'BEYOND':'WITHIN'))+'</select></td></tr>'});h+='</table>'}
+  rec.rows.forEach((c,i)=>{if(S.zf&&zn(c.z)!==S.zf)return;if(q&&!((c.n||c.k)+' '+c.z+' '+c.c).toUpperCase().includes(q))return;tot++;if(n>=300)return;n++;
+   h+='<tr><td class="ed" contenteditable="true" data-v="k" data-i="'+i+'">'+esc(c.n||c.k)+'</td><td>'+esc(c.z)+'</td><td>'+esc(c.c)+'</td><td>'+fdt(c.reg)+'</td><td><select data-v="s" data-i="'+i+'">'+opt(STO,(/CLOSED/.test(c.s)?'CLOSED':'PENDING')+' '+(/BEYOND/.test(c.s)?'BEYOND':'WITHIN'))+'</select></td></tr>'});h+='</table>'}
  else{const rows=S.pr&&S.pr.rows;$('#vh').textContent='Edit the complaint no of a PR, or mark the indent Open / Closed; the report updates instantly.';
   if(!rows){b.innerHTML='<div class="empty">'+(S.pr?'Paste PR data again once to see the list here':'No PR data yet')+'</div>';$('#vc').textContent='';return}
   h='<table><tr><th>Indent No</th><th>Complaint No</th><th>Created</th><th>Status</th></tr>';
   rows.forEach((r,i)=>{if(q&&!(r.i+' '+r.k).toUpperCase().includes(q))return;tot++;if(n>=300)return;n++;
    h+='<tr><td>'+esc(r.i)+'</td><td class="ed" contenteditable="true" data-v="k" data-i="'+i+'">'+esc(r.k)+'</td><td>'+fdt(r.d)+'</td><td><select data-v="s" data-i="'+i+'">'+opt(['Open','Closed'],r.o?'Open':'Closed')+'</select></td></tr>'});h+='</table>'}
  b.innerHTML=h;$('#vc').textContent=(tot>n?'Showing first '+n+' of '+tot:tot+' rows')+' — narrow with search'}
-async function vset(f,i,val){if(SY.url)await pull(true);if(VT===1){const rec=LS.get('dt_r_'+S.day,null),c=rec&&rec.rows[i];if(!c)return;
-  if(f==='k'){const k=cands(val)[0];if(!k)return toast('Invalid complaint no');c.k=k}else{c.s=val;c.cl=/CLOSED/.test(val)?(c.cl||Date.now()):null}
+async function vset(f,i,val,src){if(SY.url)await pull(true);if(VT===1||src==='1912'){const rec=LS.get('dt_r_'+S.day,null);if(rec)rec.rows=uniq1912(rec.rows);const c=rec&&rec.rows[i];if(!c)return;
+  if(f==='k'){const n=full(val),k=cands(n)[0];if(n===(c.n||c.k))return;if(!k){toast('Invalid complaint no');return renderV()}if(rec.rows.some(o=>o!==c&&o.k===k)){toast('Duplicate complaint no, not saved');return renderV()}c.k=k;c.n=n}else{c.s=val;c.cl=/CLOSED/.test(val)?(c.cl||Date.now()):null}
   if(!LS.set('dt_r_'+S.day,rec))toast('Could not save (storage full)')}
  else{const r=S.pr&&S.pr.rows&&S.pr.rows[i];if(!r)return;if(f==='k')r.k=String(val).trim();else r.o=val==='Open'?1:0;S.pr=buildPR(S.pr.rows);LS.set('dt_pr',S.pr)}
  render();renderV()}
 $('#bv').onclick=()=>{$('#vd').showModal();renderV()};$('#vx').onclick=()=>$('#vd').close();
-$('#vt1').onclick=()=>{VT=1;renderV()};$('#vt2').onclick=()=>{VT=2;renderV()};$('#vq').oninput=renderV;
-$('#vb').addEventListener('focusout',e=>{const t=e.target;if(t.dataset&&t.dataset.v==='k')vset('k',+t.dataset.i,t.textContent)});
+$('#vt1').onclick=()=>{VT=1;renderV()};$('#vt2').onclick=()=>{VT=2;renderV()};$('#vt3').onclick=()=>{VT=3;renderV()};$('#vq').oninput=renderV;
+$('#vb').addEventListener('focusout',e=>{const t=e.target;if(t.dataset&&t.dataset.v==='k')vset('k',+t.dataset.i,t.textContent,t.dataset.src)});
 $('#vb').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.v==='k'){e.preventDefault();e.target.blur()}});
 $('#vb').addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.v==='s')vset('s',+t.dataset.i,t.value)});
 render();
