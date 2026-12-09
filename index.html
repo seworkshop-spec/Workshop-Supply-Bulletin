@@ -77,11 +77,11 @@ body.pax main{display:none!important}body.pax #pa{display:block}
 <dialog id="vd" style="width:min(1000px,96vw)"><div class="row" style="margin:0 0 8px"><h3 style="margin:0;flex:1">View &amp; edit data</h3><button id="vt1" class="p">1912 Complaints</button><button id="vt2">PR Data</button><button id="vt3">Wrong complaints</button><button id="vx">Close</button></div>
  <div class="row" style="margin:0 0 8px"><input id="vq" placeholder="Search complaint no / circle / indent no" style="flex:1;min-width:200px"><span class="mu" id="vc"></span></div>
  <div class="mu" id="vh" style="margin-bottom:6px"></div><div class="sc" style="max-height:58vh;overflow:auto" id="vb"></div></dialog>
-<dialog id="wd" style="width:min(1100px,97vw)"><div class="row" style="margin:0 0 10px"><h3 style="margin:0;flex:1">Wrong Complaint Dashboard</h3><span class="mu">Date</span><input type="date" id="wdt"><button id="wclr" title="Show all dates">All dates</button><button id="wpr">🖨 Print / PDF</button><button id="wse">⬇ Summary Excel</button><button id="wx">Close</button></div>
+<dialog id="wd" style="width:min(1100px,97vw)"><div class="row" style="margin:0 0 10px"><h3 style="margin:0;flex:1">Wrong Complaint Dashboard</h3><span class="mu">From</span><input type="date" id="wfrom"><span class="mu">To</span><input type="date" id="wto"><button id="wpr">🖨 Print / PDF</button><button id="wse">⬇ Summary Excel</button><button id="wx">Close</button></div>
  <div id="wwarn"></div><div class="row" style="margin:0 0 8px">Summary: <select id="wv"><option value="">Zone wise</option><option value="w">Workshop plant wise</option><option value="d">Division wise</option><option value="c">Circle wise</option></select></div><div class="sc" id="wb"></div>
  <div class="row" style="margin-top:12px">Show list for: <select id="wz" title="Zone"></select><select id="wci" title="Circle"></select><select id="ww" title="Workshop plant"></select><select id="wdv" title="Division"></select><select id="wj" title="Status"><option value="2">Correction pending</option><option value="1">Corrected</option><option value="0">All wrong complaints</option></select><input id="wq" placeholder="Search number / PR / substation" style="flex:1;min-width:180px"></div>
  <div class="row"><b id="wt" style="flex:1"></b><span class="mu" id="wc"></span><button id="wde" class="p">⬇ Download Excel</button></div><div class="mu" style="margin:6px 0">Format: PU + date + month + year + 5 digits. Pick your zone / workshop, type the correct number in the box and press Enter. Click any number in the summary to open that list.</div><div class="sc" id="wp" style="max-height:60vh;overflow:auto"></div></dialog>
-<dialog id="nd" style="width:min(1050px,96vw)"><div class="row" style="margin:0 0 8px"><h3 style="margin:0;flex:1">DT Complaints in No Supply</h3><button id="nx">Close</button></div><div class="row" style="margin:0 0 8px"><span class="mu">Date</span><input type="date" id="ndt"><button id="nclr" title="Show all dates">All dates</button></div><div class="mu" id="nh" style="margin-bottom:8px"></div><div class="row" style="margin:0 0 8px">Summary: <select id="nv"><option value="">Zone wise</option><option value="c">Circle wise</option><option value="dv">Division wise</option></select><button id="npr">🖨 Print / PDF</button><button id="nse">⬇ Summary Excel</button></div><div class="sc" id="ns"></div>
+<dialog id="nd" style="width:min(1050px,96vw)"><div class="row" style="margin:0 0 8px"><h3 style="margin:0;flex:1">DT Complaints in No Supply</h3><button id="nx">Close</button></div><div class="row" style="margin:0 0 8px"><span class="mu">From</span><input type="date" id="nfrom"><span class="mu">To</span><input type="date" id="nto"></div><div class="mu" id="nh" style="margin-bottom:8px"></div><div class="row" style="margin:0 0 8px">Summary: <select id="nv"><option value="">Zone wise</option><option value="c">Circle wise</option><option value="dv">Division wise</option></select><button id="npr">🖨 Print / PDF</button><button id="nse">⬇ Summary Excel</button></div><div class="sc" id="ns"></div>
  <div class="row"><b id="nt" style="flex:1"></b><button id="ne" class="p">⬇ Download Excel</button></div><div class="sc" style="max-height:40vh;overflow:auto;margin-top:8px" id="nl"></div></dialog>
 <dialog id="ld" style="width:min(1250px,97vw)"><div class="row" style="margin:0 0 8px"><h3 id="lt" style="margin:0;flex:1"></h3><button id="le" class="p">⬇ Download Excel</button><button id="lx">Close</button></div><div class="mu" id="ln" style="margin-bottom:6px"></div><div class="sc" style="max-height:70vh;overflow:auto" id="lb"></div></dialog>
 <div id="toast"></div><div id="pa"></div>
@@ -380,7 +380,7 @@ function renderW(){const F=fixes(),P=wrongList(),seen=new Set(P.map(e=>e.key)),P
  const c1=WC1||new Map(),prI=new Map(((S.pr&&S.pr.rows)||[]).map(r=>[full(r.i),r])),wkOf=i=>{const r=i&&prI.get(full(i));return wkn(r&&r.wp)||'WORKSHOP NOT FOUND'},zOf=i=>{const r=i&&prI.get(full(i));return(r&&r.z&&zn(r.z))||''};
  const H=hier(),all=P.map(e=>{const[ci,cd,mt]=circleOf({cc:e.cc,cdv:e.cdv,dv:e.dv,ss:e.ss,z:e.z},H);return{z:e.z,ci,cd,di:e.di,wk:e.wk,d:e.d,ok:0,e,dn:mt?cd:(e.dv||'DIVISION NOT FOUND'),r:['Correction pending',e.no,'',e.pr,e.z,ci,e.wk,e.di,e.dv,e.ss,e.pl,e.cr]}}).concat(Object.keys(F).filter(k=>!seen.has(k)&&!wrong(F[k].now)).map(k=>{const f=F[k],kk=cands(f.now)[0],c=c1.get(kk),di=f.di||(c&&dist1912(c))||'DISTRICT NOT FOUND',ind=k.startsWith('PR|')?k.slice(3):((PM[kk]||[])[0]||''),wk=wkOf(ind),pq=ind&&prI.get(full(ind)),z=zOf(ind)||f.z||(c&&zn(c.z))||'ZONE NOT FOUND',dv0=(pq&&pq.dv)||(c&&c.dv)||'',ss0=(c&&c.ss)||(pq&&pq.ss)||'',[ci,cd,mt]=circleOf({cc:c&&c.c,cdv:c&&c.dv,dv:dv0,ss:ss0,z},H);return{z,ci,cd,di,wk,d:f.d,ok:1,dn:mt?cd:(dv0||'DIVISION NOT FOUND'),r:['Corrected',f.now,f.old||'',ind,z,ci,wk,di,dv0,ss0,(c&&c.ad)||(pq&&pq.pl)||'',(pq&&pq.cr)||'']}}));
  WALL=all;
- const dt=$('#wdt').value,by=$('#wv').value,OZ='OTHER ZONE',shown=all.filter(e=>!dt||e.d===dt);
+ const fr=$('#wfrom').value,to=$('#wto').value,by=$('#wv').value,OZ='OTHER ZONE',shown=all.filter(e=>(!fr||(e.d&&e.d>=fr))&&(!to||(e.d&&e.d<=to)));
  const nfv=e=>/NOT FOUND/.test(e.z)||(by==='w'?/NOT FOUND|NO PR/.test(e.wk):(by==='c'||by==='d')?e.ci==='CIRCLE NOT FOUND':false);
  for(const e of shown)e.gz=nfv(e)?OZ:e.z;
  const N3=()=>[0,0,0],add=(a,e)=>{a[0]++;a[e.ok?1:2]++},cnt=L=>{const a=N3();L.forEach(e=>add(a,e));return a},T=cnt(shown),G={},bad=k=>/NOT FOUND|NO PR/.test(k),
@@ -418,12 +418,12 @@ $('#wv').onchange=()=>{WZ=WC=WW=WD=WO='';renderW()};$('#wz').onchange=e=>{WZ=e.t
 $('#wde').onclick=()=>xlsxDown(WH,WPEND.map(a=>a.r),'Wrong complaints '+(WD||WW||WC||WO||WZ||'All'));
 $('#wp').addEventListener('change',async e=>{const n=e.target.dataset&&e.target.dataset.n;if(n==null)return;const a=WPEND[+n],val=full(e.target.value);if(!a||!val)return;
  await vset('k',a.e.i,val,a.e.src,a.e.dy);toast(wrong(a.e.src==='1912'?pu(val):val)?'Number is still not in the correct format':'Complaint number corrected');renderW()});
-$('#wq').oninput=renderW;$('#wse').onclick=()=>xlsxSum(['Zone','Circle / Workshop Plant','Division','Wrong complaints','Corrected','Correction pending'],WSUM,'Wrong complaint summary '+rng($('#wdt').value),wTitle(),3);
+$('#wq').oninput=renderW;$('#wse').onclick=()=>xlsxSum(['Zone','Circle / Workshop Plant','Division','Wrong complaints','Corrected','Correction pending'],WSUM,'Wrong complaint summary '+rng($('#wfrom').value,$('#wto').value),wTitle(),3);
 $('#bw').onclick=()=>{$('#wd').showModal();renderW()};$('#wx').onclick=()=>$('#wd').close();
-const rng=a=>a?fd(a):'All dates';$('#wdt').value=$('#ndt').value=ds(Date.now());
-const wTitle=()=>'Wrong Complaint Summary · '+$('#wv').selectedOptions[0].textContent+' · '+rng($('#wdt').value);
-$('#wdt').onchange=()=>{WZ=WC=WW=WD=WO='';renderW()};
-$('#wclr').onclick=()=>{$('#wdt').value='';WZ=WC=WW=WD=WO='';renderW()};
+const rng=(a,b)=>a&&b?(a===b?fd(a):fd(a)+' to '+fd(b)):a?'From '+fd(a):b?'Up to '+fd(b):'All dates';$('#wfrom').value=$('#wto').value=$('#nfrom').value=$('#nto').value=ds(Date.now());
+const wTitle=()=>'Wrong Complaint Summary · '+$('#wv').selectedOptions[0].textContent+' · '+rng($('#wfrom').value,$('#wto').value);
+$('#wfrom').onchange=$('#wto').onchange=()=>{WZ=WC=WW=WD=WO='';renderW()};
+
 $('#wpr').onclick=()=>printSum(wTitle(),$('#wb'));
 /* print a summary table (circle total / zone total light colours, PUVVNL total dark) */
 function printSum(title,el){const t=el.querySelector('table');if(!t)return toast('Nothing to print');document.body.classList.remove('pax');const p=$('#pa');
@@ -489,12 +489,12 @@ let NSEL=['',4,'',''];
 const ncat=c=>(/CLOS|RESOLV/.test(c.s)?2:0)+(/BEYOND/.test(c.s)?1:0);
 /* complaints registered on the chosen date, taken from all saved report days (latest saved copy of each complaint wins); no date = all dates */
 function nsAll(){if(NSC)return NSC;const m=new Map();for(const dy of S.days.slice().sort()){const r=LS.get('dt_r_'+dy,null);if(!r)continue;for(const c of r.ns||[])m.set(idOf(c),c)}return NSC=[...m.values()]}
-function nsRows(){const dt=$('#ndt').value;return nsAll().filter(c=>(!dt||ds(c.reg)===dt)&&(!S.zf||zn(c.z)===S.zf)).map(c=>({...c,nsf:1}))}
+function nsRows(){const fr=$('#nfrom').value,to=$('#nto').value;return nsAll().filter(c=>{const d=ds(c.reg);return(!fr||d>=fr)&&(!to||d<=to)&&(!S.zf||zn(c.z)===S.zf)}).map(c=>({...c,nsf:1}))}
 const gname=(c,by)=>(by==='c'?c.c:c.dv)||'NOT GIVEN',cname=c=>c.c||'NOT GIVEN';
 const hasPR=c=>!!((S.pr&&S.pr.m)||{})[c.k];
 function nsList(){const by=$('#nv').value;return nsRows().filter(c=>(!NSEL[0]||zn(c.z)===NSEL[0])&&(!NSEL[2]||gname(c,by)===NSEL[2])&&(!NSEL[3]||cname(c)===NSEL[3])&&(NSEL[1]===4||(NSEL[1]===5?hasPR(c):ncat(c)===NSEL[1]))).map(crow)}
 let NSUM={head:[],rows:[],nl:1};
-const nRng=()=>rng($('#ndt').value);
+const nRng=()=>rng($('#nfrom').value,$('#nto').value);
 const nTitle=()=>'DT Complaints in No Supply · '+(S.zf||'PUVVNL')+' · '+$('#nv').selectedOptions[0].textContent+' · '+nRng();
 function renderN(){const by=$('#nv').value,G={},N0=()=>[0,0,0,0,0,0],T=N0();
  const add=(a,c)=>{a[ncat(c)]++;a[4]++;if(hasPR(c))a[5]++};
@@ -514,14 +514,14 @@ function renderN(){const by=$('#nv').value,G={},N0=()=>[0,0,0,0,0,0],T=N0();
   else{body+=tr(z,z,'','',G[z].t);rows.push(lab(z).concat(G[z].t))}}
  body+=tr('PUVVNL TOTAL','','','',T,' class="g"');rows.push(Object.assign(lab('PUVVNL Total').concat(T),{k:'g'}));
  NSUM={head:hd,rows,nl};
- const all=nsAll(),dd=all.map(c=>ds(c.reg)).sort(),dt=$('#ndt').value;
- $('#nh').textContent=(all.length?'Complaints registered '+(dt?'on '+fd(dt):'on all dates')+'. Saved No Supply data: '+all.length+' complaints, '+fd(dd[0])+' to '+fd(dd[dd.length-1])+'. ':'NO NO-SUPPLY COMPLAINTS SAVED YET: UPLOAD THE 1912 SHEET (it needs a remarks column with TFBD / jal gaya). ')+'No Supply complaints with TFBD / jal gaya in remarks. Click a number to see the list.';
+ const all=nsAll(),dd=all.map(c=>ds(c.reg)).sort();
+ $('#nh').textContent=(all.length?'Complaints registered '+nRng()+'. Saved No Supply data: '+all.length+' complaints, '+fd(dd[0])+' to '+fd(dd[dd.length-1])+'. ':'NO NO-SUPPLY COMPLAINTS SAVED YET: UPLOAD THE 1912 SHEET (it needs a remarks column with TFBD / jal gaya). ')+'No Supply complaints with TFBD / jal gaya in remarks. Click a number to see the list.';
  $('#ns').innerHTML='<table><tr><th>'+head+'</th>'+NC.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+body+'</table>';
  const L=nsList();$('#nt').textContent=(NSEL[2]||NSEL[3]||NSEL[0]||'All zones')+' · '+NC[NSEL[1]]+' ('+L.length+')';
  $('#nl').innerHTML=tbl(CH,L)}
 const nReset=()=>{NSEL=['',4,'',''];renderN()};
-$('#nv').onchange=nReset;$('#ndt').onchange=nReset;
-$('#nclr').onclick=()=>{$('#ndt').value='';nReset()};
+$('#nv').onchange=nReset;$('#nfrom').onchange=$('#nto').onchange=nReset;
+
 $('#nse').onclick=()=>xlsxSum(NSUM.head,NSUM.rows,'DT NoSupply summary '+nRng(),nTitle(),NSUM.nl);
 $('#npr').onclick=()=>printSum(nTitle(),$('#ns'));
 $('#bn').onclick=()=>{NSEL=['',4,'',''];$('#nd').showModal();renderN()};$('#nx').onclick=()=>$('#nd').close();
