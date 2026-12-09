@@ -137,14 +137,14 @@ function capOf(z){const o=LS.get('dt_cap',{});if(o[z]!=null)return o[z];if(!z)re
 /* ---------- paste / save ---------- */
 function load1912(R){const t=table(R,{z:['zone'],c:['circle'],r:['registrationdate','entrydate'],k:['complaintno'],s:['sts','complaintstatus'],u:['complaintsubtype','comsubtypename'],x:['closingdate']},['z','c','r','k','s']),ix=t.ix,rows=[],NS=[],OT=[],PRM=(S.pr&&S.pr.m)||{},FX=fixes();let mx=0;DF=detectDF(t.rows.map(r=>r[ix.r]));
  const TC=(R[R.length-t.rows.length-1]||[]).map((h,j)=>/type|category/.test(nz(h))?j:-1).filter(j=>j>=0);if('u' in ix&&!TC.includes(ix.u))TC.push(ix.u);
- const RC=(R[R.length-t.rows.length-1]||[]).map((h,j)=>/remark/.test(nz(h))?j:-1).filter(j=>j>=0);
+ const RC=(R[R.length-t.rows.length-1]||[]).map((h,j)=>/remark/.test(nz(h))&&!/clos|resol/.test(nz(h))?j:-1).filter(j=>j>=0);
  const H0=(R[R.length-t.rows.length-1]||[]).map(nz),col=(...res)=>{for(const re of res){const j=H0.findIndex(h=>re.test(h));if(j>=0)return j}return-1};
- const XC={dv:col(/^division(name)?$/,/^(?!.*sub).*division/),ss:col(/sub(station|stn)/),ad:col(/consumeraddress/,/address/)},gx=(r,j)=>j<0?'':clean(r[j]).slice(0,200);
+ const XC={dv:col(/^division(name)?$/,/^(?!.*sub).*division/),ss:col(/sub(station|stn)/),ad:col(/consumeraddress/,/address/),cm:col(/clos.*remark/,/remark.*clos/,/resol.*remark/,/closure/)},gx=(r,j)=>j<0?'':clean(r[j]).slice(0,200);
  if(!TC.length)throw new Error('Complaint type / sub type column not found, so Distribution Transformer complaints cannot be separated');
  for(const r of t.rows){let n=pu(r[ix.k]);if(!n)continue;const fx=FX['1912|'+n];if(fx)n=fx.now;const k=cands(n)[0]||'';const isDT=TC.some(j=>/DISTRIBUTION[\s_-]*TRANSFORMER|^\s*DT\s*$/i.test(String(r[j])));let rm='';
   let isNS=false;if(!isDT){if(TC.some(j=>/SUPPLY/i.test(String(r[j])))){rm=RC.map(j=>String(r[j]==null?'':r[j]).trim()).filter(v=>TFBD.test(v)).join(' | ').slice(0,200);isNS=!!rm}
    if(!isNS){const kk=cands(pu(r[ix.k]))[0];if(!kk||!PRM[kk])continue;rm=RC.length?String(r[RC[0]]==null?'':r[RC[0]]).slice(0,200):''}}
-  const reg=pdate(r[ix.r]);if(reg==null)continue;mx=Math.max(mx,reg);if(isDT)rm=gx(r,RC.length?RC[0]:-1);(isDT?rows:isNS?NS:OT).push({st:clean(r['u' in ix?ix.u:TC[0]]).slice(0,60),rm:clean(rm),dv:gx(r,XC.dv),ss:gx(r,XC.ss),ad:gx(r,XC.ad),z:String(r[ix.z]).trim().toUpperCase(),c:String(r[ix.c]).trim().toUpperCase(),reg,cl:'x' in ix?pdate(r[ix.x]):null,s:String(r[ix.s]).toUpperCase(),k,n})}
+  const reg=pdate(r[ix.r]);if(reg==null)continue;mx=Math.max(mx,reg);if(isDT)rm=gx(r,RC.length?RC[0]:-1);(isDT?rows:isNS?NS:OT).push({st:clean(r['u' in ix?ix.u:TC[0]]).slice(0,60),rm:clean(rm),dv:gx(r,XC.dv),ss:gx(r,XC.ss),ad:gx(r,XC.ad),cm:gx(r,XC.cm),z:String(r[ix.z]).trim().toUpperCase(),c:String(r[ix.c]).trim().toUpperCase(),reg,cl:'x' in ix?pdate(r[ix.x]):null,s:String(r[ix.s]).toUpperCase(),k,n})}
  const before=rows.length,U=uniq1912(rows),dup=before-U.length;rows.length=0;for(const c of U)rows.push(c);
  if(!rows.length&&!NS.length&&!OT.length)throw new Error('No transformer complaints found');const day=ds(mx);
  const old=LS.get('dt_r_'+day,null);let ow=0;const mg=(o,n)=>{const m=new Map();for(const c of o||[])m.set(idOf(c),c);for(const c of n){if(m.has(idOf(c)))ow++;m.set(idOf(c),c)}return[...m.values()]};
@@ -175,26 +175,32 @@ function slots(D){const b=new Date(D+"T00:00:00").getTime();return [b-2*H,...[10
 const SL=["10 PM (prev)","10 AM","12 PM","2 PM","4 PM","6 PM","8 PM","10 PM"];
 
 const zn=z=>{z=String(z).toUpperCase().trim();return z.replace(/[\s\-_.]*\(?\d+\)?\s*$/,'').trim()||z},ca=a=>[a.prev,a.reg,a.prev+a.reg,a.cw,a.cbs,a.cb,a.pw,a.pb,a.prg,a.prp,a.tf,a.n10,a.prg],KEYS=['prev','reg','cw','cbs','cb','pw','pb','prg','prp','tf','n10','opr','o24','prc'],Z=()=>Object.fromEntries(KEYS.map(k=>[k,0])),BASE=['prev','reg','cw','cbs','cb','pw','pb','prg','opr','n10'];
-const fix=a=>{a.tf=a.prg;a.prp=Math.max(0,a.pw+a.pb-(a.prg-(a.prc||0)))};
-function calc(rec,T,actual,D,zf,ext){const pr=(S.pr&&S.pr.m)||{},b=new Date(D+'T00:00:00').getTime(),cut=b-2*H,lim=ext?b+5*DAY:T,A={},L=[],st={open:0,prp:0,pb:0,opr:0,tf:0};
- const ps=c=>c.reg>=b||(c.cl?c.cl>=b:!/CLOS|RESOLV/.test(c.s));/* pending at day start (older) or registered that day */
+const fix=a=>{a.tf=a.prg;a.prp=Math.max(0,a.prev+a.reg-a.prg)};
+function calc(rec,T,actual,D,zf,ext){const pr=(S.pr&&S.pr.m)||{},b=new Date(D+'T00:00:00').getTime(),cut=b-2*H,lim=ext?b+5*DAY:T,A={},L=[],st={open:0,prp:0,pb:0,opr:0,tf:0,tot:0},NSQ={};
  const prX=(c,a,f)=>{const e=pr[c.k];if(!e||e[1]>lim)return;f.push('prg');a.tf++;a.prg++;a.prc++;st.tf++;if(e[2]){f.push('opr');a.opr++;st.opr++;if(e[3]&&(isFinite(T)?T:Date.now())-e[3]>DAY){f.push('o24');a.o24++}}};
+ const bf=(c,closed)=>closed?(/BEYOND/.test(c.s)||(!/WITHIN/.test(c.s)&&!!c.cl&&(c.cl-c.reg)/H>S.sla)):(/WITHIN/.test(c.s)?false:/BEYOND/.test(c.s)?(actual||(T-c.reg)/H>S.sla):((isFinite(T)?T:rec.t)-c.reg)/H>S.sla);
  for(const c of withNS(rec)){if(c.reg>T||(zf&&zn(c.z)!==zf))continue;
-  if(c.nsf){const e1=pr[c.k];if(e1&&e1[1]<=lim&&ps(c)){const z=zn(c.z),w=c.c.split(/\s+/),dn=(w.length>1?w.slice(1).join(' '):w[0])||'UNKNOWN',a=((A[z]=A[z]||{})[dn]=A[z][dn]||Z()),f=[];prX(c,a,f);L.push({c,z,d:dn,f})}continue}
   const isC=/CLOS|RESOLV/.test(c.s),pv=d0(c.reg)<b,closed=actual?(isC||!!(c.cl&&c.cl<=T)):!!(c.cl&&c.cl<=T);
-  if(c.reg>=cut&&c.reg<b){const z0=zn(c.z),w0=c.c.split(/\s+/),d1=(w0.length>1?w0.slice(1).join(' '):w0[0])||'UNKNOWN',q=((A[z0]=A[z0]||{})[d1]=A[z0][d1]||Z());q.n10++;L.push({c,z:z0,d:d1,f:['n10']})}
-  if(pv&&(closed||(!c.cl&&isC))){const e0=pr[c.k];if(e0&&e0[1]<=lim&&ps(c)){const z=zn(c.z),w=c.c.split(/\s+/),dn=(w.length>1?w.slice(1).join(' '):w[0])||'UNKNOWN',a=((A[z]=A[z]||{})[dn]=A[z][dn]||Z()),f=[];prX(c,a,f);L.push({c,z,d:dn,f})}continue}
-  const bey=closed?(/BEYOND/.test(c.s)||(!/WITHIN/.test(c.s)&&!!c.cl&&(c.cl-c.reg)/H>S.sla)):(/WITHIN/.test(c.s)?false:/BEYOND/.test(c.s)?(actual||(T-c.reg)/H>S.sla):((isFinite(T)?T:rec.t)-c.reg)/H>S.sla);
+  if(c.nsf){/* No Supply: PR counted only for previous-day PENDING or registered-on-date complaints; complaint itself enters the counts only if PR pending would go minus (below) */
+   const e1=pr[c.k];if(!e1||e1[1]>lim||(pv&&(closed||(!c.cl&&isC))))continue;
+   const z=zn(c.z),w=c.c.split(/\s+/),dn=(w.length>1?w.slice(1).join(' '):w[0])||'UNKNOWN',a=((A[z]=A[z]||{})[dn]=A[z][dn]||Z()),f=[];prX(c,a,f);L.push({c,z,d:dn,f});(NSQ[z+'|'+dn]=NSQ[z+'|'+dn]||[]).push({c,pv,closed,z,dn});continue}
+  if(!c.nsf&&c.reg>=cut&&c.reg<b){const z0=zn(c.z),w0=c.c.split(/\s+/),d1=(w0.length>1?w0.slice(1).join(' '):w0[0])||'UNKNOWN',q=((A[z0]=A[z0]||{})[d1]=A[z0][d1]||Z());q.n10++;L.push({c,z:z0,d:d1,f:['n10']})}
+  if(pv&&(closed||(!c.cl&&isC)))continue;
+  const bey=bf(c,closed);
   const z=zn(c.z),w=c.c.split(/\s+/),dn=(w.length>1?w.slice(1).join(' '):w[0])||'UNKNOWN',a=((A[z]=A[z]||{})[dn]=A[z][dn]||Z());
-  pv?a.prev++:a.reg++;const it={c,z,d:dn,f:[pv?'prev':'reg','total']};L.push(it);
+  pv?a.prev++:a.reg++;st.tot++;const it={c,z,d:dn,f:[pv?'prev':'reg','total']};L.push(it);
   if(closed){bey?a.cb++:a.cw++;it.f.push(bey?'cb':'cw');prX(c,a,it.f);continue}
   it.f.push(bey?'pb':'pw','open');
   bey?a.pb++:a.pw++;st.open++;if(bey)st.pb++;const e=pr[c.k];
-  it.f.push(e&&e[1]<=lim?'prg':'prp');if(e&&e[1]<=lim){if(e[2]){it.f.push('opr');if(e[3]&&(isFinite(T)?T:Date.now())-e[3]>DAY)it.f.push('o24')}a.tf++;a.prg++;st.tf++;if(e[2]){a.opr++;st.opr++;if(e[3]&&(isFinite(T)?T:Date.now())-e[3]>DAY)a.o24++}}else{a.prp++;st.prp++}}
+  it.f.push('prp');if(e&&e[1]<=lim)it.f.push('prg');if(e&&e[1]<=lim){if(e[2]){it.f.push('opr');if(e[3]&&(isFinite(T)?T:Date.now())-e[3]>DAY)it.f.push('o24')}a.tf++;a.prg++;st.tf++;if(e[2]){a.opr++;st.opr++;if(e[3]&&(isFinite(T)?T:Date.now())-e[3]>DAY)a.o24++}}}
+ for(const z in A)for(const d in A[z]){const a=A[z][d];if(a.prev+a.reg<a.prg)for(const q of NSQ[z+'|'+d]||[]){/* PR pending would be minus: bring No Supply complaints having PR into Registered / Previous days pending */
+  const c=q.c,bey=bf(c,q.closed);q.pv?a.prev++:a.reg++;const it={c,z,d,f:[q.pv?'prev':'reg','total']};L.push(it);
+  if(q.closed){bey?a.cb++:a.cw++;it.f.push(bey?'cb':'cw')}else{it.f.push(bey?'pb':'pw','prp');bey?a.pb++:a.pw++}}
+ a.tf=a.prg;a.prp=Math.max(0,a.prev+a.reg-a.prg)}st.prp=0;for(const z in A)for(const d in A[z])st.prp+=A[z][d].prp;
  return{A,st,L}}
 const okey=()=>'dt_o_'+S.day+'_'+S.sel;
 function applyO(A){const O=LS.get(okey(),{});for(const z in A)for(const d in A[z]){const o=O[z+'|'+d];if(o){const q={...o};delete q.prg;delete q.opr;Object.assign(A[z][d],q);fix(A[z][d])}}}
-function kpl(t,m){return[['Previous days pending',t.prev,'C'],['Registered',t.reg,'D'],['Total',t.prev+t.reg,'E'],['Closed within time',t.cw,'F','g'],['Closed beyond time',t.cb,'G'],['Pending within time',t.pw,'H'],['Pending beyond time',t.pb,'I','r'],['PR generated',t.prg,'J'],['PR pending',t.prp,'K'],['No. T/F damage',t.tf,'L'],['Not in 10pm report',t.n10,'M'],['Transformers damaged',t.prg,'J'],['Prs created',t.tf,'L'],['Prs open',t.opr],['Workshop PR pending',m.pend,0,'','pend'],['Workshop PR pending over 24hrs',m.o24,0,'','o24'],['Complaints received 48hrs',m.r48],['Pending ageing report total',t.pw+t.pb,'H+I'],['Repaired derived',m.rd,0,'','rd'],['Repairing capacity',m.rc,0,'','rc']]}
+function kpl(t,m){return[['Previous days pending',t.prev,'C'],['Registered',t.reg,'D'],['Total',t.prev+t.reg,'E'],['Closed within time',t.cw,'F','g'],['Closed beyond time',t.cb,'G'],['Pending within time',t.pw,'H'],['Pending beyond time',t.pb,'I','r'],['PR generated',t.prg,'J'],['PR pending',t.prp,'K'],['No. T/F damage',t.tf,'L'],['Not in 10pm report',t.n10,'M'],['Transformers damaged',t.prg,'J'],['Prs created',t.tf,'L'],['Prs open',t.opr],['Workshop PR pending',m.pend,0,'','pend'],['Workshop PR pending over 24hrs',m.o24,0,'','o24'],['Complaints received 48hrs',m.r48],['Pending ageing report total',m.pend],['Repaired derived',m.rd,0,'','rd'],['Repairing capacity',m.rc,0,'','rc']]}
 const row=(a,f)=>'<tr'+(f||'')+'>'+a.map((v,i)=>'<td>'+(i?v:esc(v))+'</td>').join('')+'</tr>';
 let LAST=null;var WLC=null,NSC=null,WC1=null;
 function render(){WLC=NSC=null;const out=$('#out');
@@ -212,7 +218,7 @@ function render(){WLC=NSC=null;const out=$('#out');
  const lbl=sel===-1?'Latest':SL[sel],pr=S.pr||{pend:0,o24:0},x=LS.get('dt_x_'+S.day,{});
  const PD=LS.get('dt_pd_'+S.day,{});const PO=LS.get('dt_po_'+S.day,{});let DD=0,DO=0;for(const k in PD)if(!S.zf||k.startsWith(S.zf+'|')){DD+=0;DO+=0}
  const pv=new Date(T[0]),sl0='10 PM ('+String(pv.getDate()).padStart(2,'0')+'.'+String(pv.getMonth()+1).padStart(2,'0')+')',slotRows=[];
- SL.forEach((n,i)=>{const nm=i?n:sl0;if(i>0&&!valid[i]){slotRows.push([nm,'–','–','–','–','–']);return}const c=calc(rec,T[i],act(i),S.day,S.zf,i===last).st,e=i>0&&last>0?Math.round(DD*Math.pow(i/last,2)):0,eo=i>0&&last>0?Math.round(DO*Math.pow(i/last,2)):0,tf=Math.max(0,c.tf+e),pp=Math.max(0,c.prp-e);slotRows.push([nm,pp+tf,pp,c.pb,Math.max(0,c.opr+eo),tf])});
+ SL.forEach((n,i)=>{const nm=i?n:sl0;if(i>0&&!valid[i]){slotRows.push([nm,'–','–','–','–','–']);return}const c=calc(rec,T[i],act(i),S.day,S.zf,i===last).st,e=i>0&&last>0?Math.round(DD*Math.pow(i/last,2)):0,eo=i>0&&last>0?Math.round(DO*Math.pow(i/last,2)):0,tf=Math.max(0,c.tf+e),pp=Math.max(0,c.prp-e);slotRows.push([nm,c.open,pp,c.pb,Math.max(0,c.opr+eo),tf])});
  const end=sel===-1?Math.min(rec.t,T[0]+26*H):T[sel],r48=withNS(rec).filter(c=>(!c.nsf||S.pr.m[c.k][1]<=(sel===-1||sel===last?T[0]+2*H+5*DAY:T[sel]))&&(!S.zf||zn(c.z)===S.zf)&&c.reg<=end&&c.reg>end-2*DAY).length;
  let auto24=0;zs.forEach(z=>{for(const d in R.A[z])auto24+=Math.min(R.A[z][d].o24,R.A[z][d].opr)});
  const man=(k,v)=>x[k+'|'+S.zf+'|'+sel]??v,m={r48,pend:man('pend',tt.opr),o24:man('o24',auto24),rd:x.rd,rc:capOf(S.zf)};
@@ -245,14 +251,14 @@ async function xl(){if(!LAST)return toast('No report to export');if(typeof Excel
  let r=4;const zr=[],zv=[];
  L.zs.forEach(z=>{const s0=r,zt=Z();
   Object.keys(L.A[z]).sort().forEach(d=>{const a=L.A[z][d],v=ca(a);for(const k of KEYS)zt[k]+=a[k];put(wa,r,1,d,{font:{bold:true},alignment:{vertical:'middle'}});
-   v.forEach((n,i)=>{const fm=i===2?'B'+r+'+C'+r:i===9?'MAX(0,H'+r+'+I'+r+'-J'+r+')':(i===10||i===12)?'J'+r:null;put(wa,r,i+2,fm?{formula:fm,result:n}:n,{font:{bold:true}})});r++});
+   v.forEach((n,i)=>{const fm=i===2?'B'+r+'+C'+r:i===9?'MAX(0,D'+r+'-J'+r+')':(i===10||i===12)?'J'+r:null;put(wa,r,i+2,fm?{formula:fm,result:n}:n,{font:{bold:true}})});r++});
   put(wa,r,1,z+' Total',{font:{bold:true},fill:fl('FFFF00'),alignment:{vertical:'middle'}});
   ca(zt).forEach((n,i)=>put(wa,r,i+2,{formula:'SUM('+COL[i]+s0+':'+COL[i]+(r-1)+')',result:n},{font:{bold:true},fill:fl('FFFF00')}));zr.push(r);r++});
  const tr=r,t=L.tt;put(wa,tr,1,zone.toUpperCase()+' TOTAL',{font:{bold:true,color:{argb:'FFFFFFFF'}},fill:fl('1F4E79'),alignment:{vertical:'middle'}});
  ca(t).forEach((n,i)=>put(wa,tr,i+2,{formula:zr.map(q=>COL[i]+q).join('+'),result:n},{font:{bold:true,color:{argb:'FFFFFFFF'}},fill:fl('1F4E79')}));
  wa.views=[{state:'frozen',xSplit:1,ySplit:3}];
  /* Summary */
- const M={'Previous days pending':'B','Registered':'C','Total':'D','Closed within time':'E','Closed beyond time':'G','Pending within time':'H','Pending beyond time':'I','PR generated':'J','PR pending':'K','No. T/F damage':'L','Not in 10pm report':'M','Transformers damaged':'N','Prs created':'L','Pending ageing report total':'H+I'};
+ const M={'Previous days pending':'B','Registered':'C','Total':'D','Closed within time':'E','Closed beyond time':'G','Pending within time':'H','Pending beyond time':'I','PR generated':'J','PR pending':'K','No. T/F damage':'L','Not in 10pm report':'M','Transformers damaged':'N','Prs created':'L'};
  ws.mergeCells('A1:D1');put(ws,1,1,'Transformer Replacement Demand (DT damage & PR pendency) ('+zone.toUpperCase()+') - '+fd(S.day)+' - '+L.lbl,{font:{bold:true,size:12,color:{argb:'FFFFFFFF'}},fill:fl('1F4E79')});ws.getRow(1).height=26;
  ws.mergeCells('A2:D2');put(ws,2,1,'Summary',{font:{bold:true,color:{argb:'FF1F4E79'}}});
  for(let i=1;i<=4;i++)ws.getColumn(i).width=32;
@@ -340,7 +346,7 @@ function wrongList(){if(WLC)return WLC;
  for(const dy of S.days.slice().sort().reverse()){const rec=LS.get('dt_r_'+dy,null);if(rec)recs.push([dy,uniq1912(rec.rows)])}
  for(const r of pr)for(const k of cands(r.k))if(!byK.has(k))byK.set(k,r);
  for(const[dy,rows]of recs)for(const c of rows)if(c.k&&!c1.has(c.k))c1.set(c.k,c);WC1=c1;
- const mk=(src,i,no,p,c,t,dy)=>({src,i,dy,no,pr:p?p.i:'',pl:(p&&p.pl)||(c&&c.ad)||'',ss:(p&&p.ss)||(c&&c.ss)||'',cr:p&&p.cr||'',dv:(p&&p.dv)||(c&&c.dv)||'',wk:p?(wkn(p.wp)||'WORKSHOP NOT FOUND'):'NO PR (WORKSHOP UNKNOWN)',di:(c&&dist1912(c))||(p&&distFrom([p.dv,p.ss,p.pl]))||'DISTRICT NOT FOUND',z:(p&&p.z&&zn(p.z))||(c&&zn(c.z))||(p&&zoneFrom([p.dv,p.ss,p.pl]))||'ZONE NOT FOUND',d:t?ds(t):'',key:src+'|'+(src==='PR'?full(p.i):no),old:full(no),cc:(c&&c.c)||'',cdv:(c&&c.dv)||''});
+ const mk=(src,i,no,p,c,t,dy)=>({src,i,dy,no,pr:p?p.i:'',pl:(p&&p.pl)||(c&&c.ad)||'',ss:(p&&p.ss)||(c&&c.ss)||'',cr:p&&p.cr||'',dv:(p&&p.dv)||(c&&c.dv)||'',wk:p?(wkn(p.wp)||'WORKSHOP NOT FOUND'):'NO PR (WORKSHOP UNKNOWN)',di:(c&&dist1912(c))||(p&&distFrom([p.dv,p.ss,p.pl]))||'DISTRICT NOT FOUND',z:(p&&p.z&&zn(p.z))||(c&&zn(c.z))||(p&&zoneFrom([p.dv,p.ss,p.pl]))||'ZONE NOT FOUND',d:t?ds(t):'',key:src+'|'+(src==='PR'?full(p.i):no),old:full(no),cc:(c&&c.c)||'',cdv:(c&&c.dv)||'',cm:(c&&isCl(c)&&c.cm)||''});
  for(const[dy,rows]of recs)rows.forEach((c,i)=>{const n=num1912(c);if(!wrong(n))return;const key='1912|'+n;if(seen.has(key))return;seen.add(key);L.push(mk('1912',i,n,byK.get(c.k),c,c.reg,dy))});
  pr.forEach((r,i)=>{if(!wrong(full(r.k)))return;const c=cands(r.k).map(k=>c1.get(k)).find(Boolean);L.push(mk('PR',i,r.k,r,c,r.d))});
  return WLC=L}
@@ -447,9 +453,11 @@ async function xlsxSum(head,rows,name,title,nl){if(!rows.length)return toast('No
 
 
 /* ---------- click a number: list + Excel ---------- */
-const CH=['Complaint No','Zone','Circle','Division','Substation Name','Consumer Address','Registered','Status','PR Number','Remarks','Complaint Sub Type'];
+const CH=['Complaint No','Zone','Circle','Division','Substation Name','Consumer Address','Registered','Status','PR Number','Remarks','Complaint Sub Type','Workshop','Closing Remarks'];
+const isCl=c=>/CLOS|RESOLV/.test(c.s);let WKM=null,WKS=null;
+function wsOf(c){const rows=(S.pr&&S.pr.rows)||[];if(WKS!==S.pr||!WKM){WKS=S.pr;WKM=new Map();for(const r of rows){const w=wkn(r.wp);if(!w)continue;for(const k of cands(r.k))if(!WKM.has(k))WKM.set(k,w)}}return WKM.get(c.k)||''}
 const stat=c=>(/CLOS|RESOLV/.test(c.s)?'CLOSED':'PENDING')+(/BEYOND/.test(c.s)?' BEYOND':/WITHIN/.test(c.s)?' WITHIN':'');
-const crow=c=>{const e=((S.pr&&S.pr.m)||{})[c.k];return Object.assign([num1912(c),zn(c.z),c.c,c.dv||'',c.ss||'',c.ad||'',fdt(c.reg),stat(c),e?String(e[0]):'',c.rm||'',c.st||(c.nsf?'No Supply':'Distribution Transformer')],{id:idOf(c)})};
+const crow=c=>{const e=((S.pr&&S.pr.m)||{})[c.k];return Object.assign([num1912(c),zn(c.z),c.c,c.dv||'',c.ss||'',c.ad||'',fdt(c.reg),stat(c),e?String(e[0]):'',c.rm||'',c.st||(c.nsf?'No Supply':'Distribution Transformer'),wsOf(c),isCl(c)?(c.cm||''):''],{id:idOf(c)})};
 const cell=(h,r,v,i)=>{if(h===CH&&i===7){const cur=(/CLOS/.test(v)?'CLOSED':'PENDING')+' '+(/BEYOND/.test(v)?'BEYOND':'WITHIN');return'<td><select data-e="s">'+opt(STO,cur)+'</select></td>'}
  if(h===CH&&i===8&&!v&&!/CLOS/.test(r[7]))return'<td><input data-e="p" placeholder="Enter PR number" style="width:140px"></td>';return'<td>'+esc(v)+'</td>'};
 const tbl=(h,L)=>'<table><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+L.slice(0,500).map((r,n)=>'<tr data-n="'+n+'">'+r.map((v,i)=>cell(h,r,v,i)).join('')+'</tr>').join('')+'</table>';
@@ -471,9 +479,9 @@ function xlsxDown(head,rows,name){if(!rows.length)return toast('No complaints to
 $('#le').onclick=()=>xlsxDown(LL.head,LL.rows,LL.title);$('#lx').onclick=()=>$('#ld').close();
 function drill(k,z,d,title,shown,items){const keys=k==='total'?['total']:k.split('+');
  const rows=(items||LAST.L).filter(i=>(!z||i.z===z)&&(!d||i.d===d)&&keys.some(x=>i.f.includes(x))).map(i=>crow(i.c));
- showList(title,CH,rows,shown!=null&&+shown!==rows.length?'The report shows '+shown+' because of manual edits or adjustments; this list has the actual complaints in the uploaded data.':'')}
+ showList(title,CH,rows,keys.length===1&&keys[0]==='prp'?'PR pending = Total - PR generated. This list shows all pending (within + beyond time) complaints, including ones that already have a PR.':shown!=null&&+shown!==rows.length?'The report shows '+shown+' because of manual edits or adjustments; this list has the actual complaints in the uploaded data.':'')}
 const COLK=['prev','reg','total','cw','cbs','cb','pw','pb','prg','prp','prg','n10','prg','opr'];
-const CARDK={'Previous days pending':'prev','Registered':'reg','Total':'total','Closed within time':'cw','Closed beyond time':'cb','Pending within time':'pw','Pending beyond time':'pb','PR generated':'prg','PR pending':'prp','No. T/F damage':'prg','Not in 10pm report':'n10','Transformers damaged':'prg','Prs created':'prg','Prs open':'opr','Workshop PR pending':'opr','Workshop PR pending over 24hrs':'o24','Complaints received 48hrs':'r48','Pending ageing report total':'open'};
+const CARDK={'Previous days pending':'prev','Registered':'reg','Total':'total','Closed within time':'cw','Closed beyond time':'cb','Pending within time':'pw','Pending beyond time':'pb','PR generated':'prg','PR pending':'prp','No. T/F damage':'prg','Not in 10pm report':'n10','Transformers damaged':'prg','Prs created':'prg','Prs open':'opr','Workshop PR pending':'opr','Workshop PR pending over 24hrs':'o24','Complaints received 48hrs':'r48','Pending ageing report total':'opr'};
 let EDIT=false;
 const link=el=>{el.style.cursor='pointer';el.style.textDecoration='underline'};
 function decorate(){const out=$('#out');if(!out.querySelectorAll)return;
@@ -540,18 +548,18 @@ function renderV(){const q=$('#vq').value.trim().toUpperCase(),b=$('#vb');let h=
  if(VT===3){const F=wrongList().filter(e=>(!S.zf||e.z===S.zf)&&(!q||[e.no,e.pr,e.pl,e.ss,e.cr].join(' ').toUpperCase().includes(q)));
   const old=((S.pr&&S.pr.rows)||[]).some(r=>wrong(full(r.k))&&r.ss===undefined);
   $('#vh').textContent=(old?'PR DATA SAVED EARLIER HAS NO DETAILS - UPLOAD THE PR SHEET AGAIN. ':'')+'Correct format: PU + date (2) + month (2) + year (2) + 5 digits = 13 characters. Click a complaint number to correct it.';
-  b.innerHTML='<table><tr><th>Complaint Number</th><th>PR Number</th><th>Place of Damaged Transformer</th><th>Substation Name</th><th>INDENT Creator Name</th></tr>'+F.slice(0,500).map(e=>'<tr><td class="ed" contenteditable="true" data-v="k" data-src="'+e.src+'" data-dy="'+(e.dy||'')+'" data-i="'+e.i+'">'+esc(e.no)+'</td>'+[e.pr,e.pl,e.ss,e.cr].map(v=>'<td>'+esc(v||'–')+'</td>').join('')+'</tr>').join('')+'</table>';
+  b.innerHTML='<table><tr><th>Complaint Number</th><th>PR Number</th><th>Place of Damaged Transformer</th><th>Substation Name</th><th>INDENT Creator Name</th><th>Circle</th><th>Division</th><th>Workshop</th><th>Closing Remarks</th></tr>'+F.slice(0,500).map(e=>'<tr><td class="ed" contenteditable="true" data-v="k" data-src="'+e.src+'" data-dy="'+(e.dy||'')+'" data-i="'+e.i+'">'+esc(e.no)+'</td>'+[e.pr,e.pl,e.ss,e.cr,e.cc,e.dv||e.cdv,e.wk,e.cm].map(v=>'<td>'+esc(v||'–')+'</td>').join('')+'</tr>').join('')+'</table>';
   $('#vc').textContent=F.length>500?'Showing first 500 of '+F.length:F.length+' wrong complaint numbers';return}
  if(VT===1){const rec=S.day&&LS.get('dt_r_'+S.day,null);if(rec)rec.rows=uniq1912(rec.rows);$('#vh').textContent=rec?'Report day '+fd(S.day)+(S.zf?' · zone '+S.zf:' · all zones')+'. Change the status or complaint no; the report updates instantly.':'';
   if(!rec){b.innerHTML='<div class="empty">No 1912 data yet</div>';$('#vc').textContent='';return}
-  h='<table><tr><th>Complaint No</th><th>Zone</th><th>Circle</th><th>Registered</th><th>Status</th><th>Division</th><th>Substation Name</th><th>Consumer Address</th><th>Remarks</th></tr>';
+  h='<table><tr><th>Complaint No</th><th>Zone</th><th>Circle</th><th>Registered</th><th>Status</th><th>Division</th><th>Substation Name</th><th>Consumer Address</th><th>Remarks</th><th>Workshop</th><th>Closing Remarks</th></tr>';
   rec.rows.forEach((c,i)=>{if(S.zf&&zn(c.z)!==S.zf)return;if(q&&!(num1912(c)+' '+c.z+' '+c.c).toUpperCase().includes(q))return;tot++;if(n>=300)return;n++;
-   h+='<tr><td class="ed" contenteditable="true" data-v="k" data-i="'+i+'">'+esc(num1912(c))+'</td><td>'+esc(c.z)+'</td><td>'+esc(c.c)+'</td><td>'+fdt(c.reg)+'</td><td><select data-v="s" data-i="'+i+'">'+opt(STO,(/CLOSED/.test(c.s)?'CLOSED':'PENDING')+' '+(/BEYOND/.test(c.s)?'BEYOND':'WITHIN'))+'</select></td>'+[c.dv,c.ss,c.ad,c.rm].map(v=>'<td>'+esc(v||'')+'</td>').join('')+'</tr>'});h+='</table>'}
+   h+='<tr><td class="ed" contenteditable="true" data-v="k" data-i="'+i+'">'+esc(num1912(c))+'</td><td>'+esc(c.z)+'</td><td>'+esc(c.c)+'</td><td>'+fdt(c.reg)+'</td><td><select data-v="s" data-i="'+i+'">'+opt(STO,(/CLOSED/.test(c.s)?'CLOSED':'PENDING')+' '+(/BEYOND/.test(c.s)?'BEYOND':'WITHIN'))+'</select></td>'+[c.dv,c.ss,c.ad,c.rm,wsOf(c),isCl(c)?c.cm:''].map(v=>'<td>'+esc(v||'')+'</td>').join('')+'</tr>'});h+='</table>'}
  else{const rows=S.pr&&S.pr.rows;$('#vh').textContent='Edit the complaint no of a PR, or mark the indent Open / Closed; the report updates instantly.';
   if(!rows){b.innerHTML='<div class="empty">'+(S.pr?'Paste PR data again once to see the list here':'No PR data yet')+'</div>';$('#vc').textContent='';return}
-  h='<table><tr><th>PR Number</th><th>Division</th><th>Substation</th><th>Capacity (KVA)</th><th>Place of Damage</th><th>Complaint No</th><th>Created</th><th>Status</th></tr>';
+  h='<table><tr><th>PR Number</th><th>Division</th><th>Substation</th><th>Capacity (KVA)</th><th>Place of Damage</th><th>Workshop</th><th>Complaint No</th><th>Created</th><th>Status</th></tr>';
   rows.forEach((r,i)=>{if(q&&!(r.i+' '+r.k).toUpperCase().includes(q))return;tot++;if(n>=300)return;n++;
-   h+='<tr><td>'+esc(r.i)+'</td>'+[r.dv,r.ss,r.kv,r.pl].map(v=>'<td>'+esc(v||'')+'</td>').join('')+'<td class="ed" contenteditable="true" data-v="k" data-i="'+i+'">'+esc(r.k)+'</td><td>'+fdt(r.d)+'</td><td><select data-v="s" data-i="'+i+'">'+opt(['Open','Closed'],r.o?'Open':'Closed')+'</select></td></tr>'});h+='</table>'}
+   h+='<tr><td>'+esc(r.i)+'</td>'+[r.dv,r.ss,r.kv,r.pl,wkn(r.wp)].map(v=>'<td>'+esc(v||'')+'</td>').join('')+'<td class="ed" contenteditable="true" data-v="k" data-i="'+i+'">'+esc(r.k)+'</td><td>'+fdt(r.d)+'</td><td><select data-v="s" data-i="'+i+'">'+opt(['Open','Closed'],r.o?'Open':'Closed')+'</select></td></tr>'});h+='</table>'}
  b.innerHTML=h;$('#vc').textContent=(tot>n?'Showing first '+n+' of '+tot:tot+' rows')+' — narrow with search'}
 function propFix(oldN,k,n,rec,DY){const fx=r=>{let ch=false;for(const L of[r.rows,r.ns,r.ot])for(const x of L||[])if(num1912(x)===oldN){x.k=k;x.n=n;ch=true}return ch};
  fx(rec);for(const dy of S.days){if(dy===DY)continue;const r=LS.get('dt_r_'+dy,null);if(r&&fx(r))LS.set('dt_r_'+dy,r)}}
