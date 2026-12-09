@@ -137,9 +137,9 @@ function capOf(z){const o=LS.get('dt_cap',{});if(o[z]!=null)return o[z];if(!z)re
 /* ---------- paste / save ---------- */
 function load1912(R){const t=table(R,{z:['zone'],c:['circle'],r:['registrationdate','entrydate'],k:['complaintno'],s:['sts','complaintstatus'],u:['complaintsubtype','comsubtypename'],x:['closingdate']},['z','c','r','k','s']),ix=t.ix,rows=[],NS=[],OT=[],PRM=(S.pr&&S.pr.m)||{},FX=fixes();let mx=0;DF=detectDF(t.rows.map(r=>r[ix.r]));
  const TC=(R[R.length-t.rows.length-1]||[]).map((h,j)=>/type|category/.test(nz(h))?j:-1).filter(j=>j>=0);if('u' in ix&&!TC.includes(ix.u))TC.push(ix.u);
- const RC=(R[R.length-t.rows.length-1]||[]).map((h,j)=>/remark/.test(nz(h))&&!/clos|resol/.test(nz(h))?j:-1).filter(j=>j>=0);
+ const RC=(R[R.length-t.rows.length-1]||[]).map((h,j)=>/remark/.test(nz(h))&&!/clos|resol|staff/.test(nz(h))?j:-1).filter(j=>j>=0);
  const H0=(R[R.length-t.rows.length-1]||[]).map(nz),col=(...res)=>{for(const re of res){const j=H0.findIndex(h=>re.test(h));if(j>=0)return j}return-1};
- const XC={dv:col(/^division(name)?$/,/^(?!.*sub).*division/),ss:col(/sub(station|stn)/),ad:col(/consumeraddress/,/address/),cm:col(/clos.*remark/,/remark.*clos/,/resol.*remark/,/closure/)},gx=(r,j)=>j<0?'':clean(r[j]).slice(0,200);
+ const XC={dv:col(/^division(name)?$/,/^(?!.*sub).*division/),ss:col(/sub(station|stn)/),ad:col(/consumeraddress/,/address/),cm:col(/^staffremarks?$/,/staff.*remark/,/clos.*remark/,/remark.*clos/,/resol.*remark/,/closure/)},gx=(r,j)=>j<0?'':clean(r[j]).slice(0,200);
  if(!TC.length)throw new Error('Complaint type / sub type column not found, so Distribution Transformer complaints cannot be separated');
  for(const r of t.rows){let n=pu(r[ix.k]);if(!n)continue;const fx=FX['1912|'+n];if(fx)n=fx.now;const k=cands(n)[0]||'';const isDT=TC.some(j=>/DISTRIBUTION[\s_-]*TRANSFORMER|^\s*DT\s*$/i.test(String(r[j])));let rm='';
   let isNS=false;if(!isDT){if(TC.some(j=>/SUPPLY/i.test(String(r[j])))){rm=RC.map(j=>String(r[j]==null?'':r[j]).trim()).filter(v=>TFBD.test(v)).join(' | ').slice(0,200);isNS=!!rm}
