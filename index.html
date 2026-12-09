@@ -71,8 +71,10 @@ tr,.k{break-inside:avoid}.kp{grid-template-columns:repeat(4,1fr);gap:6px}.k b{fo
 <dialog id="vd" style="width:min(1000px,96vw)"><div class="row" style="margin:0 0 8px"><h3 style="margin:0;flex:1">View &amp; edit data</h3><button id="vt1" class="p">1912 Complaints</button><button id="vt2">PR Data</button><button id="vt3">Wrong complaints</button><button id="vx">Close</button></div>
  <div class="row" style="margin:0 0 8px"><input id="vq" placeholder="Search complaint no / circle / indent no" style="flex:1;min-width:200px"><span class="mu" id="vc"></span></div>
  <div class="mu" id="vh" style="margin-bottom:6px"></div><div class="sc" style="max-height:58vh;overflow:auto" id="vb"></div></dialog>
-<dialog id="wd" style="width:min(800px,96vw)"><div class="row" style="margin:0 0 10px"><h3 style="margin:0;flex:1">Wrong Complaint Dashboard</h3><select id="wdate" title="Select date"></select><button id="wse">⬇ Summary Excel</button><button id="wx">Close</button></div><div class="sc" id="wb"></div>
- <div class="row"><b style="flex:1">Wrong complaint numbers to be corrected</b><span class="mu" id="wc"></span><input id="wq" placeholder="Search number / PR / district"></div><div class="mu" style="margin:6px 0">Format: PU + date + month + year + 5 digits. Type the correct number and press Enter.</div><div class="sc" id="wp" style="max-height:60vh;overflow:auto"></div></dialog>
+<dialog id="wd" style="width:min(1100px,97vw)"><div class="row" style="margin:0 0 10px"><h3 style="margin:0;flex:1">Wrong Complaint Dashboard</h3><select id="wdate" title="Select date"></select><button id="wse">⬇ Summary Excel</button><button id="wx">Close</button></div>
+ <div class="row" style="margin:0 0 8px">Summary: <select id="wv"><option value="">Zone wise</option><option value="w">Workshop plant wise</option><option value="d">Division wise</option></select></div><div class="sc" id="wb"></div>
+ <div class="row" style="margin-top:12px">Show list for: <select id="wz" title="Zone"></select><select id="ww" title="Workshop plant"></select><select id="wdv" title="Division"></select><select id="wj" title="Status"><option value="2">Correction pending</option><option value="1">Corrected</option><option value="0">All wrong complaints</option></select><input id="wq" placeholder="Search number / PR / substation" style="flex:1;min-width:180px"></div>
+ <div class="row"><b id="wt" style="flex:1"></b><span class="mu" id="wc"></span><button id="wde" class="p">⬇ Download Excel</button></div><div class="mu" style="margin:6px 0">Format: PU + date + month + year + 5 digits. Pick your zone / workshop, type the correct number in the box and press Enter. Click any number in the summary to open that list.</div><div class="sc" id="wp" style="max-height:60vh;overflow:auto"></div></dialog>
 <dialog id="nd" style="width:min(1050px,96vw)"><div class="row" style="margin:0 0 8px"><h3 style="margin:0;flex:1">DT Complaints in No Supply</h3><button id="nx">Close</button></div><div class="mu" id="nh" style="margin-bottom:8px"></div><div class="row" style="margin:0 0 8px">Summary: <select id="nv"><option value="">Zone wise</option><option value="c">Circle wise</option><option value="dv">Division wise</option></select><button id="nse">⬇ Summary Excel</button></div><div class="sc" id="ns"></div>
  <div class="row"><b id="nt" style="flex:1"></b><button id="ne" class="p">⬇ Download Excel</button></div><div class="sc" style="max-height:40vh;overflow:auto;margin-top:8px" id="nl"></div></dialog>
 <dialog id="ld" style="width:min(1250px,97vw)"><div class="row" style="margin:0 0 8px"><h3 id="lt" style="margin:0;flex:1"></h3><button id="le" class="p">⬇ Download Excel</button><button id="lx">Close</button></div><div class="mu" id="ln" style="margin-bottom:6px"></div><div class="sc" style="max-height:70vh;overflow:auto" id="lb"></div></dialog>
@@ -108,6 +110,7 @@ function cands(s){let t=String(s||'').toUpperCase().replace(/PU/g,'').replace(/O
 const full=s=>String(s==null?'':s).toUpperCase().replace(/\s+/g,'');
 function wrong(n){const m=String(n).match(/^PU(\d{2})(\d{2})(\d{2})\d{5}$/);if(!m)return true;const d=+m[1],mo=+m[2],t=new Date(2000+ +m[3],mo-1,d);return t.getDate()!==d||t.getMonth()!==mo-1}
 const idOf=c=>c.k||c.n;
+const wkn=v=>String(v==null?'':v).replace(/\bE\.?W\.?C\.?\b/gi,' ').replace(/\s+/g,' ').replace(/^[\s\-_,.\/()]+|[\s\-_,.\/()]+$/g,'').trim();
 const clean=v=>String(v==null?'':v).replace(/(&#x?[0-9A-Fa-f]+;|_x000D_|xA;)/g,' ').replace(/\s+/g,' ').trim();
 const TFBD=/TF\s*BD|T\/F\s*B\/?D|JAL\s*(GA?YA|GA?YI|GA?YE|GAI|GAE)/i;
 function withNS(rec){const m=(S.pr&&S.pr.m)||{},have=new Set(rec.rows.map(idOf));return rec.rows.concat((rec.ns||[]).concat(rec.ot||[]).filter(c=>c.k&&m[c.k]&&!have.has(c.k)).map(c=>({...c,nsf:1})))}
@@ -120,7 +123,7 @@ const num1912=c=>pu(c.n||c.k);
 const fixes=()=>LS.get('dt_fix',{});
 function logFix(key,e){const F=fixes();F[key]=F[key]?{...F[key],now:e.now}:e;LS.set('dt_fix',F)}
 function uniq1912(rows){const m=new Map();for(const c of rows){const id=idOf(c),o=m.get(id);if(!o||(!/CLOS|RESOLV/.test(o.s)||/CLOS|RESOLV/.test(c.s)))m.set(id,c)}return[...m.values()]}
-function uniqPR(rows){const m=new Map();for(const r of rows){const id=full(r.i),o=m.get(id);if(!o){m.set(id,{...r});continue}if(r.o)o.o=1;if(!cands(o.k).length&&cands(r.k).length)o.k=r.k;if(!o.d)o.d=r.d;for(const f of['pl','ss','cr','z','dv','kv'])if(!o[f]&&r[f])o[f]=r[f]}return[...m.values()]}
+function uniqPR(rows){const m=new Map();for(const r of rows){const id=full(r.i),o=m.get(id);if(!o){m.set(id,{...r});continue}if(r.o)o.o=1;if(!cands(o.k).length&&cands(r.k).length)o.k=r.k;if(!o.d)o.d=r.d;for(const f of['pl','ss','cr','z','dv','kv','wp'])if(!o[f]&&r[f])o[f]=r[f]}return[...m.values()]}
 const CAP={VARANASI:131,AZAMGARH:85,PRAYAGRAJ:110,MIRZAPUR:47,GORAKHPUR:50,BASTI:34};
 function capOf(z){const o=LS.get('dt_cap',{});if(o[z]!=null)return o[z];if(!z)return Object.keys(CAP).reduce((t,k)=>t+(o[k]!=null?o[k]:CAP[k]),0);const k=Object.keys(CAP).find(k=>z.startsWith(k));return k?(o[k]!=null?o[k]:CAP[k]):''}
 /* ---------- paste / save ---------- */
@@ -147,13 +150,13 @@ function loadPR(R){const t=table(R,{k:['complaintno'],i:['indentno'],d:['indentc
  const HD=(R[R.length-t.rows.length-1]||[]).map(nz),ZC=[/zone/,/circle/,/district/,/division/,/substation/,/place|location|address/].flatMap(re=>HD.map((h,j)=>re.test(h)?j:-1).filter(j=>j>=0));
  for(const [f,re] of [['z',/zone/],['pl',/place.*(damag|transformer)|(damag|transformer).*(place|location)/],['ss',/sub(station|stn)/],['cr',/creator|indentcreatedby/]])if(!(f in ix)){const j=HD.findIndex(h=>re.test(h));if(j>=0)ix[f]=j}
  const find=(...res)=>{for(const re of res){const j=HD.findIndex(h=>re.test(h));if(j>=0)return j}return-1};
- const jD=find(/receivingplantname/,/receivingplant/),jM=find(/repaired.*desc/,/repaired.*mat/,/mat.*desc/);
+ const jW=find(/^workshopplantname$/,/workshopplant/,/workshopname/),jD=find(/receivingplantname/,/receivingplant/),jM=find(/repaired.*desc/,/repaired.*mat/,/mat.*desc/);
  const gv=(r,j)=>j<0?'':String(r[j]==null?'':r[j]).trim(),kva=v=>{const m=v.match(/(\d+(?:\.\d+)?)\s*K\.?\s*V/i);return m?m[1]:''};
  const FX=fixes(),tx=(r,f)=>f in ix?String(r[ix[f]]==null?'':r[ix[f]]).trim():'';
- for(const r of t.rows){const i=String(r[ix.i]||'').trim();if(!i)continue;let k=tx(r,'k');const fx=FX['PR|'+full(i)];if(fx&&full(k)===fx.old)k=fx.now;rows.push({i,k,pl:tx(r,'pl'),ss:tx(r,'ss'),cr:tx(r,'cr'),dv:gv(r,jD),kv:kva(gv(r,jM)),z:zoneFrom([tx(r,'z')])||tx(r,'z').toUpperCase()||zoneFrom(ZC.map(j=>r[j])),d:('d' in ix&&pdate(r[ix.d]))||0,o:('g' in ix&&/CLOS/i.test(r[ix.g]))?0:1})}
+ for(const r of t.rows){const i=String(r[ix.i]||'').trim();if(!i)continue;let k=tx(r,'k');const fx=FX['PR|'+full(i)];if(fx&&full(k)===fx.old)k=fx.now;rows.push({i,k,pl:tx(r,'pl'),ss:tx(r,'ss'),cr:tx(r,'cr'),dv:gv(r,jD),wp:gv(r,jW),kv:kva(gv(r,jM)),z:zoneFrom([tx(r,'z')])||tx(r,'z').toUpperCase()||zoneFrom(ZC.map(j=>r[j])),d:('d' in ix&&pdate(r[ix.d]))||0,o:('g' in ix&&/CLOS/i.test(r[ix.g]))?0:1})}
  for(const m of LS.get('dt_mpr',[]))if(!rows.some(r=>full(r.i)===full(m.i)))rows.push({...m});
  const p=buildPR(rows),dup=rows.length-p.rows.length;S.pr=p;const saved=LS.set('dt_pr',{...p,rows:p.rows});if(!saved)try{localStorage.removeItem('dt_pr')}catch(e){}
- const miss0=[[jD,'Receiving Plant Name'],[jM,'Repaired Mat. Desc.']].filter(a=>a[0]<0).map(a=>a[1]);
+ const miss0=[[jW,'Workshop Plant Name'],[jD,'Receiving Plant Name'],[jM,'Repaired Mat. Desc.']].filter(a=>a[0]<0).map(a=>a[1]);
  const miss=miss0.concat([['z','Zone'],['pl','Place of Damaged Transformer'],['ss','Substation Name'],['cr','Indent Creator Name']].filter(a=>!(a[0] in ix)).map(a=>a[1]));
  return p.n+' unique PR numbers ('+dup+' duplicate rows merged), '+Object.keys(p.m).length+' complaint match keys, '+p.bad+' rows without a valid complaint no.'+(miss.length?' COLUMNS NOT FOUND: '+miss.join(', ')+'.':' All detail columns found.')+(saved?'':' Browser storage is full: PR data will be lost on refresh.')}
 function slots(D){const b=new Date(D+"T00:00:00").getTime();return [b-2*H,...[10,12,14,16,18,20,22].map(h=>b+h*H)]}
@@ -164,7 +167,7 @@ const fix=a=>{a.tf=a.prg;a.prp=Math.max(0,a.pw+a.pb-(a.prg-(a.prc||0)))};
 function calc(rec,T,actual,D,zf,ext){const pr=(S.pr&&S.pr.m)||{},b=new Date(D+'T00:00:00').getTime(),cut=b-2*H,lim=ext?b+5*DAY:T,A={},L=[],st={open:0,prp:0,pb:0,opr:0,tf:0};
  const prX=(c,a,f)=>{const e=pr[c.k];if(!e||e[1]>lim)return;f.push('prg');a.tf++;a.prg++;a.prc++;st.tf++;if(e[2]){f.push('opr');a.opr++;st.opr++;if(e[3]&&(isFinite(T)?T:Date.now())-e[3]>DAY){f.push('o24');a.o24++}}};
  for(const c of withNS(rec)){if(c.reg>T||(zf&&zn(c.z)!==zf))continue;
-  if(c.nsf&&!(pr[c.k]&&pr[c.k][1]<=lim))continue;
+  if(c.nsf){const e1=pr[c.k];if(e1&&e1[1]<=lim){const z=zn(c.z),w=c.c.split(/\s+/),dn=(w.length>1?w.slice(1).join(' '):w[0])||'UNKNOWN',a=((A[z]=A[z]||{})[dn]=A[z][dn]||Z()),f=[];prX(c,a,f);L.push({c,z,d:dn,f})}continue}
   const isC=/CLOS|RESOLV/.test(c.s),pv=d0(c.reg)<b,closed=actual?(isC||!!(c.cl&&c.cl<=T)):!!(c.cl&&c.cl<=T);
   if(c.reg>=cut&&c.reg<b){const z0=zn(c.z),w0=c.c.split(/\s+/),d1=(w0.length>1?w0.slice(1).join(' '):w0[0])||'UNKNOWN',q=((A[z0]=A[z0]||{})[d1]=A[z0][d1]||Z());q.n10++;L.push({c,z:z0,d:d1,f:['n10']})}
   if(pv&&(closed||(!c.cl&&isC))){const e0=pr[c.k];if(e0&&e0[1]<=lim){const z=zn(c.z),w=c.c.split(/\s+/),dn=(w.length>1?w.slice(1).join(' '):w[0])||'UNKNOWN',a=((A[z]=A[z]||{})[dn]=A[z][dn]||Z()),f=[];prX(c,a,f);L.push({c,z,d:dn,f})}continue}
@@ -321,34 +324,50 @@ startSync();
 /* ---------- wrong complaints ---------- */
 function wrongList(){const rec=S.day&&LS.get('dt_r_'+S.day,null),rows=rec?uniq1912(rec.rows):[],pr=(S.pr&&S.pr.rows)||[],byK=new Map(),c1=new Map(),L=[];
  for(const r of pr)for(const k of cands(r.k))if(!byK.has(k))byK.set(k,r);for(const c of rows)if(c.k)c1.set(c.k,c);
- const mk=(src,i,no,p,c,t)=>({src,i,no,pr:p?p.i:'',pl:(p&&p.pl)||(c&&c.ad)||'',ss:(p&&p.ss)||(c&&c.ss)||'',cr:p&&p.cr||'',dv:(c&&c.dv)||(p&&p.dv)||'',di:(c&&dist1912(c))||(p&&distFrom([p.dv,p.ss,p.pl]))||'DISTRICT NOT FOUND',z:c?zn(c.z):((p&&(p.z||zoneFrom([p.dv,p.ss,p.pl])))||'ZONE NOT FOUND'),d:t?ds(t):'',key:src+'|'+(src==='PR'?full(p.i):no),old:full(no)});
+ const mk=(src,i,no,p,c,t)=>({src,i,no,pr:p?p.i:'',pl:(p&&p.pl)||(c&&c.ad)||'',ss:(p&&p.ss)||(c&&c.ss)||'',cr:p&&p.cr||'',dv:(p&&p.dv)||(c&&c.dv)||'',wk:wkn(p&&p.wp)||'WORKSHOP NOT FOUND',di:(c&&dist1912(c))||(p&&distFrom([p.dv,p.ss,p.pl]))||'DISTRICT NOT FOUND',z:(p&&p.z&&zn(p.z))||(c&&zn(c.z))||(p&&zoneFrom([p.dv,p.ss,p.pl]))||'ZONE NOT FOUND',d:t?ds(t):'',key:src+'|'+(src==='PR'?full(p.i):no),old:full(no)});
  rows.forEach((c,i)=>{const n=num1912(c);if(wrong(n))L.push(mk('1912',i,n,byK.get(c.k),c,c.reg))});
  pr.forEach((r,i)=>{if(!wrong(full(r.k)))return;const c=cands(r.k).map(k=>c1.get(k)).find(Boolean);L.push(mk('PR',i,r.k,r,c,r.d))});
  return L}
 let WALL=[],WSUM=[],WPEND=[];
-const WH=['Correction status','Complaint Number','Old Number','PR Number','Zone','District','Division','Substation Name','Consumer Address / Transformer Place','INDENT Creator Name'];
-function renderW(){const F=fixes(),P=wrongList(),seen=new Set(P.map(e=>e.key));
- const rec=S.day&&LS.get('dt_r_'+S.day,null),c1=new Map(((rec&&rec.rows)||[]).map(c=>[c.k,c]));
- const all=P.map(e=>({z:e.z,di:e.di,d:e.d,ok:0,e,r:['Correction pending',e.no,'',e.pr,e.z,e.di,e.dv,e.ss,e.pl,e.cr]})).concat(Object.keys(F).filter(k=>!seen.has(k)&&!wrong(F[k].now)).map(k=>{const f=F[k],c=c1.get(cands(f.now)[0]),di=f.di||(c&&dist1912(c))||'DISTRICT NOT FOUND';return{z:f.z,di,d:f.d,ok:1,r:['Corrected',f.now,f.old||'',k.startsWith('PR|')?k.slice(3):'',f.z,di,(c&&c.dv)||'',(c&&c.ss)||'',(c&&c.ad)||'','']}}));
+const WH=['Correction status','Complaint Number','Old Number','PR Number','Zone','Workshop Plant','District','Division','Substation Name','Consumer Address / Transformer Place','INDENT Creator Name'];
+let WJ=2,WZ='',WW='',WD='';
+function renderW(){const F=fixes(),P=wrongList(),seen=new Set(P.map(e=>e.key)),PM=(S.pr&&S.pr.m)||{};
+ const rec=S.day&&LS.get('dt_r_'+S.day,null),c1=new Map(((rec&&rec.rows)||[]).map(c=>[c.k,c])),prI=new Map(((S.pr&&S.pr.rows)||[]).map(r=>[full(r.i),r])),wkOf=i=>{const r=i&&prI.get(full(i));return wkn(r&&r.wp)||'WORKSHOP NOT FOUND'},zOf=i=>{const r=i&&prI.get(full(i));return(r&&r.z&&zn(r.z))||''};
+ const all=P.map(e=>({z:e.z,di:e.di,wk:e.wk,d:e.d,ok:0,e,dn:e.dv||'DIVISION NOT FOUND',r:['Correction pending',e.no,'',e.pr,e.z,e.wk,e.di,e.dv,e.ss,e.pl,e.cr]})).concat(Object.keys(F).filter(k=>!seen.has(k)&&!wrong(F[k].now)).map(k=>{const f=F[k],kk=cands(f.now)[0],c=c1.get(kk),di=f.di||(c&&dist1912(c))||'DISTRICT NOT FOUND',ind=k.startsWith('PR|')?k.slice(3):((PM[kk]||[])[0]||''),wk=wkOf(ind),pq=ind&&prI.get(full(ind)),z=zOf(ind)||f.z||(c&&zn(c.z))||'ZONE NOT FOUND';return{z,di,wk,d:f.d,ok:1,dn:(pq&&pq.dv)||(c&&c.dv)||'DIVISION NOT FOUND',r:['Corrected',f.now,f.old||'',ind,z,wk,di,(pq&&pq.dv)||(c&&c.dv)||'',(c&&c.ss)||(pq&&pq.ss)||'',(c&&c.ad)||(pq&&pq.pl)||'',(pq&&pq.cr)||'']}}));
  WALL=all;
  const sel=$('#wdate'),cur=sel.value,dates=[...new Set(all.map(e=>e.d).filter(Boolean))].sort().reverse();
  sel.innerHTML='<option value="">All dates</option>'+dates.map(d=>'<option value="'+d+'"'+(d===cur?' selected':'')+'>'+fd(d)+'</option>').join('');
- const v=dates.includes(cur)?cur:'',G={},T=[0,0,0],add=(a,e)=>{a[0]++;a[e.ok?1:2]++};
- const shown=all.filter(e=>!v||e.d===v);
- for(const e of shown){const g=G[e.z]||(G[e.z]={t:[0,0,0],s:{}});add(g.t,e);add(g.s[e.di]||(g.s[e.di]=[0,0,0]),e);add(T,e)}
- let body='';WSUM=[];
- for(const z of Object.keys(G).sort()){body+='<tr class="z"><td colspan="4">'+esc(z)+'</td></tr>';for(const d of Object.keys(G[z].s).sort()){body+=wr(d,z,d,G[z].s[d]);WSUM.push([z,d].concat(G[z].s[d]))}body+=wr(z+' Total',z,'',G[z].t,' class="t"');WSUM.push([z,z+' Total'].concat(G[z].t))}
- WSUM.push(['','TOTAL'].concat(T));
- $('#wb').innerHTML='<table><tr><th>District</th><th>Wrong complaints</th><th>Corrected</th><th>Correction pending</th></tr>'+body+wr('TOTAL','','',T,' class="g"')+'</table>';
- const q=$('#wq').value.trim().toUpperCase();WPEND=shown.filter(a=>!a.ok&&(!q||a.r.join(' ').toUpperCase().includes(q)));
- $('#wc').textContent=WPEND.length+' pending'+(WPEND.length>300?', showing first 300 (use search)':'');
- $('#wp').innerHTML='<table><tr><th>Enter correct Complaint Number</th>'+WH.slice(3).map(h=>'<th>'+h+'</th>').join('')+'</tr>'+WPEND.slice(0,300).map((a,n)=>'<tr><td><input data-n="'+n+'" value="'+esc(a.e.no)+'" style="width:170px"></td>'+a.r.slice(3).map(x=>'<td>'+esc(x||'–')+'</td>').join('')+'</tr>').join('')+'</table>'}
-const wr=(n,z,d,a,f)=>'<tr'+(f||'')+'><td>'+esc(n)+'</td>'+a.map((v,j)=>'<td data-z="'+esc(z)+'" data-d="'+esc(d)+'" data-j="'+j+'" style="cursor:pointer;text-decoration:underline">'+v+'</td>').join('')+'</tr>';
-$('#wb').onclick=e=>{const x=e.target.dataset;if(!x||x.j==null)return;const v=$('#wdate').value,j=+x.j;
- showList((x.d||x.z||'All zones')+' - '+['Wrong complaints','Corrected','Correction pending'][j],WH,WALL.filter(a=>(!x.z||a.z===x.z)&&(!x.d||a.di===x.d)&&(!v||a.d===v)&&(j===0||(j===1)===!!a.ok)).map(a=>a.r))};
+ const v=dates.includes(cur)?cur:'',by=$('#wv').value,shown=all.filter(e=>!v||e.d===v),G={},T=[0,0,0],add=(a,e)=>{a[0]++;a[e.ok?1:2]++},N3=()=>[0,0,0];
+ for(const e of shown){const g=G[e.z]||(G[e.z]={t:N3(),s:{}});add(g.t,e);if(by){const w=g.s[e.wk]||(g.s[e.wk]={t:N3(),s:{}});add(w.t,e);if(by==='d')add(w.s[e.dn]||(w.s[e.dn]=N3()),e)}add(T,e)}
+ let body='';WSUM=[];const cols=by==='d'?7:4;
+ for(const z of Object.keys(G).sort()){const Zg=G[z];
+  if(by)body+='<tr class="z"><td colspan="'+cols+'">'+esc(z)+'</td></tr>';
+  if(by)for(const w of Object.keys(Zg.s).sort()){const W=Zg.s[w];
+   if(by==='d'){body+='<tr><td colspan="4" style="font-weight:600;opacity:.85">▸ '+esc(w)+'</td></tr>';
+    for(const d of Object.keys(W.s).sort()){body+=wr(d,z,w,W.s[d],'',d);WSUM.push([z,w,d].concat(W.s[d]))}
+    body+=wr(w+' Workshop Total',z,w,W.t,' style="font-weight:600;font-style:italic"');WSUM.push([z,w,'Workshop Total'].concat(W.t))}
+   else{body+=wr(w,z,w,W.t);WSUM.push([z,w,'ALL'].concat(W.t))}}
+  body+=wr(by?z+' Zone Total':z,z,'',Zg.t,by?' class="t"':'');WSUM.push([z,by?'Zone Total':'ALL','ALL'].concat(Zg.t))}
+ WSUM.push(['','TOTAL','TOTAL'].concat(T));
+ $('#wb').innerHTML='<table><tr><th>'+(by==='d'?'Division':by?'Workshop plant':'Zone')+'</th><th>Wrong complaints</th><th>Corrected</th><th>Correction pending</th></tr>'+body+wr('TOTAL','','',T,' class="g"')+'</table>';
+ const zs=[...new Set(shown.map(e=>e.z))].sort();if(!zs.includes(WZ))WZ='';
+ $('#wz').innerHTML='<option value="">All zones</option>'+zs.map(z=>'<option'+(z===WZ?' selected':'')+' value="'+esc(z)+'">'+esc(z)+'</option>').join('');
+ const ws=[...new Set(shown.filter(e=>!WZ||e.z===WZ).map(e=>e.wk))].sort();if(!ws.includes(WW))WW='';
+ $('#ww').innerHTML='<option value="">All workshops</option>'+ws.map(w=>'<option'+(w===WW?' selected':'')+' value="'+esc(w)+'">'+esc(w)+'</option>').join('');
+ const dl=[...new Set(shown.filter(e=>(!WZ||e.z===WZ)&&(!WW||e.wk===WW)).map(e=>e.dn))].sort();if(!dl.includes(WD))WD='';
+ $('#wdv').innerHTML='<option value="">All divisions</option>'+dl.map(d=>'<option'+(d===WD?' selected':'')+' value="'+esc(d)+'">'+esc(d)+'</option>').join('');
+ $('#wj').value=String(WJ);
+ const q=$('#wq').value.trim().toUpperCase();WPEND=shown.filter(a=>(!WZ||a.z===WZ)&&(!WW||a.wk===WW)&&(!WD||a.dn===WD)&&(WJ===0||(WJ===1)===!!a.ok)&&(!q||a.r.join(' ').toUpperCase().includes(q)));
+ $('#wt').textContent=(WD||WW||WZ||'All zones')+' · '+['All wrong complaints','Corrected','Correction pending'][WJ]+' ('+WPEND.length+')';
+ $('#wc').textContent=WPEND.length>300?'Showing first 300 (use search)':'';
+ $('#wp').innerHTML='<table><tr><th>Enter correct Complaint Number</th>'+WH.slice(3).map(h=>'<th>'+h+'</th>').join('')+'</tr>'+WPEND.slice(0,300).map((a,n)=>'<tr><td>'+(a.ok?'✔ '+esc(a.r[1]):'<input data-n="'+n+'" value="'+esc(a.e.no)+'" style="width:170px">')+'</td>'+a.r.slice(3).map(x=>'<td>'+esc(x||'–')+'</td>').join('')+'</tr>').join('')+'</table>'}
+const wr=(n,z,g,a,f,dv)=>'<tr'+(f||'')+'><td>'+esc(n)+'</td>'+a.map((v,j)=>'<td data-z="'+esc(z)+'" data-g="'+esc(g)+'" data-v="'+esc(dv||'')+'" data-j="'+j+'" style="cursor:pointer;text-decoration:underline">'+v+'</td>').join('')+'</tr>';
+$('#wb').onclick=e=>{const x=e.target.dataset;if(!x||x.j==null)return;WZ=x.z;WW=x.g||'';WD=x.v||'';WJ=+x.j;renderW();$('#wt').scrollIntoView({block:'nearest'})};
+$('#wv').onchange=renderW;$('#wz').onchange=e=>{WZ=e.target.value;WW='';WD='';renderW()};$('#ww').onchange=e=>{WW=e.target.value;WD='';renderW()};$('#wdv').onchange=e=>{WD=e.target.value;renderW()};$('#wj').onchange=e=>{WJ=+e.target.value;renderW()};
+$('#wde').onclick=()=>xlsxDown(WH,WPEND.map(a=>a.r),'Wrong complaints '+(WD||WW||WZ||'All'));
 $('#wp').addEventListener('change',async e=>{const n=e.target.dataset&&e.target.dataset.n;if(n==null)return;const a=WPEND[+n],val=full(e.target.value);if(!a||!val)return;
  await vset('k',a.e.i,val,a.e.src);toast(wrong(a.e.src==='1912'?pu(val):val)?'Number is still not in the correct format':'Complaint number corrected');renderW()});
-$('#wq').oninput=renderW;$('#wse').onclick=()=>xlsxDown(['Zone','District','Wrong complaints','Corrected','Correction pending'],WSUM,'Wrong complaint summary');
+$('#wq').oninput=renderW;$('#wse').onclick=()=>xlsxDown(['Zone','Workshop Plant','Division','Wrong complaints','Corrected','Correction pending'],WSUM,'Wrong complaint summary');
 $('#bw').onclick=()=>{$('#wd').showModal();renderW()};$('#wx').onclick=()=>$('#wd').close();$('#wdate').onchange=renderW;
 
 /* ---------- click a number: list + Excel ---------- */
