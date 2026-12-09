@@ -178,10 +178,10 @@ const fix=a=>{a.tf=a.prg;a.prp=Math.max(0,a.pw+a.pb-(a.prg-(a.prc||0)))};
 function calc(rec,T,actual,D,zf,ext){const pr=(S.pr&&S.pr.m)||{},b=new Date(D+'T00:00:00').getTime(),cut=b-2*H,lim=ext?b+5*DAY:T,A={},L=[],st={open:0,prp:0,pb:0,opr:0,tf:0};
  const prX=(c,a,f)=>{const e=pr[c.k];if(!e||e[1]>lim)return;f.push('prg');a.tf++;a.prg++;a.prc++;st.tf++;if(e[2]){f.push('opr');a.opr++;st.opr++;if(e[3]&&(isFinite(T)?T:Date.now())-e[3]>DAY){f.push('o24');a.o24++}}};
  for(const c of withNS(rec)){if(c.reg>T||(zf&&zn(c.z)!==zf))continue;
-  if(c.nsf){const e1=pr[c.k];if(e1&&e1[1]<=lim){const z=zn(c.z),w=c.c.split(/\s+/),dn=(w.length>1?w.slice(1).join(' '):w[0])||'UNKNOWN',a=((A[z]=A[z]||{})[dn]=A[z][dn]||Z()),f=[];prX(c,a,f);L.push({c,z,d:dn,f})}continue}
+  if(c.nsf){const e1=pr[c.k];if(e1&&e1[1]<=lim&&(c.cl||c.reg)>=b-2*DAY){const z=zn(c.z),w=c.c.split(/\s+/),dn=(w.length>1?w.slice(1).join(' '):w[0])||'UNKNOWN',a=((A[z]=A[z]||{})[dn]=A[z][dn]||Z()),f=[];prX(c,a,f);L.push({c,z,d:dn,f})}continue}
   const isC=/CLOS|RESOLV/.test(c.s),pv=d0(c.reg)<b,closed=actual?(isC||!!(c.cl&&c.cl<=T)):!!(c.cl&&c.cl<=T);
   if(c.reg>=cut&&c.reg<b){const z0=zn(c.z),w0=c.c.split(/\s+/),d1=(w0.length>1?w0.slice(1).join(' '):w0[0])||'UNKNOWN',q=((A[z0]=A[z0]||{})[d1]=A[z0][d1]||Z());q.n10++;L.push({c,z:z0,d:d1,f:['n10']})}
-  if(pv&&(closed||(!c.cl&&isC))){const e0=pr[c.k];if(e0&&e0[1]<=lim){const z=zn(c.z),w=c.c.split(/\s+/),dn=(w.length>1?w.slice(1).join(' '):w[0])||'UNKNOWN',a=((A[z]=A[z]||{})[dn]=A[z][dn]||Z()),f=[];prX(c,a,f);L.push({c,z,d:dn,f})}continue}
+  if(pv&&(closed||(!c.cl&&isC))){const e0=pr[c.k];if(e0&&e0[1]<=lim&&(c.cl||c.reg)>=b-2*DAY){const z=zn(c.z),w=c.c.split(/\s+/),dn=(w.length>1?w.slice(1).join(' '):w[0])||'UNKNOWN',a=((A[z]=A[z]||{})[dn]=A[z][dn]||Z()),f=[];prX(c,a,f);L.push({c,z,d:dn,f})}continue}
   const bey=closed?(/BEYOND/.test(c.s)||(!/WITHIN/.test(c.s)&&!!c.cl&&(c.cl-c.reg)/H>S.sla)):(/WITHIN/.test(c.s)?false:/BEYOND/.test(c.s)?(actual||(T-c.reg)/H>S.sla):((isFinite(T)?T:rec.t)-c.reg)/H>S.sla);
   const z=zn(c.z),w=c.c.split(/\s+/),dn=(w.length>1?w.slice(1).join(' '):w[0])||'UNKNOWN',a=((A[z]=A[z]||{})[dn]=A[z][dn]||Z());
   pv?a.prev++:a.reg++;const it={c,z,d:dn,f:[pv?'prev':'reg','total']};L.push(it);
