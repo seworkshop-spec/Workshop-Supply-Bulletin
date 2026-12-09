@@ -2,6 +2,8 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>DT Complaint Report</title>
+<meta name="theme-color" content="#1e40af"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="DT Report">
+<link rel="manifest" id="mf" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 <style>
@@ -35,6 +37,7 @@ textarea{width:100%;height:200px;font:12px monospace;background:var(--bg);color:
 .empty{text-align:center;color:var(--mu);padding:50px 10px;line-height:2}
 #vd,#nd,#ld,#wd{position:fixed;inset:0;width:100%!important;max-width:100%;height:100%;max-height:100%;margin:0;border-radius:0;overflow:auto;overscroll-behavior:contain}
 html:has(dialog[open]){overflow:hidden}
+[hidden]{display:none!important}#vf label,#vd label{font-size:12px;color:var(--mu)}
 #vb,#lb{max-height:calc(100dvh - 190px)!important}#nl{max-height:60vh!important}
 #ph{display:none}
 @media print{@page{size:A4 landscape;margin:12mm}
@@ -64,7 +67,9 @@ body.pax main{display:none!important}body.pax #pa{display:block}
  <button id="bx" class="x">⬇ Download Excel</button>
  <button id="bp">🖨 Print / PDF</button>
  <button id="bs" title="Settings">⚙</button>
+ <button id="bi" class="x" hidden>📲 Install App</button>
 </header>
+<div id="ib" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2147483647;background:#1e40af;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.3);display:none;gap:10px;align-items:center;max-width:94vw"><span>Install <b>DT Complaint Report</b> as an app on this device</span><button id="ibi" style="background:#fff;color:#1e40af;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer">Install</button><button id="ibx" style="background:transparent;color:#fff;border:1px solid #fff;border-radius:8px;padding:6px 10px;cursor:pointer">Not now</button></div>
 <main><h3 id="ph"></h3><div class="pills" id="pills"></div><div id="out"></div></main>
 <dialog id="dlg"><h3 id="dt" style="margin:0 0 6px"></h3><div class="mu" id="dh"></div>
  <textarea id="ta" placeholder="Copy from Excel and paste here (with header row)"></textarea>
@@ -78,6 +83,7 @@ body.pax main{display:none!important}body.pax #pa{display:block}
 <div class="row"><button class="p" id="sok">Save</button><button id="sdel" style="color:var(--bad)">Delete this day's report</button><button id="scx">Close</button></div></dialog>
 <dialog id="vd" style="width:min(1000px,96vw)"><div class="row" style="margin:0 0 8px"><h3 style="margin:0;flex:1">View &amp; edit data</h3><button id="vt1" class="p">1912 Complaints</button><button id="vt2">PR Data</button><button id="vt3">Wrong complaints</button><button id="vx">Close</button></div>
  <div class="row" style="margin:0 0 8px"><input id="vq" placeholder="Search complaint no / circle / indent no" style="flex:1;min-width:200px"><span class="mu" id="vc"></span></div>
+ <div class="row" style="margin:0 0 8px;align-items:center"><label>Zone <select id="vfz"></select></label><label><span id="vfl">Circle</span> <select id="vfc"></select></label><label>Division <select id="vfd"></select></label><button id="vfr">Reset filters</button><button id="vdl" class="p">⬇ Download Excel</button></div>
  <div class="mu" id="vh" style="margin-bottom:6px"></div><div class="sc" style="max-height:58vh;overflow:auto" id="vb"></div></dialog>
 <dialog id="wd" style="width:min(1100px,97vw)"><div class="row" style="margin:0 0 10px"><h3 style="margin:0;flex:1">Wrong Complaint Dashboard</h3><span class="mu">Date</span><input type="date" id="wdt"><span class="mu">From</span><input type="date" id="wfrom"><span class="mu">To</span><input type="date" id="wto"><button id="wpr">🖨 Print / PDF</button><button id="wse">⬇ Summary Excel</button><button id="wx">Close</button></div>
  <div id="wwarn"></div><div class="row" style="margin:0 0 8px">Summary: <select id="wv"><option value="">Zone wise</option><option value="w">Workshop plant wise</option><option value="d">Division wise</option><option value="c">Circle wise</option></select></div><div class="sc" id="wb"></div>
@@ -193,7 +199,7 @@ function calc(rec,T,actual,D,zf,ext){const pr=(S.pr&&S.pr.m)||{},b=new Date(D+'T
   it.f.push(bey?'pb':'pw','open');
   bey?a.pb++:a.pw++;st.open++;if(bey)st.pb++;const e=pr[c.k];
   if(e&&e[1]<=lim)it.f.push('prg');else it.f.push('prp');if(e&&e[1]<=lim){if(e[2]){it.f.push('opr');if(e[3]&&(isFinite(T)?T:Date.now())-e[3]>DAY)it.f.push('o24')}a.tf++;a.prg++;st.tf++;if(e[2]){a.opr++;st.opr++;if(e[3]&&(isFinite(T)?T:Date.now())-e[3]>DAY)a.o24++}}}
- for(const z in A)for(const d in A[z]){const a=A[z][d];if(a.prev+a.reg<a.prg)for(const q of NSQ[z+'|'+d]||[]){/* PR pending would be minus: bring No Supply complaints having PR into Registered / Previous days pending */
+ for(const z in A)for(const d in A[z]){const a=A[z][d];if(a.prev+a.reg<a.prg)for(const q of (NSQ[z+'|'+d]||[]).slice().sort((x,y)=>x.c.reg-y.c.reg).slice(0,a.prg-a.prev-a.reg)){/* PR pending would be minus: bring No Supply complaints having PR into Registered / Previous days pending */
   const c=q.c;q.pv?a.prev++:a.reg++;L.push({c,z,d,f:[q.pv?'prev':'reg','total']})}
  a.tf=a.prg;a.prp=Math.max(0,a.prev+a.reg-a.prg)}st.prp=0;for(const z in A)for(const d in A[z])st.prp+=A[z][d].prp;
  return{A,st,L}}
@@ -219,9 +225,9 @@ function render(){WLC=NSC=null;const out=$('#out');
  const pv=new Date(T[0]),sl0='10 PM ('+String(pv.getDate()).padStart(2,'0')+'.'+String(pv.getMonth()+1).padStart(2,'0')+')',slotRows=[];
  SL.forEach((n,i)=>{const nm=i?n:sl0;if(i>0&&!valid[i]){slotRows.push([nm,'–','–','–','–','–']);return}const c=calc(rec,T[i],act(i),S.day,S.zf,i===last).st,e=i>0&&last>0?Math.round(DD*Math.pow(i/last,2)):0,eo=i>0&&last>0?Math.round(DO*Math.pow(i/last,2)):0,tf=Math.max(0,c.tf+e),pp=Math.max(0,c.prp-e);slotRows.push([nm,c.open,pp,c.pb,Math.max(0,c.opr+eo),tf])});
  const end=sel===-1?Math.min(rec.t,T[0]+26*H):T[sel],r48=withNS(rec).filter(c=>(!c.nsf||S.pr.m[c.k][1]<=(sel===-1||sel===last?T[0]+2*H+5*DAY:T[sel]))&&(!S.zf||zn(c.z)===S.zf)&&c.reg<=end&&c.reg>end-2*DAY).length;
- let auto24=0;zs.forEach(z=>{for(const d in R.A[z])auto24+=Math.min(R.A[z][d].o24,R.A[z][d].opr)});
+ const ref24=(sel===-1||sel===last)?Date.now():T[sel];const auto24=o24Rows(S.zf,ref24).length;
  const man=(k,v)=>x[k+'|'+S.zf+'|'+sel]??v,m={r48,pend:man('pend',tt.opr),o24:man('o24',auto24),rd:x.rd,rc:capOf(S.zf)};
- LAST={A:R.A,tt,zs,lbl,slotRows,m,base,L:R.L,r48L:withNS(rec).filter(c=>(!c.nsf||S.pr.m[c.k][1]<=(sel===-1||sel===last?T[0]+2*H+5*DAY:T[sel]))&&(!S.zf||zn(c.z)===S.zf)&&c.reg<=end&&c.reg>end-2*DAY),rec,T,last};
+ LAST={A:R.A,tt,zs,lbl,slotRows,m,base,L:R.L,r48L:withNS(rec).filter(c=>(!c.nsf||S.pr.m[c.k][1]<=(sel===-1||sel===last?T[0]+2*H+5*DAY:T[sel]))&&(!S.zf||zn(c.z)===S.zf)&&c.reg<=end&&c.reg>end-2*DAY),rec,T,last,ref24};
  $('#sub').textContent=fd(S.day)+' · '+lbl+' · data '+new Date(rec.t).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+(S.pr?'':' · no PR data');
  const ed=(z,d,f,v)=>'<td class="ed" contenteditable="true" inputmode="numeric" data-z="'+esc(z)+'" data-d="'+esc(d)+'" data-f="'+f+'">'+v+'</td>';
  const cells=ca;let dist='';
@@ -454,6 +460,7 @@ async function xlsxSum(head,rows,name,title,nl){if(!rows.length)return toast('No
 /* ---------- click a number: list + Excel ---------- */
 const CH=['Complaint No','Zone','Circle','Division','Substation Name','Consumer Address','Registered','Status','PR Number','Remarks','Complaint Sub Type','Workshop','Closing Remarks'];
 const isCl=c=>/CLOS|RESOLV|COMPLET|DISPOS/.test(c.s)||!!c.cl;let WKM=null,WKS=null;
+function o24Rows(zf,ref){return((S.pr&&S.pr.rows)||[]).filter(r=>r.o&&r.d&&ref-r.d>=DAY&&(!zf||zn(r.z||'')===zf)).sort((a,b)=>a.d-b.d)}
 function wsOf(c){const rows=(S.pr&&S.pr.rows)||[];if(WKS!==S.pr||!WKM){WKS=S.pr;WKM=new Map();for(const r of rows){const w=wkn(r.wp);if(!w)continue;for(const k of cands(r.k))if(!WKM.has(k))WKM.set(k,w)}}return WKM.get(c.k)||''}
 const stat=c=>(/CLOS|RESOLV/.test(c.s)?'CLOSED':'PENDING')+(/BEYOND/.test(c.s)?' BEYOND':/WITHIN/.test(c.s)?' WITHIN':'');
 const crow=(c,cl)=>{const e=((S.pr&&S.pr.m)||{})[c.k];return Object.assign([num1912(c),zn(c.z),c.c,c.dv||'',c.ss||'',c.ad||'',fdt(c.reg),stat(c),e?String(e[0]):'',c.rm||'',c.st||(c.nsf?'No Supply':'Distribution Transformer'),wsOf(c),(cl||isCl(c))?(c.cm||''):''],{id:idOf(c)})};
@@ -491,6 +498,7 @@ function decorate(){const out=$('#out');if(!out.querySelectorAll)return;
  if(tables[1])[...tables[1].querySelectorAll('tr')].slice(1).forEach((tr,i)=>[...tr.children].slice(1).forEach((c,j)=>{if(c.textContent==='–')return;c.dataset.slot=i;c.dataset.col=j;link(c)}));
  const r=$('#rst');if(r){const b=document.createElement('button');b.className='sm'+(EDIT?' p':'');b.id='edm';b.textContent=EDIT?'✔ Done editing':'✏ Edit cells';r.before(b)}}
 $('#out').addEventListener('click',e=>{const t=e.target,x=t.dataset||{};if(t.id==='edm'){EDIT=!EDIT;return render()}if(!LAST)return;
+ if(x.card==='o24'){const Rw=o24Rows(S.zf,LAST.ref24);return showList(x.title,['PR Number','Complaint No','Zone','Division','Substation','Workshop','Indent Created','Open Since (hrs)','Indent Creator'],Rw.map(r=>[r.i,r.k,r.z||'',r.dv||'',r.ss||'',wkn(r.wp),fdt(r.d),String(Math.floor((LAST.ref24-r.d)/H)),r.cr||'']),'PRs still open 24 hours or more after the indent creation time.')}
  if(x.card){const items=x.card==='r48'?LAST.r48L.map(c=>({c,f:['r48']})):x.card==='o24'?withNS(LAST.rec).filter(c=>{const e=((S.pr&&S.pr.m)||{})[c.k];return e&&e[2]&&e[3]&&Date.now()-e[3]>DAY&&(!S.zf||zn(c.z)===S.zf)}).map(c=>({c,z:'',d:'',f:['o24']})):null;return drill(x.card,'','',x.title,t.tagName==='B'?t.textContent:null,items)}
  if(x.k&&!(EDIT&&t.classList.contains('ed')))return drill(x.k,x.zz,x.dd,[x.dd||x.zz||S.zf||'PUVVNL',t.closest('table').querySelector('tr').children[t.cellIndex].textContent].join(' - '),t.textContent);
  if(x.slot!=null){const i=+x.slot,j=+x.col,R=calc(LAST.rec,LAST.T[i],i===LAST.last,S.day,S.zf,i===LAST.last);drill(['open','prp','pb','opr','prg'][j],'','',LAST.slotRows[i][0]+' - '+['Open','PR creation pending','Beyond time','Open PR','No. T/F damage'][j],t.textContent,R.L)}});
@@ -541,23 +549,31 @@ $('#ns').onclick=e=>{const d=e.target.dataset;if(d&&d.j!=null){NSEL=[d.z,+d.j,d.
 $('#ne').onclick=()=>xlsxDown(CH,nsList(),'DT NoSupply '+(NSEL[2]||NSEL[3]||NSEL[0]||'All')+' '+NC[NSEL[1]]);
 
 /* ---------- view & edit data ---------- */
-let VT=1;const fdt=t=>t?new Date(t).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'–',STO=['PENDING WITHIN','PENDING BEYOND','CLOSED WITHIN','CLOSED BEYOND'];
+let VT=1,VF={z:'',c:'',d:''},VDL={head:[],rows:[],name:'data'};
+const fl=x=>(!VF.z||x[0]===VF.z)&&(!VF.c||x[1]===VF.c)&&(!VF.d||x[2]===VF.d);
+function vopts(items){const fill=(id,vals,cur,lab)=>{const el=$(id);el.innerHTML='<option value="">All '+lab+'</option>'+[...new Set(vals.filter(Boolean))].sort().map(v=>'<option'+(v===cur?' selected':'')+'>'+esc(v)+'</option>').join('')};
+ fill('#vfz',items.map(x=>x[0]),VF.z,'zones');const i2=items.filter(x=>!VF.z||x[0]===VF.z);fill('#vfc',i2.map(x=>x[1]),VF.c,VT===1?'circles':'workshops');
+ fill('#vfd',i2.filter(x=>!VF.c||x[1]===VF.c).map(x=>x[2]),VF.d,'divisions');$('#vfl').textContent=VT===1?'Circle':'Workshop'}
+const fdt=t=>t?new Date(t).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'–',STO=['PENDING WITHIN','PENDING BEYOND','CLOSED WITHIN','CLOSED BEYOND'];
 const opt=(a,v)=>a.map(o=>'<option'+(o===v?' selected':'')+'>'+o+'</option>').join('');
 function renderV(){const q=$('#vq').value.trim().toUpperCase(),b=$('#vb');let h='',n=0,tot=0;$('#vt1').className=VT===1?'p':'';$('#vt2').className=VT===2?'p':'';$('#vt3').className=VT===3?'p':'';
- if(VT===3){const F=wrongList().filter(e=>(!S.zf||e.z===S.zf)&&(!q||[e.no,e.pr,e.pl,e.ss,e.cr].join(' ').toUpperCase().includes(q)));
+ if(VT===3){const WL=wrongList(),wk3=e=>[e.z||'',e.wk||'',e.dv||e.cdv||''];vopts(WL.map(wk3));const F=WL.filter(e=>fl(wk3(e))&&(!q||[e.no,e.pr,e.pl,e.ss,e.cr].join(' ').toUpperCase().includes(q)));
+  VDL={name:'Wrong_complaints',head:['Complaint Number','PR Number','Place of Damaged Transformer','Substation Name','INDENT Creator Name','Circle','Division','Workshop','Closing Remarks'],rows:F.map(e=>[e.no,e.pr,e.pl,e.ss,e.cr,e.cc,e.dv||e.cdv,e.wk,e.cm].map(v=>v||''))};
   const old=((S.pr&&S.pr.rows)||[]).some(r=>wrong(full(r.k))&&r.ss===undefined);
   $('#vh').textContent=(old?'PR DATA SAVED EARLIER HAS NO DETAILS - UPLOAD THE PR SHEET AGAIN. ':'')+'Correct format: PU + date (2) + month (2) + year (2) + 5 digits = 13 characters. Click a complaint number to correct it.';
   b.innerHTML='<table><tr><th>Complaint Number</th><th>PR Number</th><th>Place of Damaged Transformer</th><th>Substation Name</th><th>INDENT Creator Name</th><th>Circle</th><th>Division</th><th>Workshop</th><th>Closing Remarks</th></tr>'+F.slice(0,500).map(e=>'<tr><td class="ed" contenteditable="true" data-v="k" data-src="'+e.src+'" data-dy="'+(e.dy||'')+'" data-i="'+e.i+'">'+esc(e.no)+'</td>'+[e.pr,e.pl,e.ss,e.cr,e.cc,e.dv||e.cdv,e.wk,e.cm].map(v=>'<td>'+esc(v||'–')+'</td>').join('')+'</tr>').join('')+'</table>';
   $('#vc').textContent=F.length>500?'Showing first 500 of '+F.length:F.length+' wrong complaint numbers';return}
- if(VT===1){const rec=S.day&&LS.get('dt_r_'+S.day,null);if(rec)rec.rows=uniq1912(rec.rows);$('#vh').textContent=rec?'Report day '+fd(S.day)+(S.zf?' · zone '+S.zf:' · all zones')+'. Change the status or complaint no; the report updates instantly.':'';
-  if(!rec){b.innerHTML='<div class="empty">No 1912 data yet</div>';$('#vc').textContent='';return}
+ if(VT===1){const rec=S.day&&LS.get('dt_r_'+S.day,null);if(rec)rec.rows=uniq1912(rec.rows);$('#vh').textContent=rec?'Report day '+fd(S.day)+'. Use the filters (zone > circle > division) to narrow the data. Change the status or complaint no; the report updates instantly.':'';
+  if(!rec){b.innerHTML='<div class="empty">No 1912 data yet</div>';$('#vc').textContent='';vopts([]);return}
+  vopts(rec.rows.map(c=>[zn(c.z),c.c,c.dv||'']));VDL={name:'1912_complaints',head:['Complaint No','Zone','Circle','Registered','Status','Division','Substation Name','Consumer Address','Remarks','Workshop','Closing Remarks'],rows:[]};
   h='<table><tr><th>Complaint No</th><th>Zone</th><th>Circle</th><th>Registered</th><th>Status</th><th>Division</th><th>Substation Name</th><th>Consumer Address</th><th>Remarks</th><th>Workshop</th><th>Closing Remarks</th></tr>';
-  rec.rows.forEach((c,i)=>{if(S.zf&&zn(c.z)!==S.zf)return;if(q&&!(num1912(c)+' '+c.z+' '+c.c).toUpperCase().includes(q))return;tot++;if(n>=300)return;n++;
+  rec.rows.forEach((c,i)=>{if(!fl([zn(c.z),c.c,c.dv||'']))return;if(q&&!(num1912(c)+' '+c.z+' '+c.c+' '+(c.dv||'')).toUpperCase().includes(q))return;tot++;VDL.rows.push([num1912(c),c.z,c.c,fdt(c.reg),(/CLOSED/.test(c.s)?'CLOSED':'PENDING')+' '+(/BEYOND/.test(c.s)?'BEYOND':'WITHIN'),c.dv||'',c.ss||'',c.ad||'',c.rm||'',wsOf(c),isCl(c)?(c.cm||''):'']);if(n>=300)return;n++;
    h+='<tr><td class="ed" contenteditable="true" data-v="k" data-i="'+i+'">'+esc(num1912(c))+'</td><td>'+esc(c.z)+'</td><td>'+esc(c.c)+'</td><td>'+fdt(c.reg)+'</td><td><select data-v="s" data-i="'+i+'">'+opt(STO,(/CLOSED/.test(c.s)?'CLOSED':'PENDING')+' '+(/BEYOND/.test(c.s)?'BEYOND':'WITHIN'))+'</select></td>'+[c.dv,c.ss,c.ad,c.rm,wsOf(c),isCl(c)?c.cm:''].map(v=>'<td>'+esc(v||'')+'</td>').join('')+'</tr>'});h+='</table>'}
  else{const rows=S.pr&&S.pr.rows;$('#vh').textContent='Edit the complaint no of a PR, or mark the indent Open / Closed; the report updates instantly.';
-  if(!rows){b.innerHTML='<div class="empty">'+(S.pr?'Paste PR data again once to see the list here':'No PR data yet')+'</div>';$('#vc').textContent='';return}
+  if(!rows){b.innerHTML='<div class="empty">'+(S.pr?'Paste PR data again once to see the list here':'No PR data yet')+'</div>';$('#vc').textContent='';vopts([]);return}
+  vopts(rows.map(r=>[zn(r.z||''),wkn(r.wp),r.dv||'']));VDL={name:'PR_data',head:['PR Number','Zone','Division','Substation','Capacity (KVA)','Place of Damage','Workshop','Complaint No','Created','Status'],rows:[]};
   h='<table><tr><th>PR Number</th><th>Division</th><th>Substation</th><th>Capacity (KVA)</th><th>Place of Damage</th><th>Workshop</th><th>Complaint No</th><th>Created</th><th>Status</th></tr>';
-  rows.forEach((r,i)=>{if(q&&!(r.i+' '+r.k).toUpperCase().includes(q))return;tot++;if(n>=300)return;n++;
+  rows.forEach((r,i)=>{if(!fl([zn(r.z||''),wkn(r.wp),r.dv||'']))return;if(q&&!(r.i+' '+r.k).toUpperCase().includes(q))return;tot++;VDL.rows.push([r.i,r.z||'',r.dv||'',r.ss||'',r.kv||'',r.pl||'',wkn(r.wp),r.k||'',fdt(r.d),r.o?'Open':'Closed']);if(n>=300)return;n++;
    h+='<tr><td>'+esc(r.i)+'</td>'+[r.dv,r.ss,r.kv,r.pl,wkn(r.wp)].map(v=>'<td>'+esc(v||'')+'</td>').join('')+'<td class="ed" contenteditable="true" data-v="k" data-i="'+i+'">'+esc(r.k)+'</td><td>'+fdt(r.d)+'</td><td><select data-v="s" data-i="'+i+'">'+opt(['Open','Closed'],r.o?'Open':'Closed')+'</select></td></tr>'});h+='</table>'}
  b.innerHTML=h;$('#vc').textContent=(tot>n?'Showing first '+n+' of '+tot:tot+' rows')+' — narrow with search'}
 function propFix(oldN,k,n,rec,DY){const fx=r=>{let ch=false;for(const L of[r.rows,r.ns,r.ot])for(const x of L||[])if(num1912(x)===oldN){x.k=k;x.n=n;ch=true}return ch};
@@ -568,9 +584,26 @@ async function vset(f,i,val,src,dy){if(SY.url)await pull(true);const DY=dy||S.da
  else{const r=S.pr&&S.pr.rows&&S.pr.rows[i];if(!r)return;if(f==='k'){const n=full(val);if(n===full(r.k))return;const was=wrongList().find(e=>e.src==='PR'&&e.i===i),key='PR|'+full(r.i);if(was||fixes()[key])logFix(key,was?{di:was.di,z:was.z,d:was.d,old:was.old,now:n}:{now:n});r.k=n}else r.o=val==='Open'?1:0;S.pr=buildPR(S.pr.rows);LS.set('dt_pr',S.pr)}
  render();renderV()}
 $('#bv').onclick=()=>{$('#vd').showModal();renderV()};$('#vx').onclick=()=>$('#vd').close();
-$('#vt1').onclick=()=>{VT=1;renderV()};$('#vt2').onclick=()=>{VT=2;renderV()};$('#vt3').onclick=()=>{VT=3;renderV()};$('#vq').oninput=renderV;
+const vtab=t=>{VT=t;VF={z:'',c:'',d:''};renderV()};$('#vt1').onclick=()=>vtab(1);$('#vt2').onclick=()=>vtab(2);$('#vt3').onclick=()=>vtab(3);
+$('#vfz').onchange=e=>{VF={z:e.target.value,c:'',d:''};renderV()};$('#vfc').onchange=e=>{VF.c=e.target.value;VF.d='';renderV()};$('#vfd').onchange=e=>{VF.d=e.target.value;renderV()};$('#vfr').onclick=()=>{VF={z:'',c:'',d:''};renderV()};
+$('#vdl').onclick=()=>xlsxDown(VDL.head,VDL.rows,VDL.name);$('#vq').oninput=renderV;
 $('#vb').addEventListener('focusout',e=>{const t=e.target;if(t.dataset&&t.dataset.v==='k')vset('k',+t.dataset.i,t.textContent,t.dataset.src,t.dataset.dy)});
 $('#vb').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.v==='k'){e.preventDefault();e.target.blur()}});
 $('#vb').addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.v==='s')vset('s',+t.dataset.i,t.value)});
 render();
+
+/* ---- Installable app (PWA) ---- */
+(function(){let dp=null;const bi=document.getElementById('bi'),ib=document.getElementById('ib');
+ const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
+ const hideAll=()=>{bi.hidden=true;ib.style.display='none'};
+ const ask=async()=>{if(dp){dp.prompt();try{await dp.userChoice}catch(x){}dp=null;hideAll()}else if(ios){alert('To install: tap the Share button, then "Add to Home Screen".')}else{alert('To install: open the browser menu and choose "Install app" / "Add to Home screen".')}};
+ const icon=n=>{try{const c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),r=n*.22,gr=g.createLinearGradient(0,0,n,n);gr.addColorStop(0,'#1e40af');gr.addColorStop(1,'#2563eb');g.fillStyle=gr;g.beginPath();g.moveTo(r,0);g.arcTo(n,0,n,n,r);g.arcTo(n,n,0,n,r);g.arcTo(0,n,0,0,r);g.arcTo(0,0,n,0,r);g.fill();g.font=(n*.6)+'px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('⚡',n/2,n/2+n*.04);return c.toDataURL('image/png')}catch(x){return ''}};
+ fetch('manifest.webmanifest',{method:'HEAD'}).then(r=>{if(!r.ok)throw 0}).catch(()=>{const u=location.origin+location.pathname,m={name:'DT Complaint Report',short_name:'DT Report',start_url:u,scope:u.replace(/[^\/]*$/,''),display:'standalone',background_color:'#f1f5f9',theme_color:'#1e40af',icons:[{src:icon(192),sizes:'192x192',type:'image/png',purpose:'any'},{src:icon(512),sizes:'512x512',type:'image/png',purpose:'any'}]};document.getElementById('mf').href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}))});
+ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;if(standalone())return;bi.hidden=false;if(!localStorage.getItem('dt_ib_x')){ib.style.display='flex'}});
+ addEventListener('appinstalled',hideAll);
+ if(!standalone()&&ios){bi.hidden=false}
+ bi.onclick=ask;document.getElementById('ibi').onclick=ask;document.getElementById('ibx').onclick=()=>{ib.style.display='none';try{localStorage.setItem('dt_ib_x','1')}catch(x){}};
+})();
 </script></body></html>
