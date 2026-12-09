@@ -11,12 +11,12 @@
 @media (prefers-color-scheme:dark){:root{--bg:#0d1320;--card:#161e2e;--tx:#e6ecf7;--mu:#94a3b8;--bd:#263250;--pr:#6b9bff;--prt:#0a1020;--hd:#1c2842;--zn:#27458f;--sh:none;color-scheme:dark}}
 *{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#12296b;z-index:10}
-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:linear-gradient(120deg,#12296b,#1d4ed8);color:#fff;padding:12px 18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--g1,#12296b);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:linear-gradient(120deg,var(--g1,#12296b),var(--g2,#1d4ed8));color:#fff;padding:12px 18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 h1{font-size:18px;margin:0;flex:1 1 220px}h1 small{display:block;font-weight:400;opacity:.8;font-size:12px}
 select,button,input{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:7px 12px}
 button{cursor:pointer}header button,header select{border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.14);color:#fff}header option{color:#172033}
-header button.x{background:#fff;color:#12296b;font-weight:700}
+header button.x{background:#fff;color:var(--g1,#12296b);font-weight:700}
 main{max-width:1200px;margin:0 auto;padding:16px}
 .pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}.pills button{border-radius:999px;padding:6px 14px;font-size:13px}.pills .on{background:var(--pr);color:var(--prt);border-color:var(--pr);font-weight:600}.pills .off{opacity:.4}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:18px;box-shadow:var(--sh)}
@@ -24,7 +24,7 @@ main{max-width:1200px;margin:0 auto;padding:16px}
 .sc{overflow-x:auto;border-radius:10px;border:1px solid var(--bd)}table{border-collapse:collapse;width:100%;font-size:13px}
 th{background:var(--hd);color:var(--pr);font-weight:600;padding:8px;text-align:center;border-bottom:1px solid var(--bd);font-size:12px}
 td{padding:7px 8px;border-bottom:1px solid var(--bd);text-align:center}td:first-child,th:first-child{text-align:left;white-space:nowrap}
-tr.z td{background:var(--zn);color:#fff;font-weight:700;text-align:left}tr.t td{background:var(--hd);font-weight:700}tr.g td{background:#12296b;color:#fff;font-weight:700}
+tr.z td{background:var(--zn);color:#fff;font-weight:700;text-align:left}tr.t td{background:var(--hd);font-weight:700}tr.g td{background:var(--g1,#12296b);color:#fff;font-weight:700}
 td.ed{cursor:text;background:rgba(29,78,216,.04)}td.ed:focus{outline:2px solid var(--pr);background:var(--card)}
 .kp{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}@media(max-width:760px){.kp{grid-template-columns:repeat(2,1fr)}}
 .k{background:var(--hd);border-radius:12px;padding:10px 12px;border-left:4px solid var(--pr)}.k b{display:block;font-size:24px;margin-top:2px}.k span{color:var(--mu);font-size:12px}
@@ -35,7 +35,7 @@ textarea{width:100%;height:200px;font:12px monospace;background:var(--bg);color:
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}button.p{background:var(--pr);color:var(--prt);border-color:var(--pr);font-weight:600}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:20;display:none;max-width:90vw}
 .empty{text-align:center;color:var(--mu);padding:50px 10px;line-height:2}
-#vd,#nd,#ld,#wd{position:fixed;inset:0;width:100%!important;max-width:100%;height:100%;max-height:100%;margin:0;border-radius:0;overflow:auto;overscroll-behavior:contain}
+#vd,#nd,#ld,#wd,#gd{position:fixed;inset:0;width:100%!important;max-width:100%;height:100%;max-height:100%;margin:0;border-radius:0;overflow:auto;overscroll-behavior:contain}
 html:has(dialog[open]){overflow:hidden}
 [hidden]{display:none!important}#vf label,#vd label{font-size:12px;color:var(--mu)}
 #vb,#lb{max-height:calc(100dvh - 190px)!important}#nl{max-height:60vh!important}
@@ -46,7 +46,7 @@ html:has(dialog[open]){overflow:hidden}
 header,.pills,#toast,dialog,#rst,body::before{display:none!important}body{padding:0;font-size:11px}main{max-width:none;padding:0}#ph{display:block;margin:0 0 8px}
 .card{border:0;box-shadow:none;padding:0;margin:0 0 12px}.sc{overflow:visible;border:0}table{font-size:8.5px}th,td{border:1px solid #999;padding:3px;font-size:8.5px}td:first-child{white-space:normal}
 tr,.k{break-inside:avoid}.kp{grid-template-columns:repeat(4,1fr);gap:6px}.k b{font-size:16px}.k input{border:0;padding:0;background:transparent}}
-#nd[open],#wd[open]{display:block;overflow-y:auto!important}#nd #ns{max-height:42vh!important}#nd #nl{max-height:78vh!important}#wd #wb{max-height:42vh!important}#wd #wp{max-height:78vh!important}#nd .sc,#wd .sc,#vd .sc,#ld .sc{overflow:auto;overscroll-behavior:auto}
+#nd[open],#wd[open],#gd[open]{display:block;overflow-y:auto!important}#nd #ns{max-height:42vh!important}#nd #nl{max-height:78vh!important}#wd #wb{max-height:42vh!important}#wd #wp{max-height:78vh!important}#nd .sc,#wd .sc,#vd .sc,#ld .sc{overflow:auto;overscroll-behavior:auto}
 #ns{max-height:44vh;overflow:auto}#ns th,#nl th{position:sticky;top:0;z-index:2}#nd{overflow-y:auto!important}#wb{max-height:52vh;overflow:auto}#wb th,#wp th{position:sticky;top:0;z-index:2}#wwarn{display:none;margin:0 0 8px;padding:8px 12px;border-radius:10px;background:#fef3c7;color:#92400e;font-size:13px;font-weight:600}
 tr.ct td{background:rgba(15,157,107,.16);font-weight:700}tr.ch td{font-weight:600;text-align:left;background:rgba(100,116,139,.12)}
 #pa{display:none}
@@ -67,8 +67,14 @@ body.pax main{display:none!important}body.pax #pa{display:block}
  <button id="bx" class="x">⬇ Download Excel</button>
  <button id="bp">🖨 Print / PDF</button>
  <button id="bs" title="Settings">⚙</button>
+ <button id="bg">📊 Graph</button>
+ <button id="btm">🎨 Theme</button>
  <button id="bi" class="x" hidden>📲 Install App</button>
 </header>
+<div id="tp" style="display:none;position:fixed;top:64px;right:14px;z-index:50;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px;box-shadow:0 8px 28px rgba(0,0,0,.3);gap:8px;flex-wrap:wrap;max-width:92vw"></div>
+<dialog id="gd" style="width:min(1100px,98vw)"><div class="row" style="margin:0 0 8px"><h3 style="margin:0;flex:1">📊 Graph - PUVVNL 1912 Workshop Bulletin</h3><button id="gx">Close</button></div>
+ <div class="row" style="margin:0 0 8px;align-items:center;gap:10px"><label>View <select id="gv"><option value="zone">Zone wise</option><option value="dist">District wise</option><option value="trend">Time trend (report slots)</option><option value="ws">Workshop wise open PR</option></select></label><label id="gzl">Zone <select id="gz"></select></label><label>Chart <select id="gt"><option value="bar">Bars</option><option value="line">Line</option></select></label></div>
+ <div class="row" id="gm" style="margin:0 0 8px;gap:6px 14px;flex-wrap:wrap"></div><div id="gl" class="row" style="gap:6px 14px;margin:0 0 6px"></div><div class="sc" id="gc" style="padding:10px;overflow:auto"></div></dialog>
 <div id="ib" hidden style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2147483647;background:#1e40af;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.3);display:none;gap:10px;align-items:center;max-width:94vw"><span>Install <b>DT Complaint Report</b> as an app on this device</span><button id="ibi" style="background:#fff;color:#1e40af;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer">Install</button><button id="ibx" style="background:transparent;color:#fff;border:1px solid #fff;border-radius:8px;padding:6px 10px;cursor:pointer">Not now</button></div>
 <main><h3 id="ph"></h3><div class="pills" id="pills"></div><div id="out"></div></main>
 <dialog id="dlg"><h3 id="dt" style="margin:0 0 6px"></h3><div class="mu" id="dh"></div>
@@ -124,6 +130,7 @@ function cands(s){let t=String(s||'').toUpperCase().replace(/PU/g,'').replace(/O
 const full=s=>String(s==null?'':s).toUpperCase().replace(/\s+/g,'');
 function wrong(n){const m=String(n).match(/^PU(\d{2})(\d{2})(\d{2})\d{5}$/);if(!m)return true;const d=+m[1],mo=+m[2],t=new Date(2000+ +m[3],mo-1,d);return t.getDate()!==d||t.getMonth()!==mo-1}
 const idOf=c=>c.k||c.n;
+const isESC=v=>/(^|[^A-Z])E\.?S\.?C\.?([^A-Z]|$)|STORE/i.test(String(v==null?'':v));
 const wkn=v=>String(v==null?'':v).replace(/\bE\.?W\.?C\.?\b/gi,' ').replace(/\s+/g,' ').replace(/^[\s\-_,.\/()]+|[\s\-_,.\/()]+$/g,'').trim();
 const clean=v=>String(v==null?'':v).replace(/(&#x?[0-9A-Fa-f]+;|_x000D_|xA;)/g,' ').replace(/\s+/g,' ').trim();
 const TFBD=/TF\s*BD|T\/F\s*B\/?D|JAL\s*(GA?YA|GA?YI|GA?YE|GAI|GAE)/i;
@@ -158,7 +165,7 @@ function load1912(R){const t=table(R,{z:['zone'],c:['circle'],r:['registrationda
  if(!LS.set('dt_r_'+day,{t:Date.now(),rows:rowsM,ns:nsM,ot:otM}))throw new Error('Could not save (storage full)');
  if(!S.days.includes(day)){S.days.push(day);S.days.sort();LS.set('dt_days',S.days)}S.day=day;S.slot=null;return (RC.length?uniq1912(NS).length+' No Supply TFBD complaints found, '+uniq1912(OT).length+' other type complaints matched with PR. ':'REMARKS COLUMN NOT FOUND. ')+rows.length+' complaints loaded, '+dup+' duplicates removed, '+ow+' already saved complaints overwritten with the new data. Report for '+fd(day)+' is ready (dates read as '+(DF==='dm'?'day/month':'month/day')+')'}
 function buildPR(rows){rows=uniqPR(rows);const map={},ind={};let n=0,bad=0;
- for(const r of rows){const i=r.i;if(!i)continue;const open=!!r.o,dd=r.d?d0(r.d):0,e=ind[i]||(ind[i]=[dd,0]);if(open)e[1]=1;const cs=cands(r.k);if(!cs.length)bad++;
+ for(const r of rows){const i=r.i;if(!i)continue;const open=!!r.o&&!isESC(r.wp),dd=r.d?d0(r.d):0,e=ind[i]||(ind[i]=[dd,0]);if(open)e[1]=1;const cs=cands(r.k);if(!cs.length)bad++;
   for(const c of cs){const o=map[c];if(!o)map[c]=[i,dd,open?1:0,open?r.d:0];else if(open){o[2]=1;if(r.d&&(!o[3]||r.d<o[3]))o[3]=r.d}}n++}
  let pend=0,o24=0;const now=Date.now();for(const i in ind){if(!ind[i][1])continue;pend++;if(ind[i][0]&&now-ind[i][0]>DAY)o24++}
  return{m:map,pend,o24,t:now,rows,n,bad}}
@@ -183,22 +190,22 @@ const SL=["10 PM (prev)","10 AM","12 PM","2 PM","4 PM","6 PM","8 PM","10 PM"];
 const zn=z=>{z=String(z).toUpperCase().trim();return z.replace(/[\s\-_.]*\(?\d+\)?\s*$/,'').trim()||z},ca=a=>[a.prev,a.reg,a.prev+a.reg,a.cw,a.cbs,a.cb,a.pw,a.pb,a.prg,a.prp,a.tf,a.n10,a.prg],KEYS=['prev','reg','cw','cbs','cb','pw','pb','prg','prp','tf','n10','opr','o24','prc'],Z=()=>Object.fromEntries(KEYS.map(k=>[k,0])),BASE=['prev','reg','cw','cbs','cb','pw','pb','prg','opr','n10'];
 const fix=a=>{a.tf=a.prg;a.prp=Math.max(0,a.prev+a.reg-a.prg)};
 function calc(rec,T,actual,D,zf,ext){const pr=(S.pr&&S.pr.m)||{},b=new Date(D+'T00:00:00').getTime(),cut=b-2*H,lim=ext?b+5*DAY:T,A={},L=[],st={open:0,prp:0,pb:0,opr:0,tf:0,tot:0},NSQ={};
- const prX=(c,a,f)=>{const e=pr[c.k];if(!e||e[1]>lim)return;f.push('prg');a.tf++;a.prg++;a.prc++;st.tf++;if(e[2]){f.push('opr');a.opr++;st.opr++;if(e[3]&&(isFinite(T)?T:Date.now())-e[3]>DAY){f.push('o24');a.o24++}}};
+ const prX=(c,a,f,pend)=>{const e=pr[c.k];if(!e||e[1]>lim)return;f.push('prg');a.tf++;a.prg++;a.prc++;st.tf++;if(e[2]&&pend){f.push('opr');a.opr++;st.opr++;if(e[3]&&(isFinite(T)?T:Date.now())-e[3]>=DAY){f.push('o24');a.o24++}}};
  const bf=(c,closed)=>closed?(/BEYOND/.test(c.s)||(!/WITHIN/.test(c.s)&&!!c.cl&&(c.cl-c.reg)/H>S.sla)):(/WITHIN/.test(c.s)?false:/BEYOND/.test(c.s)?(actual||(T-c.reg)/H>S.sla):((isFinite(T)?T:rec.t)-c.reg)/H>S.sla);
  for(const c of withNS(rec)){if(c.reg>T||(zf&&zn(c.z)!==zf))continue;
   const isC=/CLOS|RESOLV/.test(c.s),pv=d0(c.reg)<b,closed=actual?(isC||!!(c.cl&&c.cl<=T)):!!(c.cl&&c.cl<=T);
   if(c.nsf){/* No Supply: PR counted only for previous-day PENDING or registered-on-date complaints; complaint itself enters the counts only if PR pending would go minus (below) */
    const e1=pr[c.k];if(!e1||e1[1]>lim||(pv&&(closed||(!c.cl&&isC))))continue;
-   const z=zn(c.z),w=c.c.split(/\s+/),dn=(w.length>1?w.slice(1).join(' '):w[0])||'UNKNOWN',a=((A[z]=A[z]||{})[dn]=A[z][dn]||Z()),f=[];prX(c,a,f);L.push({c,z,d:dn,f});(NSQ[z+'|'+dn]=NSQ[z+'|'+dn]||[]).push({c,pv,closed,z,dn});continue}
+   const z=zn(c.z),w=c.c.split(/\s+/),dn=(w.length>1?w.slice(1).join(' '):w[0])||'UNKNOWN',a=((A[z]=A[z]||{})[dn]=A[z][dn]||Z()),f=[];prX(c,a,f,!closed);L.push({c,z,d:dn,f});(NSQ[z+'|'+dn]=NSQ[z+'|'+dn]||[]).push({c,pv,closed,z,dn});continue}
   if(!c.nsf&&c.reg>=cut&&c.reg<b){const z0=zn(c.z),w0=c.c.split(/\s+/),d1=(w0.length>1?w0.slice(1).join(' '):w0[0])||'UNKNOWN',q=((A[z0]=A[z0]||{})[d1]=A[z0][d1]||Z());q.n10++;L.push({c,z:z0,d:d1,f:['n10']})}
   if(pv&&(closed||(!c.cl&&isC)))continue;
   const bey=bf(c,closed);
   const z=zn(c.z),w=c.c.split(/\s+/),dn=(w.length>1?w.slice(1).join(' '):w[0])||'UNKNOWN',a=((A[z]=A[z]||{})[dn]=A[z][dn]||Z());
   pv?a.prev++:a.reg++;st.tot++;const it={c,z,d:dn,f:[pv?'prev':'reg','total']};L.push(it);
-  if(closed){bey?a.cb++:a.cw++;it.f.push(bey?'cb':'cw');prX(c,a,it.f);continue}
+  if(closed){bey?a.cb++:a.cw++;it.f.push(bey?'cb':'cw');prX(c,a,it.f,false);continue}
   it.f.push(bey?'pb':'pw','open');
   bey?a.pb++:a.pw++;st.open++;if(bey)st.pb++;const e=pr[c.k];
-  if(e&&e[1]<=lim)it.f.push('prg');else it.f.push('prp');if(e&&e[1]<=lim){if(e[2]){it.f.push('opr');if(e[3]&&(isFinite(T)?T:Date.now())-e[3]>DAY)it.f.push('o24')}a.tf++;a.prg++;st.tf++;if(e[2]){a.opr++;st.opr++;if(e[3]&&(isFinite(T)?T:Date.now())-e[3]>DAY)a.o24++}}}
+  if(e&&e[1]<=lim)it.f.push('prg');else it.f.push('prp');if(e&&e[1]<=lim){if(e[2]){it.f.push('opr');if(e[3]&&(isFinite(T)?T:Date.now())-e[3]>=DAY)it.f.push('o24')}a.tf++;a.prg++;st.tf++;if(e[2]){a.opr++;st.opr++;if(e[3]&&(isFinite(T)?T:Date.now())-e[3]>=DAY)a.o24++}}}
  for(const z in A)for(const d in A[z]){const a=A[z][d];if(a.prev+a.reg<a.prg)for(const q of (NSQ[z+'|'+d]||[]).slice().sort((x,y)=>x.c.reg-y.c.reg).slice(0,a.prg-a.prev-a.reg)){/* PR pending would be minus: bring No Supply complaints having PR into Registered / Previous days pending */
   const c=q.c;q.pv?a.prev++:a.reg++;L.push({c,z,d,f:[q.pv?'prev':'reg','total']})}
  a.tf=a.prg;a.prp=Math.max(0,a.prev+a.reg-a.prg)}st.prp=0;for(const z in A)for(const d in A[z])st.prp+=A[z][d].prp;
@@ -225,7 +232,7 @@ function render(){WLC=NSC=null;const out=$('#out');
  const pv=new Date(T[0]),sl0='10 PM ('+String(pv.getDate()).padStart(2,'0')+'.'+String(pv.getMonth()+1).padStart(2,'0')+')',slotRows=[];
  SL.forEach((n,i)=>{const nm=i?n:sl0;if(i>0&&!valid[i]){slotRows.push([nm,'–','–','–','–','–']);return}const c=calc(rec,T[i],act(i),S.day,S.zf,i===last).st,e=i>0&&last>0?Math.round(DD*Math.pow(i/last,2)):0,eo=i>0&&last>0?Math.round(DO*Math.pow(i/last,2)):0,tf=Math.max(0,c.tf+e),pp=Math.max(0,c.prp-e);slotRows.push([nm,c.open,pp,c.pb,Math.max(0,c.opr+eo),tf])});
  const end=sel===-1?Math.min(rec.t,T[0]+26*H):T[sel],r48=withNS(rec).filter(c=>(!c.nsf||S.pr.m[c.k][1]<=(sel===-1||sel===last?T[0]+2*H+5*DAY:T[sel]))&&(!S.zf||zn(c.z)===S.zf)&&c.reg<=end&&c.reg>end-2*DAY).length;
- const ref24=(sel===-1||sel===last)?Date.now():T[sel];const auto24=o24Rows(S.zf,ref24).length;
+ const ref24=(sel===-1||sel===last)?Date.now():T[sel];let auto24=0;zs.forEach(z=>{for(const d in R.A[z])auto24+=Math.min(R.A[z][d].o24,R.A[z][d].opr)});
  const man=(k,v)=>x[k+'|'+S.zf+'|'+sel]??v,m={r48,pend:man('pend',tt.opr),o24:man('o24',auto24),rd:x.rd,rc:capOf(S.zf)};
  LAST={A:R.A,tt,zs,lbl,slotRows,m,base,L:R.L,r48L:withNS(rec).filter(c=>(!c.nsf||S.pr.m[c.k][1]<=(sel===-1||sel===last?T[0]+2*H+5*DAY:T[sel]))&&(!S.zf||zn(c.z)===S.zf)&&c.reg<=end&&c.reg>end-2*DAY),rec,T,last,ref24};
  $('#sub').textContent=fd(S.day)+' · '+lbl+' · data '+new Date(rec.t).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+(S.pr?'':' · no PR data');
@@ -460,7 +467,17 @@ async function xlsxSum(head,rows,name,title,nl){if(!rows.length)return toast('No
 /* ---------- click a number: list + Excel ---------- */
 const CH=['Complaint No','Zone','Circle','Division','Substation Name','Consumer Address','Registered','Status','PR Number','Remarks','Complaint Sub Type','Workshop','Closing Remarks'];
 const isCl=c=>/CLOS|RESOLV|COMPLET|DISPOS/.test(c.s)||!!c.cl;let WKM=null,WKS=null;
-function o24Rows(zf,ref){return((S.pr&&S.pr.rows)||[]).filter(r=>r.o&&r.d&&ref-r.d>=DAY&&(!zf||zn(r.z||'')===zf)).sort((a,b)=>a.d-b.d)}
+function prOpenRows(zf,ref,minAge){return((S.pr&&S.pr.rows)||[]).filter(r=>r.o&&!isESC(r.wp)&&(!zf||zn(r.z||'')===zf)&&(!minAge||(r.d&&ref-r.d>=minAge))).sort((a,b)=>(a.d||1e15)-(b.d||1e15))}
+function prCmpStatus(ref){const mp=new Map();for(const c of withNS(LAST.rec))mp.set(c.k,c);return r=>{for(const k of cands(r.k)){const c=mp.get(k);if(c)return(/CLOS|RESOLV/.test(c.s)||(c.cl&&c.cl<=ref))?'Closed':'Pending'}return'Not in 1912'}}
+function showPRList(title,minAge){const ref=LAST.ref24,R=prOpenRows(S.zf,ref,minAge),stf=prCmpStatus(ref);
+ const D=R.map(r=>({r,s:stf(r),z:zn(r.z||'')||'UNKNOWN',w:wkn(r.wp)||'UNKNOWN',a:!!(r.d&&ref-r.d>=DAY)}));
+ const sm=(key,lab)=>{const g=new Map();for(const x of D){const o=g.get(x[key])||[0,0,0,0,0,0];o[0]++;if(x.s==='Pending')o[1]++;else if(x.s==='Closed')o[2]++;else o[3]++;if(x.a){o[4]++;if(x.s==='Pending')o[5]++}g.set(x[key],o)}
+  const rows=[...g.entries()].sort((p,q)=>q[1][1]-p[1][1]||q[1][0]-p[1][0]).map(([k,o])=>[k].concat(o)),tot=['TOTAL',0,0,0,0,0,0];rows.forEach(r=>{for(let n=1;n<7;n++)tot[n]+=r[n]});rows.push(tot);
+  return'<h4 style=\"margin:10px 0 6px\">'+lab+'</h4>'+tbl([lab.split(' ')[0],'Open PR (gate out open)','Against pending complaints','Against closed complaints','Not in 1912 data','Open 24 hrs or more','24 hrs or more - pending complaints'],rows)};
+ const head=['PR Number','Complaint No','Complaint Status','Zone','Division','Substation','Workshop','Indent Created','Open Since (hrs)','24 hrs or more','Indent Creator'],rows=D.map(x=>[x.r.i,x.r.k||'',x.s,x.z,x.r.dv||'',x.r.ss||'',x.w,fdt(x.r.d),x.r.d?String(Math.floor((ref-x.r.d)/H)):'',x.a?'Yes':'No',x.r.cr||'']);
+ LL={title,head,rows};$('#lt').textContent=title+' ('+rows.length+')';
+ $('#ln').textContent='PRs whose gate out status is still open in PR data ('+(minAge?'open 24 hours or more from indent creation time':'all open')+'); Store / ESC PRs are excluded. The number on the card counts only PRs against complaints still pending in 1912; PRs against closed complaints are listed here but not counted in the card.';
+ $('#lb').innerHTML=sm('z','Zone wise pendency')+sm('w','Workshop wise pendency')+'<h4 style=\"margin:12px 0 6px\">Full list</h4>'+tbl(head,rows)+(rows.length>500?'<div class=\"mu\">Showing first 500; Excel has all.</div>':'');$('#ld').showModal()}
 function wsOf(c){const rows=(S.pr&&S.pr.rows)||[];if(WKS!==S.pr||!WKM){WKS=S.pr;WKM=new Map();for(const r of rows){const w=wkn(r.wp);if(!w)continue;for(const k of cands(r.k))if(!WKM.has(k))WKM.set(k,w)}}return WKM.get(c.k)||''}
 const stat=c=>(/CLOS|RESOLV/.test(c.s)?'CLOSED':'PENDING')+(/BEYOND/.test(c.s)?' BEYOND':/WITHIN/.test(c.s)?' WITHIN':'');
 const crow=(c,cl)=>{const e=((S.pr&&S.pr.m)||{})[c.k];return Object.assign([num1912(c),zn(c.z),c.c,c.dv||'',c.ss||'',c.ad||'',fdt(c.reg),stat(c),e?String(e[0]):'',c.rm||'',c.st||(c.nsf?'No Supply':'Distribution Transformer'),wsOf(c),(cl||isCl(c))?(c.cm||''):''],{id:idOf(c)})};
@@ -487,7 +504,7 @@ function drill(k,z,d,title,shown,items){const keys=k==='total'?['total']:k.split
  const rows=(items||LAST.L).filter(i=>(!z||i.z===z)&&(!d||i.d===d)&&keys.some(x=>i.f.includes(x))).map(i=>crow(i.c,i.f.includes('cw')||i.f.includes('cb')||i.f.includes('cbs')));
  showList(title,CH,rows,keys.length===1&&keys[0]==='prp'?'Pending Distribution Transformer complaints (within + beyond time) for which PR is not received.':shown!=null&&+shown!==rows.length?'The report shows '+shown+' because of manual edits or adjustments; this list has the actual complaints in the uploaded data.':'')}
 const COLK=['prev','reg','total','cw','cbs','cb','pw','pb','prg','prp','prg','n10','prg','opr'];
-const CARDK={'Previous days pending':'prev','Registered':'reg','Total':'total','Closed within time':'cw','Closed beyond time':'cb','Pending within time':'pw','Pending beyond time':'pb','PR generated':'prg','PR pending':'prp','No. T/F damage':'prg','Not in 10pm report':'n10','Transformers damaged':'prg','Prs created':'prg','Prs open':'opr','Workshop PR pending':'opr','Workshop PR pending over 24hrs':'o24','Complaints received 48hrs':'r48','Pending ageing report total':'opr'};
+const CARDK={'Previous days pending':'prev','Registered':'reg','Total':'total','Closed within time':'cw','Closed beyond time':'cb','Pending within time':'pw','Pending beyond time':'pb','PR generated':'prg','PR pending':'prp','No. T/F damage':'prg','Not in 10pm report':'n10','Transformers damaged':'prg','Prs created':'prg','Prs open':'opr','Workshop PR pending':'wopr','Workshop PR pending over 24hrs':'o24','Complaints received 48hrs':'r48','Pending ageing report total':'wopr'};
 let EDIT=false;
 const link=el=>{el.style.cursor='pointer';el.style.textDecoration='underline'};
 function decorate(){const out=$('#out');if(!out.querySelectorAll)return;
@@ -498,7 +515,7 @@ function decorate(){const out=$('#out');if(!out.querySelectorAll)return;
  if(tables[1])[...tables[1].querySelectorAll('tr')].slice(1).forEach((tr,i)=>[...tr.children].slice(1).forEach((c,j)=>{if(c.textContent==='–')return;c.dataset.slot=i;c.dataset.col=j;link(c)}));
  const r=$('#rst');if(r){const b=document.createElement('button');b.className='sm'+(EDIT?' p':'');b.id='edm';b.textContent=EDIT?'✔ Done editing':'✏ Edit cells';r.before(b)}}
 $('#out').addEventListener('click',e=>{const t=e.target,x=t.dataset||{};if(t.id==='edm'){EDIT=!EDIT;return render()}if(!LAST)return;
- if(x.card==='o24'){const Rw=o24Rows(S.zf,LAST.ref24);return showList(x.title,['PR Number','Complaint No','Zone','Division','Substation','Workshop','Indent Created','Open Since (hrs)','Indent Creator'],Rw.map(r=>[r.i,r.k,r.z||'',r.dv||'',r.ss||'',wkn(r.wp),fdt(r.d),String(Math.floor((LAST.ref24-r.d)/H)),r.cr||'']),'PRs still open 24 hours or more after the indent creation time.')}
+ if(x.card==='o24'||x.card==='wopr')return showPRList(x.title,x.card==='o24'?DAY:0);
  if(x.card){const items=x.card==='r48'?LAST.r48L.map(c=>({c,f:['r48']})):x.card==='o24'?withNS(LAST.rec).filter(c=>{const e=((S.pr&&S.pr.m)||{})[c.k];return e&&e[2]&&e[3]&&Date.now()-e[3]>DAY&&(!S.zf||zn(c.z)===S.zf)}).map(c=>({c,z:'',d:'',f:['o24']})):null;return drill(x.card,'','',x.title,t.tagName==='B'?t.textContent:null,items)}
  if(x.k&&!(EDIT&&t.classList.contains('ed')))return drill(x.k,x.zz,x.dd,[x.dd||x.zz||S.zf||'PUVVNL',t.closest('table').querySelector('tr').children[t.cellIndex].textContent].join(' - '),t.textContent);
  if(x.slot!=null){const i=+x.slot,j=+x.col,R=calc(LAST.rec,LAST.T[i],i===LAST.last,S.day,S.zf,i===LAST.last);drill(['open','prp','pb','opr','prg'][j],'','',LAST.slotRows[i][0]+' - '+['Open','PR creation pending','Beyond time','Open PR','No. T/F damage'][j],t.textContent,R.L)}});
@@ -574,7 +591,7 @@ function renderV(){const q=$('#vq').value.trim().toUpperCase(),b=$('#vb');let h=
   vopts(rows.map(r=>[zn(r.z||''),wkn(r.wp),r.dv||'']));VDL={name:'PR_data',head:['PR Number','Zone','Division','Substation','Capacity (KVA)','Place of Damage','Workshop','Complaint No','Created','Status'],rows:[]};
   h='<table><tr><th>PR Number</th><th>Division</th><th>Substation</th><th>Capacity (KVA)</th><th>Place of Damage</th><th>Workshop</th><th>Complaint No</th><th>Created</th><th>Status</th></tr>';
   rows.forEach((r,i)=>{if(!fl([zn(r.z||''),wkn(r.wp),r.dv||'']))return;if(q&&!(r.i+' '+r.k).toUpperCase().includes(q))return;tot++;VDL.rows.push([r.i,r.z||'',r.dv||'',r.ss||'',r.kv||'',r.pl||'',wkn(r.wp),r.k||'',fdt(r.d),r.o?'Open':'Closed']);if(n>=300)return;n++;
-   h+='<tr><td>'+esc(r.i)+'</td>'+[r.dv,r.ss,r.kv,r.pl,wkn(r.wp)].map(v=>'<td>'+esc(v||'')+'</td>').join('')+'<td class="ed" contenteditable="true" data-v="k" data-i="'+i+'">'+esc(r.k)+'</td><td>'+fdt(r.d)+'</td><td><select data-v="s" data-i="'+i+'">'+opt(['Open','Closed'],r.o?'Open':'Closed')+'</select></td></tr>'});h+='</table>'}
+   h+='<tr><td>'+esc(r.i)+'</td>'+[r.dv,r.ss,r.kv,r.pl,wkn(r.wp)+(isESC(r.wp)?' (Store - excluded)':'')].map(v=>'<td>'+esc(v||'')+'</td>').join('')+'<td class="ed" contenteditable="true" data-v="k" data-i="'+i+'">'+esc(r.k)+'</td><td>'+fdt(r.d)+'</td><td><select data-v="s" data-i="'+i+'">'+opt(['Open','Closed'],r.o?'Open':'Closed')+'</select></td></tr>'});h+='</table>'}
  b.innerHTML=h;$('#vc').textContent=(tot>n?'Showing first '+n+' of '+tot:tot+' rows')+' — narrow with search'}
 function propFix(oldN,k,n,rec,DY){const fx=r=>{let ch=false;for(const L of[r.rows,r.ns,r.ot])for(const x of L||[])if(num1912(x)===oldN){x.k=k;x.n=n;ch=true}return ch};
  fx(rec);for(const dy of S.days){if(dy===DY)continue;const r=LS.get('dt_r_'+dy,null);if(r&&fx(r))LS.set('dt_r_'+dy,r)}}
@@ -592,6 +609,53 @@ $('#vb').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.
 $('#vb').addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.v==='s')vset('s',+t.dataset.i,t.value)});
 render();
 
+
+/* ---- Colour themes ---- */
+const THEMES={blue:{n:'Ocean Blue',g:['#12296b','#1d4ed8'],l:{'--pr':'#1d4ed8','--zn':'#1e3a8a','--hd':'#eaf0fb','--bg':'#f1f4f9'},d:{'--pr':'#6b9bff','--zn':'#27458f','--hd':'#1c2842','--bg':'#0d1320'}},
+ green:{n:'Emerald Green',g:['#064e3b','#059669'],l:{'--pr':'#047857','--zn':'#065f46','--hd':'#e7f6ef','--bg':'#f0f7f4'},d:{'--pr':'#34d399','--zn':'#0f5f47','--hd':'#15302a','--bg':'#0b1512'}},
+ purple:{n:'Royal Purple',g:['#3b0f7a','#7c3aed'],l:{'--pr':'#6d28d9','--zn':'#4c1d95','--hd':'#efe9fd','--bg':'#f5f2fb'},d:{'--pr':'#a78bfa','--zn':'#5b3aa8','--hd':'#251d42','--bg':'#110d1d'}},
+ orange:{n:'Sunset Orange',g:['#9a3412','#ea580c'],l:{'--pr':'#c2410c','--zn':'#9a3412','--hd':'#fdeee3','--bg':'#fbf5f0'},d:{'--pr':'#fb923c','--zn':'#a8481a','--hd':'#3a2316','--bg':'#1a110b'}}};
+let THK='blue';try{THK=localStorage.getItem('dt_theme')||'blue'}catch(x){}
+function themeVars(){const T=THEMES[THK]||THEMES.blue,dk=matchMedia('(prefers-color-scheme: dark)').matches;return Object.assign({'--g1':T.g[0],'--g2':T.g[1]},dk?T.d:T.l)}
+function applyTheme(){const v=themeVars(),r=document.documentElement.style;for(const k in v)r.setProperty(k,v[k]);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=v['--g1']}
+function clearTheme(){const r=document.documentElement.style;for(const k in themeVars())r.removeProperty(k)}
+applyTheme();matchMedia('(prefers-color-scheme: dark)').addEventListener&&matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
+addEventListener('beforeprint',clearTheme);addEventListener('afterprint',applyTheme);
+function themePanel(){const p=$('#tp');p.innerHTML='<b style="width:100%">Home screen colour</b>'+Object.keys(THEMES).map(k=>{const T=THEMES[k];return'<button data-th="'+k+'" style="display:flex;align-items:center;gap:8px;'+(k===THK?'outline:2px solid var(--pr)':'')+'"><span style="width:26px;height:26px;border-radius:50%;background:linear-gradient(120deg,'+T.g[0]+','+T.g[1]+');display:inline-block"></span>'+T.n+'</button>'}).join('')}
+$('#btm').onclick=e=>{e.stopPropagation();const p=$('#tp');if(p.style.display==='flex'){p.style.display='none';return}themePanel();p.style.display='flex'};
+$('#tp').addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-th]');if(!b)return;THK=b.dataset.th;try{localStorage.setItem('dt_theme',THK)}catch(x){}applyTheme();themePanel()});
+document.addEventListener('click',()=>{$('#tp').style.display='none'});
+
+/* ---- Graph tab ---- */
+const GCOL=['#2563eb','#16a34a','#f59e0b','#dc2626','#7c3aed','#0891b2','#db2777','#65a30d','#ea580c','#475569','#0d9488'];
+const GM=[['prev','Previous days pending',a=>a.prev],['reg','Registered',a=>a.reg],['total','Total',a=>a.prev+a.reg],['closed','Closed (within + beyond)',a=>a.cw+a.cb],['pw','Pending within time',a=>a.pw],['pb','Pending beyond time',a=>a.pb],['prg','PR generated',a=>a.prg],['prp','PR pending',a=>a.prp],['tf','No. T/F damage',a=>a.tf],['opr','Open PR (workshop pending)',a=>a.opr],['o24','Open PR 24 hrs or more',a=>Math.min(a.o24,a.opr)]];
+const GT=[['o','Open PR (all)'],['a','24 hrs or more'],['p','Against pending complaints']];
+const GSEL={zone:['total','pw','pb','prg','prp'],dist:['total','pw','pb','prg','prp'],trend:[1,2,3,4,5],ws:['o','a','p']};
+function gOpts(v){if(v==='trend'){const h=['Open','PR creation pending','Beyond time','Open PR','No. T/F damage'];return h.map((n,i)=>[i+1,n])}if(v==='ws')return GT;return GM.map(m=>[m[0],m[1]])}
+function gsum(obj){const t={};for(const d in obj)for(const k in obj[d])if(typeof obj[d][k]==='number')t[k]=(t[k]||0)+obj[d][k];return t}
+function svgBars(labels,series){const W=900,L=190,R=60,rh=series.length*16+14,H=labels.length*rh+16,mx=Math.max(1,...series.flatMap(x=>x.v)),sx=v=>(W-L-R)*v/mx;let g='';
+ labels.forEach((lb,i)=>{const y=8+i*rh;g+='<text x="'+(L-8)+'" y="'+(y+rh/2-3)+'" text-anchor="end" font-size="12" fill="currentColor" dominant-baseline="middle">'+esc(lb)+'</text>';series.forEach((x,j)=>{const v=x.v[i]||0,yy=y+j*16;g+='<rect x="'+L+'" y="'+yy+'" width="'+Math.max(1,sx(v))+'" height="13" rx="3" fill="'+x.c+'"/><text x="'+(L+sx(v)+5)+'" y="'+(yy+11)+'" font-size="11" fill="currentColor">'+v+'</text>'})});
+ return'<svg viewBox="0 0 '+W+' '+H+'" width="100%" style="min-width:560px" role="img">'+g+'</svg>'}
+function svgLine(labels,series){const W=900,H=380,L=50,R=24,T=20,B=70,vals=series.flatMap(x=>x.v.filter(q=>q!=null)),mx=Math.max(1,...vals),n=labels.length,X=i=>L+(n>1?(W-L-R)*i/(n-1):(W-L-R)/2),Y=v=>T+(H-T-B)*(1-v/mx);let g='';
+ for(let k=0;k<=5;k++){const v=Math.round(mx*k/5),y=Y(v);g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="currentColor" opacity=".15"/><text x="'+(L-6)+'" y="'+(y+4)+'" font-size="11" text-anchor="end" fill="currentColor">'+v+'</text>'}
+ labels.forEach((lb,i)=>{g+='<text transform="translate('+X(i)+','+(H-B+16)+') rotate('+(n>7?-35:0)+')" font-size="11" text-anchor="'+(n>7?'end':'middle')+'" fill="currentColor">'+esc(lb)+'</text>'});
+ series.forEach(x=>{let d='',pen=false;x.v.forEach((v,i)=>{if(v==null){pen=false;return}d+=(pen?'L':'M')+X(i)+' '+Y(v)+' ';pen=true});g+='<path d="'+d+'" fill="none" stroke="'+x.c+'" stroke-width="2.5"/>';x.v.forEach((v,i)=>{if(v!=null)g+='<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="3.5" fill="'+x.c+'"/><text x="'+X(i)+'" y="'+(Y(v)-8)+'" font-size="10" text-anchor="middle" fill="currentColor">'+v+'</text>'})});
+ return'<svg viewBox="0 0 '+W+' '+H+'" width="100%" style="min-width:560px" role="img">'+g+'</svg>'}
+function renderG(){const box=$('#gc');if(!LAST){box.innerHTML='<div class="empty">Load 1912 data first</div>';$('#gm').innerHTML='';$('#gl').innerHTML='';return}
+ const v=$('#gv').value,ty=$('#gt').value;$('#gzl').style.display=v==='dist'?'':'none';
+ if(v==='dist'){const zs=LAST.zs,cur=$('#gz').value;$('#gz').innerHTML=zs.map(z=>'<option'+((cur?z===cur:z===(S.zf||zs[0]))?' selected':'')+'>'+esc(z)+'</option>').join('')}
+ const opts=gOpts(v),sel=GSEL[v];$('#gm').innerHTML='<b>Parameters:</b> '+opts.map(o=>'<label style="white-space:nowrap"><input type="checkbox" data-gm="'+o[0]+'"'+(sel.includes(o[0])?' checked':'')+'> '+esc(o[1])+'</label>').join('');
+ const pick=opts.filter(o=>sel.includes(o[0]));let labels=[],series=[],info='',line=ty==='line';
+ if(v==='zone'||v==='dist'){let rows;if(v==='zone'){labels=LAST.zs.slice();rows=labels.map(z=>gsum(LAST.A[z]))}else{const z=$('#gz').value||LAST.zs[0],A=LAST.A[z]||{};labels=Object.keys(A).sort();rows=labels.map(d=>A[d]);info='Zone '+z}
+  series=pick.map((o,i)=>{const f=GM.find(m=>m[0]===o[0])[2];return{name:o[1],c:GCOL[GM.findIndex(m=>m[0]===o[0])%GCOL.length],v:rows.map(r=>f(r))}})}
+ else if(v==='trend'){labels=LAST.slotRows.map(r=>r[0]);series=pick.map(o=>({name:o[1],c:GCOL[(o[0]-1)%GCOL.length],v:LAST.slotRows.map(r=>typeof r[o[0]]==='number'?r[o[0]]:null)}));line=ty==='line'||ty==='bar'&&false?line:line;if(ty==='bar')line=false;info='Status through day'+(S.zf?' - '+S.zf:'')}
+ else{const ref=LAST.ref24,stf=prCmpStatus(ref),g=new Map();for(const r of prOpenRows(S.zf,ref,0)){const w=wkn(r.wp)||'UNKNOWN',o=g.get(w)||{o:0,a:0,p:0};o.o++;if(r.d&&ref-r.d>=DAY)o.a++;if(stf(r)==='Pending')o.p++;g.set(w,o)}
+  const ent=[...g.entries()].sort((a,b)=>b[1].o-a[1].o).slice(0,30);labels=ent.map(e=>e[0]);series=pick.map((o,i)=>({name:o[1],c:GCOL[GT.findIndex(t=>t[0]===o[0])],v:ent.map(e=>e[1][o[0]])}));info='Top '+labels.length+' workshops'+(S.zf?' - '+S.zf:'')+' (Store / ESC excluded)'}
+ $('#gl').innerHTML=(info?'<span class="mu">'+esc(info)+'</span>':'')+series.map(x=>'<span style="white-space:nowrap"><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:'+x.c+';vertical-align:-1px"></i> '+esc(x.name)+'</span>').join('');
+ box.innerHTML=!labels.length||!series.length?'<div class="empty">Nothing to show - tick at least one parameter</div>':(line?svgLine(labels,series):svgBars(labels,series))}
+$('#bg').onclick=()=>{$('#gd').showModal();renderG()};$('#gx').onclick=()=>$('#gd').close();
+$('#gv').onchange=renderG;$('#gt').onchange=renderG;$('#gz').onchange=renderG;
+$('#gm').addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset.gm==null)return;const v=$('#gv').value,id=isNaN(+t.dataset.gm)?t.dataset.gm:+t.dataset.gm,a=GSEL[v];if(t.checked){if(!a.includes(id))a.push(id)}else GSEL[v]=a.filter(x=>x!==id);renderG()});
 /* ---- Installable app (PWA) ---- */
 (function(){let dp=null;const bi=document.getElementById('bi'),ib=document.getElementById('ib');
  const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
