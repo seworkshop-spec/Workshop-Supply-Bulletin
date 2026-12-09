@@ -192,10 +192,9 @@ function calc(rec,T,actual,D,zf,ext){const pr=(S.pr&&S.pr.m)||{},b=new Date(D+'T
   if(closed){bey?a.cb++:a.cw++;it.f.push(bey?'cb':'cw');prX(c,a,it.f);continue}
   it.f.push(bey?'pb':'pw','open');
   bey?a.pb++:a.pw++;st.open++;if(bey)st.pb++;const e=pr[c.k];
-  it.f.push('prp');if(e&&e[1]<=lim)it.f.push('prg');if(e&&e[1]<=lim){if(e[2]){it.f.push('opr');if(e[3]&&(isFinite(T)?T:Date.now())-e[3]>DAY)it.f.push('o24')}a.tf++;a.prg++;st.tf++;if(e[2]){a.opr++;st.opr++;if(e[3]&&(isFinite(T)?T:Date.now())-e[3]>DAY)a.o24++}}}
+  if(e&&e[1]<=lim)it.f.push('prg');else it.f.push('prp');if(e&&e[1]<=lim){if(e[2]){it.f.push('opr');if(e[3]&&(isFinite(T)?T:Date.now())-e[3]>DAY)it.f.push('o24')}a.tf++;a.prg++;st.tf++;if(e[2]){a.opr++;st.opr++;if(e[3]&&(isFinite(T)?T:Date.now())-e[3]>DAY)a.o24++}}}
  for(const z in A)for(const d in A[z]){const a=A[z][d];if(a.prev+a.reg<a.prg)for(const q of NSQ[z+'|'+d]||[]){/* PR pending would be minus: bring No Supply complaints having PR into Registered / Previous days pending */
-  const c=q.c,bey=bf(c,q.closed);q.pv?a.prev++:a.reg++;const it={c,z,d,f:[q.pv?'prev':'reg','total']};L.push(it);
-  if(q.closed){bey?a.cb++:a.cw++;it.f.push(bey?'cb':'cw')}else{it.f.push(bey?'pb':'pw','prp');bey?a.pb++:a.pw++}}
+  const c=q.c;q.pv?a.prev++:a.reg++;L.push({c,z,d,f:[q.pv?'prev':'reg','total']})}
  a.tf=a.prg;a.prp=Math.max(0,a.prev+a.reg-a.prg)}st.prp=0;for(const z in A)for(const d in A[z])st.prp+=A[z][d].prp;
  return{A,st,L}}
 const okey=()=>'dt_o_'+S.day+'_'+S.sel;
@@ -454,10 +453,10 @@ async function xlsxSum(head,rows,name,title,nl){if(!rows.length)return toast('No
 
 /* ---------- click a number: list + Excel ---------- */
 const CH=['Complaint No','Zone','Circle','Division','Substation Name','Consumer Address','Registered','Status','PR Number','Remarks','Complaint Sub Type','Workshop','Closing Remarks'];
-const isCl=c=>/CLOS|RESOLV/.test(c.s);let WKM=null,WKS=null;
+const isCl=c=>/CLOS|RESOLV|COMPLET|DISPOS/.test(c.s)||!!c.cl;let WKM=null,WKS=null;
 function wsOf(c){const rows=(S.pr&&S.pr.rows)||[];if(WKS!==S.pr||!WKM){WKS=S.pr;WKM=new Map();for(const r of rows){const w=wkn(r.wp);if(!w)continue;for(const k of cands(r.k))if(!WKM.has(k))WKM.set(k,w)}}return WKM.get(c.k)||''}
 const stat=c=>(/CLOS|RESOLV/.test(c.s)?'CLOSED':'PENDING')+(/BEYOND/.test(c.s)?' BEYOND':/WITHIN/.test(c.s)?' WITHIN':'');
-const crow=c=>{const e=((S.pr&&S.pr.m)||{})[c.k];return Object.assign([num1912(c),zn(c.z),c.c,c.dv||'',c.ss||'',c.ad||'',fdt(c.reg),stat(c),e?String(e[0]):'',c.rm||'',c.st||(c.nsf?'No Supply':'Distribution Transformer'),wsOf(c),isCl(c)?(c.cm||''):''],{id:idOf(c)})};
+const crow=(c,cl)=>{const e=((S.pr&&S.pr.m)||{})[c.k];return Object.assign([num1912(c),zn(c.z),c.c,c.dv||'',c.ss||'',c.ad||'',fdt(c.reg),stat(c),e?String(e[0]):'',c.rm||'',c.st||(c.nsf?'No Supply':'Distribution Transformer'),wsOf(c),(cl||isCl(c))?(c.cm||''):''],{id:idOf(c)})};
 const cell=(h,r,v,i)=>{if(h===CH&&i===7){const cur=(/CLOS/.test(v)?'CLOSED':'PENDING')+' '+(/BEYOND/.test(v)?'BEYOND':'WITHIN');return'<td><select data-e="s">'+opt(STO,cur)+'</select></td>'}
  if(h===CH&&i===8&&!v&&!/CLOS/.test(r[7]))return'<td><input data-e="p" placeholder="Enter PR number" style="width:140px"></td>';return'<td>'+esc(v)+'</td>'};
 const tbl=(h,L)=>'<table><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+L.slice(0,500).map((r,n)=>'<tr data-n="'+n+'">'+r.map((v,i)=>cell(h,r,v,i)).join('')+'</tr>').join('')+'</table>';
@@ -478,8 +477,8 @@ function xlsxDown(head,rows,name){if(!rows.length)return toast('No complaints to
  const ws=XLSX.utils.aoa_to_sheet([head].concat(rows)),wb=XLSX.utils.book_new();ws['!cols']=head.map(h=>({wch:/Address|Remarks|Place/.test(h)?50:20}));XLSX.utils.book_append_sheet(wb,ws,'List');XLSX.writeFile(wb,name.replace(/[^A-Za-z0-9]+/g,'_')+'_'+S.day+'.xlsx')}
 $('#le').onclick=()=>xlsxDown(LL.head,LL.rows,LL.title);$('#lx').onclick=()=>$('#ld').close();
 function drill(k,z,d,title,shown,items){const keys=k==='total'?['total']:k.split('+');
- const rows=(items||LAST.L).filter(i=>(!z||i.z===z)&&(!d||i.d===d)&&keys.some(x=>i.f.includes(x))).map(i=>crow(i.c));
- showList(title,CH,rows,keys.length===1&&keys[0]==='prp'?'PR pending = Total - PR generated. This list shows all pending (within + beyond time) complaints, including ones that already have a PR.':shown!=null&&+shown!==rows.length?'The report shows '+shown+' because of manual edits or adjustments; this list has the actual complaints in the uploaded data.':'')}
+ const rows=(items||LAST.L).filter(i=>(!z||i.z===z)&&(!d||i.d===d)&&keys.some(x=>i.f.includes(x))).map(i=>crow(i.c,i.f.includes('cw')||i.f.includes('cb')||i.f.includes('cbs')));
+ showList(title,CH,rows,keys.length===1&&keys[0]==='prp'?'Pending Distribution Transformer complaints (within + beyond time) for which PR is not received.':shown!=null&&+shown!==rows.length?'The report shows '+shown+' because of manual edits or adjustments; this list has the actual complaints in the uploaded data.':'')}
 const COLK=['prev','reg','total','cw','cbs','cb','pw','pb','prg','prp','prg','n10','prg','opr'];
 const CARDK={'Previous days pending':'prev','Registered':'reg','Total':'total','Closed within time':'cw','Closed beyond time':'cb','Pending within time':'pw','Pending beyond time':'pb','PR generated':'prg','PR pending':'prp','No. T/F damage':'prg','Not in 10pm report':'n10','Transformers damaged':'prg','Prs created':'prg','Prs open':'opr','Workshop PR pending':'opr','Workshop PR pending over 24hrs':'o24','Complaints received 48hrs':'r48','Pending ageing report total':'opr'};
 let EDIT=false;
@@ -492,7 +491,7 @@ function decorate(){const out=$('#out');if(!out.querySelectorAll)return;
  if(tables[1])[...tables[1].querySelectorAll('tr')].slice(1).forEach((tr,i)=>[...tr.children].slice(1).forEach((c,j)=>{if(c.textContent==='–')return;c.dataset.slot=i;c.dataset.col=j;link(c)}));
  const r=$('#rst');if(r){const b=document.createElement('button');b.className='sm'+(EDIT?' p':'');b.id='edm';b.textContent=EDIT?'✔ Done editing':'✏ Edit cells';r.before(b)}}
 $('#out').addEventListener('click',e=>{const t=e.target,x=t.dataset||{};if(t.id==='edm'){EDIT=!EDIT;return render()}if(!LAST)return;
- if(x.card){const items=x.card==='r48'?LAST.r48L.map(c=>({c,f:['r48']})):null;return drill(x.card,'','',x.title,t.tagName==='B'?t.textContent:null,items)}
+ if(x.card){const items=x.card==='r48'?LAST.r48L.map(c=>({c,f:['r48']})):x.card==='o24'?withNS(LAST.rec).filter(c=>{const e=((S.pr&&S.pr.m)||{})[c.k];return e&&e[2]&&e[3]&&Date.now()-e[3]>DAY&&(!S.zf||zn(c.z)===S.zf)}).map(c=>({c,z:'',d:'',f:['o24']})):null;return drill(x.card,'','',x.title,t.tagName==='B'?t.textContent:null,items)}
  if(x.k&&!(EDIT&&t.classList.contains('ed')))return drill(x.k,x.zz,x.dd,[x.dd||x.zz||S.zf||'PUVVNL',t.closest('table').querySelector('tr').children[t.cellIndex].textContent].join(' - '),t.textContent);
  if(x.slot!=null){const i=+x.slot,j=+x.col,R=calc(LAST.rec,LAST.T[i],i===LAST.last,S.day,S.zf,i===LAST.last);drill(['open','prp','pb','opr','prg'][j],'','',LAST.slotRows[i][0]+' - '+['Open','PR creation pending','Beyond time','Open PR','No. T/F damage'][j],t.textContent,R.L)}});
 
