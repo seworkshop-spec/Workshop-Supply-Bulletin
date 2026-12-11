@@ -401,7 +401,7 @@ const SB=!!(SB_URL&&SB_KEY);
 function sbBase(u){u=u.trim();const d=u.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);if(d)return'https://'+d[1]+'.supabase.co';const m=u.match(/[a-z0-9-]+\.supabase\.co/i);return m?'https://'+m[0]:u.replace(/\/+$/,'')}
 const DEF_URL='https://script.google.com/macros/s/AKfycbwoGiqvZDDXjOHXt5xTsj-V-WST3ebSThRQt4y_Fk4nEyWtUiqlKR6vvw7maHer4qy1/exec';
 const SY={url:SB?sbBase(SB_URL):DEF_URL,ts:LS.get(SB?'dt_ts_sb':'dt_ts',{}),q:{},timer:null,busy:false,iv:null},_set=LS.set,SK=k=>/^dt_(days$|r_|pr$|o_|pd_|po_|x_|cap$|fix$|mpr$|tf$|dp_x$|tfsrc$)/.test(k);
-const VER='v10d-dtpend',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const VER='v10e-dtpend',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 function mark(k){if(SK(k)&&SY.url){SY.ts[k]=Date.now();_set(SB?'dt_ts_sb':'dt_ts',SY.ts);SY.q[k]=1;clearTimeout(SY.timer);SY.timer=setTimeout(push,1200);ind('Saving…')}}
 LS.set=(k,v)=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;const ok=_set(k,v);mark(k);return ok};
 LS.del=k=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;try{localStorage.removeItem(k)}catch(e){}mark(k)};
@@ -772,16 +772,17 @@ const TFL={p:'PR NO',wk:'WORKSHOP',dv:'DIVISION',ss:'SUBSTATION',fd:'FEEDER',pd:
 const TFD=['pdt','id','rd','rt','dtd'];
 var TFT=0;
 /* the ONLY place the TF Tracker rows are read */
-function getTF(){if(TFC)return TFC;const v=LS.get('dt_tf',null);TFT=(v&&v.t)||0;return TFC=(v&&Array.isArray(v.rows))?v.rows:[]}
+var TFMEM=null;
+function getTF(){if(TFC)return TFC;const v=LS.get('dt_tf',null);TFT=(v&&v.t)||0;if(TFMEM&&TFMEM.t>=TFT){TFT=TFMEM.t;return TFC=TFMEM.rows}return TFC=(v&&Array.isArray(v.rows))?v.rows:[]}
 function tfRowFrom(get){const o={},od=DF;DF='dm';try{for(const f in TFW){const v=get(f);o[f]=TFD.includes(f)?(pdate(v)||0):clean(v==null?'':v)}}finally{DF=od}o.p=o.p.replace(/\.0+$/,'');return o}
-function tfMerge(nw,auto){const old=LS.get('dt_tf',null),m=new Map(),seen=new Set();for(const r of(old&&old.rows)||[])m.set(full(r.p),r);let ch=0,add=0,ex=0;
+function tfMerge(nw,auto){const old=(auto&&TFMEM)?TFMEM:LS.get('dt_tf',null),m=new Map(),seen=new Set();for(const r of(old&&old.rows)||[])m.set(full(r.p),r);let ch=0,add=0,ex=0;
  for(const r of nw){const id=full(r.p);if(!id)continue;const o=m.get(id);let x;
   if(o){x={...o};for(const f in r){const v=r[f];if(v===''||v===0||v==null)continue;if(x[f]!==v){x[f]=v;ch=1}}if(!seen.has(id))ex++}
   else{x={...r};ch=1;if(!seen.has(id))add++}
   seen.add(id);m.set(id,x)}
  if(!auto||ch){const KEEP=['p','k','wk','ss','pd','cap','pdt','je','jm','fm','id','dn','dm','rd','dtc'],lim=Date.now()-150*DAY,rows=[];
   for(const r of m.values()){if(r.pdt&&r.pdt<lim)continue;const o={};for(const f of KEEP){const v=r[f];if(v!==''&&v!==0&&v!=null)o[f]=v}o.p=r.p;if(r.rm)o.rm=String(r.rm).slice(0,100);rows.push(o)}
-  if(!LS.set('dt_tf',{t:Date.now(),rows})){if(!auto)throw new Error('Could not save TF Tracker data (browser storage is full)');TFC=rows;TFT=Date.now();DP.tfErr='Browser storage is full - TF data is held in memory only (reloads on every open). Use Settings to clear old saved days.'}}
+  if(auto){TFMEM={t:Date.now(),rows};TFC=rows;TFT=TFMEM.t;DPC=null}else if(!LS.set('dt_tf',{t:Date.now(),rows}))throw new Error('Could not save TF Tracker data (browser storage is full)')}
  return{ch,add,ex,n:m.size,skip:0}}
 function tfLine(){const rows=getTF();if(!rows.length)return'TF Tracker data: not uploaded yet';let mx=0;for(const r of rows)if(r.pdt>mx)mx=r.pdt;return'TF Tracker data: '+rows.length+' PRs, last upload '+dmy(TFT,1)+', latest PR date '+(mx?dmy(mx):'-')}
 function loadTF(R){let t;try{t=table(R,TFW,['p'])}catch(e){throw new Error('PR NO column not found. The first rows must contain a header row with at least PR NO.')}
