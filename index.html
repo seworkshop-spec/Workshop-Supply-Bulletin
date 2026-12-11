@@ -59,6 +59,7 @@ body.pax main{display:none!important}body.pax #pa{display:block}
 @media (prefers-color-scheme:dark){#dpd{--dpbg:#1b1611;--dpcd:#2a231b;--dpbd:#4d4132;--dptt:#f0a07f;--dpnum:#a9b8ff;--dppe:#5d3d22;--dpmi:#1f4a37;--dpmi2:#183a2c;--dptot:#3a2f21;--dpzt:#4a3b27;--dpbt:#d4501a;--dptx:#efe4d3;--dpmu:#b8a78f;--dpst:#231d16;--dpin:#14100c}}
 #dpd select,#dpd input:not([type=date]):not([type=checkbox]){background:var(--dpin);color:var(--dptx);border:1px solid var(--dpbd);border-radius:8px;padding:6px 10px}
 #dpd button{background:var(--dpcd);color:var(--dptx);border:1px solid var(--dpbd);border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:600}
+#dpd a.dpcall{display:inline-block;background:var(--dpbt);color:#fff;text-decoration:none;border-radius:8px;padding:3px 8px;font-weight:700;white-space:nowrap}#dpd input.dppr{width:130px;padding:4px 8px}#dpd input.dppr.dpov{border-color:var(--dpbt);font-weight:700}
 #dpd button.dpb,#dpd .dptabs button.on{background:var(--dpbt);color:#fff;border-color:var(--dpbt)}
 .dphd{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 16px 8px}.dphd h2{margin:0;font-size:18px;letter-spacing:.16em;color:var(--dptt)}.dptabs{display:flex;gap:6px}
 .dpbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 16px;background:var(--dpcd);border-block:1px solid var(--dpbd)}.dpbar label{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--dptt)}
@@ -140,7 +141,7 @@ table.dps,table.dpt{border-collapse:separate;border-spacing:0;width:max-content;
  <div class="dpbar">
   <button id="dpprev" title="Previous day">◀</button><span data-dbx="dpD"></span><button id="dpnext" title="Next day">▶</button><button id="dptoday">Today</button>
   <label>From</label><span data-dbx="dpF"></span><label>To</label><span data-dbx="dpT"></span><button id="dpshow" class="dpb">Show</button>
-  <select id="dpws" title="Workshop"><option value="">All workshops</option></select>
+  <select id="dpws" title="Zone"><option value="">PUVVNL</option></select>
   <input id="dpq" placeholder="Search complaint no / mobile / address / PR no" style="min-width:220px;flex:1 1 220px;max-width:340px">
   <span style="flex:1"></span><button id="dpxl" class="dpb">⬇ Excel</button><button id="dppr" class="dpb">🖨 Print / PDF</button>
  </div>
@@ -383,7 +384,7 @@ const SB=!!(SB_URL&&SB_KEY);
 function sbBase(u){u=u.trim();const d=u.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);if(d)return'https://'+d[1]+'.supabase.co';const m=u.match(/[a-z0-9-]+\.supabase\.co/i);return m?'https://'+m[0]:u.replace(/\/+$/,'')}
 const DEF_URL='https://script.google.com/macros/s/AKfycbwoGiqvZDDXjOHXt5xTsj-V-WST3ebSThRQt4y_Fk4nEyWtUiqlKR6vvw7maHer4qy1/exec';
 const SY={url:SB?sbBase(SB_URL):DEF_URL,ts:LS.get(SB?'dt_ts_sb':'dt_ts',{}),q:{},timer:null,busy:false,iv:null},_set=LS.set,SK=k=>/^dt_(days$|r_|pr$|o_|pd_|po_|x_|cap$|fix$|mpr$|tf$|dp_x$)/.test(k);
-const VER='v4-dtpend',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const VER='v5-dtpend',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 function mark(k){if(SK(k)&&SY.url){SY.ts[k]=Date.now();_set(SB?'dt_ts_sb':'dt_ts',SY.ts);SY.q[k]=1;clearTimeout(SY.timer);SY.timer=setTimeout(push,1200);ind('Saving…')}}
 LS.set=(k,v)=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;const ok=_set(k,v);mark(k);return ok};
 LS.del=k=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;try{localStorage.removeItem(k)}catch(e){}mark(k)};
@@ -784,7 +785,7 @@ function dpBuild(){if(DPC)return DPC;
  const prm=new Map();for(const r of(S.pr&&S.pr.rows)||[])for(const k of cands(r.k)){const o=prm.get(k);if(!o||(r.d||0)>=(o.d||0))prm.set(k,r)}
  const tp=new Map(),tk=new Map();for(const r of getTF()){if(r.p)tp.set(full(r.p),r);for(const k of cands(r.k)){const o=tk.get(k);if(!o||(r.pdt||0)>=(o.pdt||0))tk.set(k,r)}}
  const Hh=hier(),hc=new Map(),R=[];
- for(const c of P){const zk=zn(c.z),hk=zk+'|'+c.c+'|'+(c.dv||'');let h=hc.get(hk);
+ for(const c of P){const zk=String(c.z||'').trim().toUpperCase()||'ZONE NOT FOUND',hk=zk+'|'+c.c+'|'+(c.dv||'');let h=hc.get(hk);
   if(!h){let r3=null;try{r3=circleOf({dv:c.dv,ss:c.ss,z:zk},Hh)}catch(e){}h=r3&&r3[2]?[r3[0],r3[1]]:[c.c||'CIRCLE NOT FOUND',c.dv||'DIVISION NOT FOUND'];hc.set(hk,h)}
   const pr=prm.get(c.k)||null;let pn=pr?String(pr.i):'',t=pn?tp.get(full(pn)):null;if(!t)t=tk.get(c.k)||null;if(t&&!pn)pn=t.p;
   const pl=(t&&t.pd)||(pr&&pr.pl)||'',cp=String((t&&t.cap)||(pr&&pr.kv)||'');
@@ -792,20 +793,20 @@ function dpBuild(){if(DPC)return DPC;
    je:c.je||(t&&t.je)||'',jm:c.jm||(t&&t.jm)||'',sd:c.sd||'',sm:c.sm||'',xn:c.xn||'',xm:c.xm||'',typ:'DT',nm:c.nm||'',mb:c.mb||'',ct:c.ct||'',rm:c.rm||'',ad:c.ad||'',
    beyond:/BEYOND/.test(c.s)?1:/WITHIN/.test(c.s)?0:-1,ws:wkn(pr&&pr.wp||'')||wkn(t&&t.wk||''),pn,idt:t?t.id:0,rdt:t?t.rd:0,
    dmg:(pl+(cp?' '+(/^[\d.]+$/.test(cp)?cp+' KVA':cp):'')).trim(),cm:c.cm||'',found:!!pn,rep:''})}
- const mob=new Map(),byDv=new Map();
- for(const x of R){const mn=String(x.mb).replace(/\D/g,'').slice(-10);x.mn=/^[6-9]\d{9}$/.test(mn)&&!/^(\d)\1{9}$/.test(mn)?mn:'';x.tk=adTok(x.ad+' '+x.rm);
-  const dk=x.z+'|'+x.dv,L=byDv.get(dk)||(byDv.set(dk,[]),byDv.get(dk));let o=x.mn&&mob.get(x.mn),why='same mobile';
-  if(!o){why='same address';for(const y of L)if(adSim(x.tk,y.tk)){o=y;break}}
+ const mob=new Map(),adr=new Map();
+ for(const x of R){const mn=String(x.mb).replace(/\D/g,'').slice(-10);x.mn=/^[6-9]\d{9}$/.test(mn)&&!/^(\d)\1{9}$/.test(mn)?mn:'';
+  const an=String(x.ad||'').toLowerCase().replace(/[^a-z0-9\u0900-\u097f]+/g,'');x.an=an.length>=8?an:'';
+  let o=null,why='';if(x.mn&&mob.has(x.mn)){o=mob.get(x.mn);why='same mobile'}else if(x.an&&adr.has(x.an)){o=adr.get(x.an);why='same address'}
   if(o)x.rep='Repeat of '+o.no+' ('+why+')';
-  if(x.mn&&!mob.has(x.mn))mob.set(x.mn,x);L.push(x);x.auto=dpCat(x)}
+  if(x.mn&&!mob.has(x.mn))mob.set(x.mn,x);if(x.an&&!adr.has(x.an))adr.set(x.an,x);x.auto=dpCat(x)}
  return DPC=R}
 
 /* ---------- filters, rows, sorting ---------- */
-var DP={tab:'s',by:'v',f:'',t:'',dt:'',ws:'',q:'',split:false,flt:null,sort:{i:13,d:1},tfErr:''};
+var DP={tab:'s',by:'z',zone:'',f:'',t:'',dt:'',ws:'',q:'',split:false,flt:null,sort:{i:13,d:1},tfErr:''};
 const todayK=()=>ds(Date.now());
 function dpFilt(){const base=dpBuild(),ov=LS.get('dt_dp_x',{}),q=DP.q.trim().toLowerCase(),fr=DP.f,to=DP.t;
- return base.filter(x=>(!S.zf||x.z===S.zf)&&(!fr||x.d>=fr)&&(!to||x.d<=to)&&(!DP.ws||(DP.ws==='__none'?!x.ws:x.ws===DP.ws))&&(!q||(x.no+' '+x.mb+' '+x.ad+' '+x.pn).toLowerCase().includes(q)))
-  .map(x=>{const o=ov[x.key];return o&&DPCAT.includes(o)?{...x,fin:o,ovr:1}:{...x,fin:x.auto}})}
+ return base.filter(x=>(!DP.zone||x.z===DP.zone)&&(!fr||x.d>=fr)&&(!to||x.d<=to)&&(!DP.ws||(DP.ws==='__none'?!x.ws:x.ws===DP.ws))&&(!q||(x.no+' '+x.mb+' '+x.ad+' '+x.pn).toLowerCase().includes(q)))
+  .map(x=>{const o=ov[x.key],p=String(ov['pr|'+x.key]||'').trim();let y=x;if(p){y={...x,pn:p,found:true,pov:1};y.auto=dpCat(y)}return o&&DPCAT.includes(o)?{...y,fin:o,ovr:1}:{...y,fin:y.auto}})}
 function dpMatch(x,f){return(!f.z||x.z===f.z)&&(!f.c||x.ci===f.c)&&(!f.dv||x.dv===f.dv)&&(!f.di||x.di===f.di)&&(!f.ws||(f.ws==='__none'?!x.ws:x.ws===f.ws))&&(f.cat==null||f.cat<0||x.fin===DPCAT[f.cat])&&(f.ag==null||dpAgeIx(x)===f.ag)}
 const DPK=[null,x=>x.z,x=>x.di,x=>x.ci,x=>x.dv,x=>x.sb,x=>x.ss,x=>x.je,x=>x.jm,x=>x.sd,x=>x.sm,x=>x.xn,x=>x.xm,x=>x.reg,x=>-x.reg,x=>-x.reg,x=>x.typ,x=>x.no,x=>x.nm,x=>x.mb,x=>x.ct,x=>x.rm,x=>x.ad,x=>x.beyond,x=>x.ws,x=>x.pn,x=>x.idt,x=>x.rdt,x=>x.dmg,x=>x.rep,x=>x.auto,x=>x.ovr?x.fin:''];
 function dpList(useFlt){let L=dpFilt();const f=useFlt&&DP.flt;if(f)L=L.filter(x=>dpMatch(x,f));const s=DP.sort,k=DPK[s.i]||DPK[13];
@@ -817,13 +818,13 @@ const DPBY={v:['Division wise',['ZONE','CIRCLE','DIVISION']],z:['Zone wise',['ZO
 const dpE=()=>({n:[0,0,0,0,0,0],a:[0,0,0]}),dpAdd=(t,e)=>{e.n.forEach((v,i)=>t.n[i]+=v);e.a.forEach((v,i)=>t.a[i]+=v)};
 function dpSumModel(R){const by=DP.by,now=Date.now(),names=DPBY[by][1],rows=[];
  const put=(e,x)=>{const i=DPCAT.indexOf(x.fin);if(i<0)return;e.n[i]++;if(i===0){const h=(now-x.reg)/H;e.a[h<2?0:h<4?1:2]++}};
- const mz=[...new Set(MASTER.map(a=>a[0]))].filter(z=>!S.zf||z===S.zf);
+ const mz=[...new Set(MASTER.map(a=>a[0]))].filter(z=>!DP.zone||z===DP.zone);
  if(by==='v'){const Z=new Map();const get=(z,c,d)=>{let a=Z.get(z);if(!a)Z.set(z,a=new Map());let b=a.get(c);if(!b)a.set(c,b=new Map());let e=b.get(d);if(!e)b.set(d,e=dpE());return e};
-  for(const[z,c,d]of MASTER)if(!S.zf||z===S.zf)get(z,c,d);for(const x of R)put(get(x.z,x.ci,x.dv),x);
+  for(const[z,c,d]of MASTER)if(!DP.zone||z===DP.zone)get(z,c,d);for(const x of R)put(get(x.z,x.ci,x.dv),x);
   const G=dpE();for(const[z,cm]of Z){const ZT=dpE();for(const[c,dm]of cm){const CT=dpE();for(const[d,e]of dm){rows.push({k:'r',lab:[z,c,d],flt:{z,c,dv:d},e});dpAdd(CT,e)}rows.push({k:'ct',lab:[c+' Total'],flt:{z,c},e:CT});dpAdd(ZT,CT)}rows.push({k:'zt',lab:[z+' Total'],flt:{z},e:ZT});dpAdd(G,ZT)}
   rows.push({k:'g',lab:['GRAND TOTAL'],flt:{},e:G})}
  else{const g=new Map(),get=(lab,flt)=>{const k=lab.join('\u0001');let o=g.get(k);if(!o)g.set(k,o={k:'r',lab,flt,e:dpE()});return o.e};
-  if(by==='z')for(const z of mz)get([z],{z});if(by==='c')for(const[z,c]of new Map(MASTER.filter(a=>!S.zf||a[0]===S.zf).map(a=>[a[0]+'|'+a[1],a])).values())get([z,c],{z,c});
+  if(by==='z')for(const z of mz)get([z],{z});if(by==='c')for(const[z,c]of new Map(MASTER.filter(a=>!DP.zone||a[0]===DP.zone).map(a=>[a[0]+'|'+a[1],a])).values())get([z,c],{z,c});
   for(const x of R)put(by==='z'?get([x.z],{z:x.z}):by==='c'?get([x.z,x.ci],{z:x.z,c:x.ci}):by==='d'?get([x.z,x.di||'NOT GIVEN'],{z:x.z,di:x.di||'NOT GIVEN'}):get([x.ws||'NOT ASSIGNED (no PR)'],{ws:x.ws||'__none'}),x);
   let L=[...g.values()];if(by==='d'||by==='w')L.sort((a,b)=>a.lab.join(' ').localeCompare(b.lab.join(' ')));const G=dpE();for(const o of L){rows.push(o);dpAdd(G,o.e)}
   rows.push({k:'g',lab:['GRAND TOTAL'],flt:{},e:G})}
@@ -841,15 +842,16 @@ function dpSumHTML(M,pr){const sp=DP.split;let h='<table class="dps"><thead><tr>
 /* ---------- pending sheet html ---------- */
 function dpSheetHTML(L,pr){const now=Date.now();let h='<table class="dpt"><thead><tr>'+DPH.map((c,i)=>'<th'+(pr?'':' data-s="'+i+'"')+'>'+esc(c)+(!pr&&DP.sort.i===i?(DP.sort.d>0?' ▲':' ▼'):'')+'</th>').join('')+'</tr></thead><tbody>';
  L.forEach((x,r)=>{const v=dpVals(x,r,now);h+='<tr>'+v.map((c,i)=>{if(i===31)return pr?'<td>'+esc(c)+'</td>':'<td><select class="dpsel" data-k="'+esc(x.key)+'"><option value="">-</option>'+DPCAT.map(k=>'<option'+(x.ovr&&x.fin===k?' selected':'')+'>'+k+'</option>').join('')+'</select></td>';
+   if(!pr&&(i===8||i===10||i===12||i===19)){const n=String(c).replace(/\D/g,'').slice(-10);if(n.length===10)return'<td><a class="dpcall" href="tel:+91'+n+'" title="Call">📞 '+n+'</a></td>'}
+   if(i===25&&!pr)return'<td><input class="dppr'+(x.pov?' dpov':'')+'" data-k="'+esc(x.key)+'" value="'+esc(c==='-'?'':c)+'" placeholder="PR no" title="Workshop: enter PR number here"></td>';
    return'<td'+(DPWIDE.has(i)?' class="dpw"':i===30?' class="dpw dpc"':i===23&&c==='PENDING_BEYOND'?' class="dpb2"':'')+'>'+esc(c)+'</td>'}).join('')+'</tr>'});
  return h+'</tbody></table>'}
 
 /* ---------- drawing ---------- */
 const dpKpi=R=>{const n=DPCAT.map(c=>R.filter(x=>x.fin===c).length);return'<div class="dpk"><div data-kc="-1"><span>TOTAL PENDING DT</span><b>'+R.length+'</b></div>'+DPCAT.map((c,i)=>'<div data-kc="'+i+'"><span>'+c+'</span><b>'+n[i]+'</b></div>').join('')+'</div>'};
-function dpWs(){const b=dpBuild().filter(x=>!S.zf||x.z===S.zf),w=[...new Set(b.map(x=>x.ws).filter(Boolean))].sort(),s=$('#dpws');
- s.innerHTML='<option value="">All workshops</option>'+w.map(v=>'<option>'+esc(v)+'</option>').join('')+(b.some(x=>!x.ws)?'<option value="__none">NOT ASSIGNED (no PR)</option>':'');
- if([...s.options].some(o=>o.value===DP.ws))s.value=DP.ws;else{DP.ws='';s.value=''}}
-function dpInfo(R,shown){R=R||dpFilt();$('#dpi').textContent=R.length+' records - From '+(kdmy(DP.f)||'start')+' to '+(kdmy(DP.t)||'today')+(S.zf?' - Zone '+S.zf:'')+(DP.ws?' - Workshop '+(DP.ws==='__none'?'NOT ASSIGNED':DP.ws):'')+(shown!=null&&shown!==R.length?' - showing '+shown:'');
+function dpWs(){const z=[...new Set([...MASTER.map(a=>a[0]),...dpBuild().map(x=>x.z)])].filter(Boolean).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})),e=$('#dpws');
+ e.innerHTML='<option value="">PUVVNL</option>'+z.map(v=>'<option>'+esc(v)+'</option>').join('');e.value=z.includes(DP.zone)?DP.zone:'';if(e.value!==DP.zone)DP.zone=''}
+function dpInfo(R,shown){R=R||dpFilt();$('#dpi').textContent=R.length+' records - From '+(kdmy(DP.f)||'start')+' to '+(kdmy(DP.t)||'today')+(DP.zone?' - Zone '+DP.zone:'')+(shown!=null&&shown!==R.length?' - showing '+shown:'');
  $('#dptfl').textContent=tfLine()+(DP.tfErr?' - '+DP.tfErr:'')+(TF_AUTO&&!tfAutoOn()?' - TF auto fetch is ON but TF_URL / TF_KEY / TF_TABLE are not filled':'')}
 function dpBar(){$('#dpD').value=DP.dt?kdmy(DP.dt):'';$('#dpF').value=DP.dt?'':kdmy(DP.f);$('#dpT').value=DP.dt?'':kdmy(DP.t);$('#dpDh').value=DP.dt||'';$('#dpFh').value=DP.dt?'':DP.f;$('#dpTh').value=DP.dt?'':DP.t}
 function dpDraw(keep){const b=$('#dpb'),st=keep?[b.scrollTop,b.scrollLeft]:[0,0];$('#dpt1').classList.toggle('on',DP.tab==='s');$('#dpt2').classList.toggle('on',DP.tab==='l');
@@ -861,14 +863,14 @@ function dpDraw(keep){const b=$('#dpb'),st=keep?[b.scrollTop,b.scrollLeft]:[0,0]
  if(DP.tab==='s'){sub.innerHTML='<label>Summary by <select id="dpby">'+Object.keys(DPBY).map(k=>'<option value="'+k+'"'+(k===DP.by?' selected':'')+'>'+DPBY[k][0]+'</option>').join('')+'</select></label><label><input type="checkbox" id="dpsp"'+(DP.split?' checked':'')+'> Split PR NOT RECEIVED by age (0-02 / 02-04 / 04+ hrs)</label><span class="dpinfo" style="padding:0">Click any number to open its complaints.</span>';
   b.innerHTML=h+(R.length?dpKpi(R)+dpSumHTML(dpSumModel(R)):'<div class="dpem">No pending DT complaints for the selected dates / filters.</div>');dpInfo(R)}
  else{const f=DP.flt,L=dpList(true);let chip='';if(f){const p=[f.z,f.c,f.dv,f.di,f.ws==='__none'?'NOT ASSIGNED':f.ws].filter(Boolean);chip='<span class="dpchip">Filter: '+esc((p.join(' / ')||'All')+(f.cat>=0&&f.cat!=null?' - '+DPCAT[f.cat]:'')+(f.ag!=null?' - '+['0-02','02-04','04+'][f.ag]+' hrs':''))+' <a href="#" id="dpclr" style="color:inherit">✕ clear</a></span>'}
-  sub.innerHTML=chip+'<span class="dpinfo" style="padding:0">Click a column heading to sort. Workshop can pick a category in the last column if the auto remark is not correct.</span>';
+  sub.innerHTML=chip+'<span class="dpinfo" style="padding:0">Click a column heading to sort. Tap 📞 to call JE / SDO / XEN / consumer. Workshop JE: after PR is received type the PR number, and pick the status in the last column if the auto remark is not correct (the app reads the last column first, otherwise the auto remark).</span>';
   b.innerHTML=h+(L.length?dpSheetHTML(L):'<div class="dpem">No pending DT complaints for the selected dates / filters.</div>');dpInfo(R,L.length)}
  b.scrollTop=st[0];b.scrollLeft=st[1]}
 function dpRefresh(){if($('#dpd').open){dpWs();dpBar();dpDraw(true)}}
 function dpTab(t){DP.tab=t;dpDraw()}
 function dpSetDay(k){DP.dt=k;DP.f=DP.t=k;dpBar();dpDraw()}
 function dpSetRange(f,t){DP.dt='';DP.f=f;DP.t=t;dpBar();dpDraw()}
-function dpDefaults(){const b=dpBuild().filter(x=>!S.zf||x.z===S.zf);DP.dt='';DP.f=b.length?b[0].d:todayK();DP.t=todayK();if(DP.f>DP.t)DP.f=DP.t}
+function dpDefaults(){const b=dpBuild().filter(x=>!DP.zone||x.z===DP.zone);DP.dt='';DP.f=b.length?b[0].d:todayK();DP.t=todayK();if(DP.f>DP.t)DP.f=DP.t}
 function openDP(){if(!DP.f&&!DP.t)dpDefaults();dpWs();dpBar();dpDraw();$('#dpd').showModal();clearInterval(TFI);if(tfAutoOn()){tfPoll();TFI=setInterval(tfPoll,3e5)}}
 function dpPick(id){const h=$('#'+id+'h');try{h.showPicker()}catch(e){h.focus();h.click()}}
 
@@ -881,7 +883,7 @@ async function dpExcel(){if(typeof ExcelJS==='undefined')return toast('Excel lib
    L.forEach((x,r)=>{const row=ws.addRow(dpVals(x,r,now).map(v=>v==='-'?'':v));row.eachCell({includeEmpty:true},c=>{c.border=bd;c.alignment={vertical:'top',wrapText:false}});if(r%2)row.eachCell({includeEmpty:true},c=>{c.fill=fl('FBF6EE')})});
    DPH.forEach((h,i)=>{ws.getColumn(i+1).width=i===0?7:DPWIDE.has(i)?44:i===30?40:i===13||i===14?21:16});ws.autoFilter={from:{row:1,column:1},to:{row:1,column:DPH.length}}};
   const addSum=()=>{const M=dpSumModel(R),sp=DP.split,head=dpSumHead(M,sp),ws=wb.addWorksheet('Summary',{views:[{state:'frozen',ySplit:3}]}),nc=head.length;
-   ws.mergeCells(1,1,1,nc);const t=ws.getCell(1,1);t.value='DT PENDENCY - '+DPBY[DP.by][0].toUpperCase()+' SUMMARY'+(S.zf?' - '+S.zf:'');t.font={bold:true,size:13,color:{argb:'FF9A2E10'}};
+   ws.mergeCells(1,1,1,nc);const t=ws.getCell(1,1);t.value='DT PENDENCY - '+DPBY[DP.by][0].toUpperCase()+' SUMMARY'+(DP.zone?' - '+DP.zone:'');t.font={bold:true,size:13,color:{argb:'FF9A2E10'}};
    ws.mergeCells(2,1,2,nc);ws.getCell(2,1).value=R.length+' records - From '+(kdmy(DP.f)||'start')+' to '+(kdmy(DP.t)||'today')+(DP.ws?' - Workshop '+(DP.ws==='__none'?'NOT ASSIGNED':DP.ws):'');
    head.forEach((h,i)=>{const c=ws.getCell(3,i+1);c.value=h;c.border=bd;c.alignment={horizontal:'center',vertical:'middle',wrapText:true};const first=i<M.nl,last=i===nc-1,sub=/hrs$/.test(h);c.fill=fl(first?'FBD9B5':last?'C8400E':sub?'E3F4EA':'CDEBD8');c.font={bold:true,color:{argb:last?'FFFFFFFF':'FF9A2E10'}}});ws.getRow(3).height=44;
    M.rows.forEach((r,j)=>{const v=dpSumFlat(M,r,sp),row=ws.getRow(4+j),bg=r.k==='ct'?'F5E6CF':r.k==='r'?null:'EBD3AE';v.forEach((x,i)=>{const c=row.getCell(i+1);c.value=x;c.border=bd;c.alignment={horizontal:i<M.nl?'left':'center',vertical:'middle'};if(i>=M.nl)c.font={bold:true,color:{argb:'FF1F2A8A'}};if(bg){c.fill=fl(bg);c.font={bold:true,color:{argb:i>=M.nl?'FF1F2A8A':'FF000000'}}}});if(r.k!=='r')ws.mergeCells(4+j,1,4+j,M.nl)});
@@ -890,7 +892,7 @@ async function dpExcel(){if(typeof ExcelJS==='undefined')return toast('Excel lib
   const buf=await wb.xlsx.writeBuffer(),u=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),a=document.createElement('a');
   a.href=u;a.download='DT_Pendency_'+todayK()+'.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)}catch(e){toast('Excel export failed: '+e.message)}}
 function dpPrint(){const R=dpFilt();if(!R.length)return toast('Nothing to print');
- const title='DT Pendency · '+(DP.tab==='s'?DPBY[DP.by][0]+' summary':'Pending sheet')+' · '+(S.zf||'PUVVNL')+' · '+R.length+' records · From '+(kdmy(DP.f)||'start')+' to '+(kdmy(DP.t)||'today');
+ const title='DT Pendency · '+(DP.tab==='s'?DPBY[DP.by][0]+' summary':'Pending sheet')+' · '+(DP.zone||'PUVVNL')+' · '+R.length+' records · From '+(kdmy(DP.f)||'start')+' to '+(kdmy(DP.t)||'today');
  let html;if(DP.tab==='s'){const k=dpKpi(R).replace(/<div data-kc="[-\d]+"><span>([^<]*)<\/span><b>(\d+)<\/b><\/div>/g,'<b style="margin-right:14px">$1: $2</b>');html='<div style="margin:0 0 8px;font-size:10px">'+k.replace(/<\/?div[^>]*>/g,'')+'</div>'+dpSumHTML(dpSumModel(R),1)}
  else html=dpSheetHTML(dpList(true),1);
  document.body.classList.remove('pax');const p=$('#pa');p.innerHTML='<h3 style="margin:0 0 8px">'+esc(title)+'</h3>'+html;document.body.classList.add('pax');
@@ -905,7 +907,7 @@ $('#dpnext').onclick=()=>{const k=DP.dt||todayK();dpSetDay(ds(new Date(k+'T00:00
 $('#dptoday').onclick=()=>dpSetDay(todayK());
 $('#dpshow').onclick=()=>{let f=$('#dpFh').value,t=$('#dpTh').value;if(!f&&!t&&DP.dt)return toast('Pick the From and To dates first');if(!f&&!t){dpDefaults();dpBar();return dpDraw()}
  if(!t)t=todayK();if(!f){const b=dpBuild();f=b.length?b[0].d:t}if(f>t){const x=f;f=t;t=x;toast('From was after To, dates swapped')}dpSetRange(f,t)};
-$('#dpws').onchange=e=>{DP.ws=e.target.value;dpDraw()};
+$('#dpws').onchange=e=>{DP.zone=e.target.value;DP.by=DP.zone?'c':'z';DP.flt=null;dpDefaults();dpBar();dpDraw()};
 let dpQT=null;$('#dpq').oninput=e=>{clearTimeout(dpQT);dpQT=setTimeout(()=>{DP.q=e.target.value;dpDraw(true)},200)};
 $('#dpd').addEventListener('click',e=>{const t=e.target;
  const ic=t.closest('.dic,.dtx');if(ic){dpPick(ic.dataset.p||ic.id);return}
@@ -915,8 +917,9 @@ $('#dpd').addEventListener('click',e=>{const t=e.target;
  if(t.id==='dpclr'){e.preventDefault();DP.flt=null;dpDraw()}});
 $('#dpd').addEventListener('change',e=>{const t=e.target;
  if(t.classList.contains('dhid')){const id=t.id.slice(0,-1);$('#'+id).value=kdmy(t.value);if(id==='dpD'&&t.value){$('#dpF').value=$('#dpT').value='';$('#dpFh').value=$('#dpTh').value='';dpSetDay(t.value)}else if(id!=='dpD'){$('#dpD').value='';$('#dpDh').value=''}return}
+ if(t.classList.contains('dppr')){const o=LS.get('dt_dp_x',{}),v=t.value.trim(),k='pr|'+t.dataset.k;if(v)o[k]=v;else delete o[k];LS.set('dt_dp_x',o);mark('dt_dp_x');dpDraw(true);return}
  if(t.id==='dpby'){DP.by=t.value;dpDraw(true)}else if(t.id==='dpsp'){DP.split=t.checked;dpDraw(true)}
- else if(t.classList.contains('dpsel')){const o=LS.get('dt_dp_x',{});if(t.value)o[t.dataset.k]=t.value;else delete o[t.dataset.k];LS.set('dt_dp_x',o);dpDraw(true)}});
+ else if(t.classList.contains('dpsel')){const o=LS.get('dt_dp_x',{});if(t.value)o[t.dataset.k]=t.value;else delete o[t.dataset.k];LS.set('dt_dp_x',o);mark('dt_dp_x');dpDraw(true)}});
 
 /* ---- Installable app (PWA) ---- */
 (function(){let dp=null;const bi=document.getElementById('bi'),ib=document.getElementById('ib');
