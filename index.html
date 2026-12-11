@@ -106,6 +106,11 @@ const nz=s=>String(s==null?'':s).toLowerCase().replace(/[^a-z0-9]/g,'');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MON={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
 const allDays=()=>{const st=new Set(LS.get('dt_days',[]));try{for(let i=0;i<localStorage.length;i++){const m=/^dt_r_(\d{4}-\d{2}-\d{2})$/.exec(localStorage.key(i)||'');if(m)st.add(m[1])}}catch(e){}return[...st].filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)).sort()};
+const SPN={};
+function minRegDay(day){const raw=localStorage.getItem('dt_r_'+day);if(raw==null)return day;const c=SPN[day];if(c&&c.n===raw.length)return c.m;let m=day;try{const r=JSON.parse(raw);let mn=Infinity;for(const g of[r.rows,r.ns,r.ot])for(const c of(g||[]))if(c.reg&&c.reg<mn)mn=c.reg;if(isFinite(mn)){const e=ds(mn);if(e<m)m=e}}catch(e){}SPN[day]={n:raw.length,m};return m}
+function vDays(){const st=new Set(allDays());for(const D of allDays()){const m=minRegDay(D);if(m>=D)continue;let t=new Date(m+'T00:00:00').getTime(),n=0;while(n++<62){const d=ds(t);if(d>D)break;st.add(d);t+=DAY}}return[...st].sort()}
+function srcDay(d){if(!d)return null;if(localStorage.getItem('dt_r_'+d)!=null)return d;const r=allDays().filter(x=>x>d&&minRegDay(x)<=d);return r[0]||null}
+const rk=d=>'dt_r_'+(srcDay(d)||d);
 let S={zf:LS.get('dt_zf',''),sel:-1,days:allDays(),day:null,slot:null,sla:LS.get('dt_sla',24),pr:LS.get('dt_pr',null),rec:null,kind:null};
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',Math.max(3500,m.length*60))}
 function tsv(t){const R=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"'&&c==='')q=true;else if(ch==='\t'){r.push(c);c=''}else if(ch==='\n'){r.push(c);R.push(r);r=[];c=''}else if(ch!=='\r')c+=ch}if(c!==''||r.length){r.push(c);R.push(r)}return R}
@@ -218,25 +223,25 @@ const row=(a,f)=>'<tr'+(f||'')+'>'+a.map((v,i)=>'<td>'+(i?v:esc(v))+'</td>').joi
 let LAST=null;var WLC=null,NSC=null,WC1=null;
 function render(){WLC=NSC=null;const out=$('#out');
  {const ad=allDays();if(ad.join()!==S.days.join()){S.days=ad;LS.set('dt_days',ad)}}
- $('#day').innerHTML=S.days.length?S.days.slice().reverse().map(d=>'<option value="'+d+'"'+(d===S.day?' selected':'')+'>'+fd(d)+'</option>').join(''):'<option>No days</option>';
- if(!S.day||!S.days.includes(S.day))S.day=S.days[S.days.length-1]||null;
- const rec=S.day&&LS.get('dt_r_'+S.day,null);if(rec)rec.rows=uniq1912(rec.rows);LAST=null;
+ const VDS=vDays();$('#day').innerHTML=VDS.length?VDS.slice().reverse().map(d=>'<option value="'+d+'"'+(d===S.day?' selected':'')+'>'+fd(d)+'</option>').join(''):'<option>No days</option>';
+ if(!S.day||!VDS.includes(S.day))S.day=S.days[S.days.length-1]||null;
+ const rec=S.day&&LS.get(rk(S.day),null);if(rec)rec.rows=uniq1912(rec.rows);LAST=null;const vrt=!!S.day&&srcDay(S.day)!==S.day;
  if(!rec){$('#pills').innerHTML='';out.innerHTML='<div class="card empty"><h2 style="justify-content:center">How to start</h2>1) Paste <b>PR Data</b> (once)<br>2) Paste <b>1912 Complaints</b>. The report is built automatically and saved day-wise.<br>Complaints of earlier dates in the paste are counted only if their STS is pending.</div>';return}
  const T=slots(S.day),valid=T.map((t,i)=>i>0&&t<=rec.t),last=valid.lastIndexOf(true),sel=S.slot!=null&&valid[S.slot]?S.slot:(last>0?last:-1);S.sel=sel;
- const act=i=>i===last;
+ const act=i=>!vrt&&i===last;
  $('#pills').innerHTML=['Latest'].concat(SL.slice(1)).map((n,i)=>{const on=(i===0&&sel===-1)||(i>0&&i===sel);return '<button class="'+(on?'on':'')+(i>0&&!valid[i]?' off':'')+'" data-i="'+(i?i:-1)+'">'+n+'</button>'}).join('');
  const allZ=[...new Set(rec.rows.map(r=>zn(r.z)))].sort();if(S.zf&&!allZ.includes(S.zf))S.zf='';
  $('#zf').innerHTML='<option value="">PUVVNL</option>'+allZ.map(z=>'<option'+(z===S.zf?' selected':'')+' value="'+esc(z)+'">'+esc(z)+'</option>').join('');
- const R=sel===-1?calc(rec,Infinity,true,S.day,S.zf,1):calc(rec,T[sel],act(sel),S.day,S.zf,sel===last);const base={};for(const z in R.A)for(const d in R.A[z])base[z+'|'+d]=[R.A[z][d].prg,R.A[z][d].opr];applyO(R.A);
+ const R=sel===-1?calc(rec,Infinity,true,S.day,S.zf,1):calc(rec,T[sel],act(sel),S.day,S.zf,!vrt&&sel===last);const base={};for(const z in R.A)for(const d in R.A[z])base[z+'|'+d]=[R.A[z][d].prg,R.A[z][d].opr];applyO(R.A);
  const zs=Object.keys(R.A).sort(),tt=Z();zs.forEach(z=>{for(const d in R.A[z])for(const k of KEYS)tt[k]+=R.A[z][d][k]});
  const lbl=sel===-1?'Latest':SL[sel],pr=S.pr||{pend:0,o24:0},x=LS.get('dt_x_'+S.day,{});
  const PD=LS.get('dt_pd_'+S.day,{});const PO=LS.get('dt_po_'+S.day,{});let DD=0,DO=0;for(const k in PD)if(!S.zf||k.startsWith(S.zf+'|')){DD+=0;DO+=0}
  const pv=new Date(T[0]),sl0='10 PM ('+String(pv.getDate()).padStart(2,'0')+'.'+String(pv.getMonth()+1).padStart(2,'0')+')',slotRows=[];
- SL.forEach((n,i)=>{const nm=i?n:sl0;if(i>0&&!valid[i]){slotRows.push([nm,'–','–','–','–','–']);return}const c=calc(rec,T[i],act(i),S.day,S.zf,i===last).st,e=i>0&&last>0?Math.round(DD*Math.pow(i/last,2)):0,eo=i>0&&last>0?Math.round(DO*Math.pow(i/last,2)):0,tf=Math.max(0,c.tf+e),pp=Math.max(0,c.prp-e);slotRows.push([nm,c.open,pp,c.pb,Math.max(0,c.opr+eo),tf])});
- const end=sel===-1?Math.min(rec.t,T[0]+26*H):T[sel],r48=withNS(rec).filter(c=>(!c.nsf||S.pr.m[c.k][1]<=(sel===-1||sel===last?T[0]+2*H+5*DAY:T[sel]))&&(!S.zf||zn(c.z)===S.zf)&&c.reg<=end&&c.reg>end-2*DAY).length;
- const ref24=(sel===-1||sel===last)?Date.now():T[sel];let auto24=0;zs.forEach(z=>{for(const d in R.A[z])auto24+=Math.min(R.A[z][d].o24,R.A[z][d].opr)});
+ SL.forEach((n,i)=>{const nm=i?n:sl0;if(i>0&&!valid[i]){slotRows.push([nm,'–','–','–','–','–']);return}const c=calc(rec,T[i],act(i),S.day,S.zf,!vrt&&i===last).st,e=i>0&&last>0?Math.round(DD*Math.pow(i/last,2)):0,eo=i>0&&last>0?Math.round(DO*Math.pow(i/last,2)):0,tf=Math.max(0,c.tf+e),pp=Math.max(0,c.prp-e);slotRows.push([nm,c.open,pp,c.pb,Math.max(0,c.opr+eo),tf])});
+ const end=sel===-1?Math.min(rec.t,T[0]+26*H):T[sel],r48=withNS(rec).filter(c=>(!c.nsf||S.pr.m[c.k][1]<=(!vrt&&(sel===-1||sel===last)?T[0]+2*H+5*DAY:T[sel]))&&(!S.zf||zn(c.z)===S.zf)&&c.reg<=end&&c.reg>end-2*DAY).length;
+ const ref24=(!vrt&&(sel===-1||sel===last))?Date.now():T[sel];let auto24=0;zs.forEach(z=>{for(const d in R.A[z])auto24+=Math.min(R.A[z][d].o24,R.A[z][d].opr)});
  const man=(k,v)=>x[k+'|'+S.zf+'|'+sel]??v,m={r48,pend:man('pend',tt.opr),o24:man('o24',auto24),rd:x.rd,rc:capOf(S.zf)};
- LAST={A:R.A,tt,zs,lbl,slotRows,m,base,L:R.L,r48L:withNS(rec).filter(c=>(!c.nsf||S.pr.m[c.k][1]<=(sel===-1||sel===last?T[0]+2*H+5*DAY:T[sel]))&&(!S.zf||zn(c.z)===S.zf)&&c.reg<=end&&c.reg>end-2*DAY),rec,T,last,ref24};
+ LAST={A:R.A,tt,zs,lbl,slotRows,m,base,L:R.L,r48L:withNS(rec).filter(c=>(!c.nsf||S.pr.m[c.k][1]<=(!vrt&&(sel===-1||sel===last)?T[0]+2*H+5*DAY:T[sel]))&&(!S.zf||zn(c.z)===S.zf)&&c.reg<=end&&c.reg>end-2*DAY),rec,T,last,ref24,vrt};
  $('#sub').textContent=fd(S.day)+' · '+lbl+' · data '+new Date(rec.t).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+(S.pr?'':' · no PR data');
  const ed=(z,d,f,v)=>'<td class="ed" contenteditable="true" inputmode="numeric" data-z="'+esc(z)+'" data-d="'+esc(d)+'" data-f="'+f+'">'+v+'</td>';
  const cells=ca;let dist='';
@@ -311,7 +316,7 @@ $('#sdchk').onclick=async()=>{try{const meta=SB?await sbReq('?select=k,t'):Objec
  alert('Saved on cloud: '+(cloud.map(fd).join(', ')||'none')+'\nOn this device: '+(loc.map(fd).join(', ')||'none')+(miss.length?'\nNot downloaded here yet: '+miss.map(fd).join(', '):'')+(only.length?'\nOnly on this device (not on cloud): '+only.map(fd).join(', '):''));
  if(miss.length&&confirm('Download the missing days now?')){miss.forEach(d=>delete SY.ts['dt_r_'+d]);await pull(true)}
  if(only.length&&confirm('Upload the days that exist only on this device to the cloud?')){only.forEach(d=>mark('dt_r_'+d));mark('dt_days')}}catch(e){alert('Check failed: '+e.message)}};
-$('#sdel').onclick=()=>{if(!S.day||!confirm('Delete the report for '+fd(S.day)+'?'))return;LS.del('dt_r_'+S.day);S.days=S.days.filter(d=>d!==S.day);LS.set('dt_days',S.days);S.day=null;$('#sd').close();render()};
+$('#sdel').onclick=()=>{const sd=srcDay(S.day);if(!sd||!confirm('Delete the saved report for '+fd(sd)+(sd!==S.day?' (it also holds the data shown for '+fd(S.day)+')':'')+'?'))return;LS.del('dt_r_'+sd);S.days=S.days.filter(d=>d!==sd);LS.set('dt_days',S.days);S.day=null;$('#sd').close();render()};
 /* ---------- Google Sheet sync ---------- */
 /* ====== SUPABASE: paste your two values between the quotes ====== */
 const SB_URL='https://vdtjjuyhpvhcjxckwkzf.supabase.co';   // Project URL, e.g. https://abcd.supabase.co
@@ -393,7 +398,7 @@ function dmatch(M,dv,zone){const A=dparse(dv);if(!A.w.length)return null;let poo
  if(bs<1||!best.length)return null;if(best.length===1)return best[0];if(new Set(best.map(p=>p.c)).size===1)return best[0];return null}
 
 const mkP=(z,c,d)=>({z,c,d,D:dparse(d),C:dparse(c)});
-function hier(){const days=(S.days||[]).slice(-7),rec=S.day&&LS.get('dt_r_'+S.day,null),key=days.join()+'|'+(rec&&rec.t);if(HC&&HK===key)return HC;
+function hier(){const days=(S.days||[]).slice(-7),rec=S.day&&LS.get(rk(S.day),null),key=days.join()+'|'+(rec&&rec.t);if(HC&&HK===key)return HC;
  const pairs=new Map(),ss=new Map();for(const[z,c,d]of MASTER)pairs.set(c.toUpperCase()+'|'+d.toUpperCase(),mkP(z,c,d));
  for(const dy of days){const r=LS.get('dt_r_'+dy,null);if(!r)continue;for(const c of(r.rows||[]).concat(r.ns||[],r.ot||[])){const ci=String(c.c||'').replace(/\s+/g,' ').trim(),dv=String(c.dv||'').trim();if(!ci)continue;
   if(dv){const k=ci.toUpperCase()+'|'+dv.toUpperCase();if(!pairs.has(k))pairs.set(k,mkP(String(c.z||''),ci,dv))}
@@ -525,7 +530,7 @@ $('#out').addEventListener('click',e=>{const t=e.target,x=t.dataset||{};if(t.id=
  if(x.card==='o24'||x.card==='wopr')return showPRList(x.title,x.card==='o24'?DAY:0);
  if(x.card){const items=x.card==='r48'?LAST.r48L.map(c=>({c,f:['r48']})):x.card==='o24'?withNS(LAST.rec).filter(c=>{const e=((S.pr&&S.pr.m)||{})[c.k];return e&&e[2]&&e[3]&&Date.now()-e[3]>DAY&&(!S.zf||zn(c.z)===S.zf)}).map(c=>({c,z:'',d:'',f:['o24']})):null;return drill(x.card,'','',x.title,t.tagName==='B'?t.textContent:null,items)}
  if(x.k&&!(EDIT&&t.classList.contains('ed')))return drill(x.k,x.zz,x.dd,[x.dd||x.zz||S.zf||'PUVVNL',t.closest('table').querySelector('tr').children[t.cellIndex].textContent].join(' - '),t.textContent);
- if(x.slot!=null){const i=+x.slot,j=+x.col,R=calc(LAST.rec,LAST.T[i],i===LAST.last,S.day,S.zf,i===LAST.last);drill(['open','prp','pb','opr','prg'][j],'','',LAST.slotRows[i][0]+' - '+['Open','PR creation pending','Beyond time','Open PR','No. T/F damage'][j],t.textContent,R.L)}});
+ if(x.slot!=null){const i=+x.slot,j=+x.col,R=calc(LAST.rec,LAST.T[i],!LAST.vrt&&i===LAST.last,S.day,S.zf,!LAST.vrt&&i===LAST.last);drill(['open','prp','pb','opr','prg'][j],'','',LAST.slotRows[i][0]+' - '+['Open','PR creation pending','Beyond time','Open PR','No. T/F damage'][j],t.textContent,R.L)}});
 
 /* ---------- DT complaints in No Supply ---------- */
 const NC=['Pending within time','Pending beyond time','Closed within time','Closed beyond time','Total complaints','PR received'];
@@ -587,7 +592,7 @@ function renderV(){const q=$('#vq').value.trim().toUpperCase(),b=$('#vb');let h=
   $('#vh').textContent=(old?'PR DATA SAVED EARLIER HAS NO DETAILS - UPLOAD THE PR SHEET AGAIN. ':'')+'Correct format: PU + date (2) + month (2) + year (2) + 5 digits = 13 characters. Click a complaint number to correct it.';
   b.innerHTML='<table><tr><th>Complaint Number</th><th>PR Number</th><th>Place of Damaged Transformer</th><th>Substation Name</th><th>INDENT Creator Name</th><th>Circle</th><th>Division</th><th>Workshop</th><th>Closing Remarks</th></tr>'+F.slice(0,500).map(e=>'<tr><td class="ed" contenteditable="true" data-v="k" data-src="'+e.src+'" data-dy="'+(e.dy||'')+'" data-i="'+e.i+'">'+esc(e.no)+'</td>'+[e.pr,e.pl,e.ss,e.cr,e.cc,e.dv||e.cdv,e.wk,e.cm].map(v=>'<td>'+esc(v||'–')+'</td>').join('')+'</tr>').join('')+'</table>';
   $('#vc').textContent=F.length>500?'Showing first 500 of '+F.length:F.length+' wrong complaint numbers';return}
- if(VT===1){const rec=S.day&&LS.get('dt_r_'+S.day,null);if(rec)rec.rows=uniq1912(rec.rows);$('#vh').textContent=rec?'Report day '+fd(S.day)+'. Use the filters (zone > circle > division) to narrow the data. Change the status or complaint no; the report updates instantly.':'';
+ if(VT===1){const rec=S.day&&LS.get(rk(S.day),null);if(rec)rec.rows=uniq1912(rec.rows);$('#vh').textContent=rec?'Report day '+fd(S.day)+'. Use the filters (zone > circle > division) to narrow the data. Change the status or complaint no; the report updates instantly.':'';
   if(!rec){b.innerHTML='<div class="empty">No 1912 data yet</div>';$('#vc').textContent='';vopts([]);return}
   vopts(rec.rows.map(c=>[zn(c.z),c.c,c.dv||'']));VDL={name:'1912_complaints',head:['Complaint No','Zone','Circle','Registered','Status','Division','Substation Name','Consumer Address','Remarks','Workshop','Closing Remarks'],rows:[]};
   h='<table><tr><th>Complaint No</th><th>Zone</th><th>Circle</th><th>Registered</th><th>Status</th><th>Division</th><th>Substation Name</th><th>Consumer Address</th><th>Remarks</th><th>Workshop</th><th>Closing Remarks</th></tr>';
@@ -602,7 +607,7 @@ function renderV(){const q=$('#vq').value.trim().toUpperCase(),b=$('#vb');let h=
  b.innerHTML=h;$('#vc').textContent=(tot>n?'Showing first '+n+' of '+tot:tot+' rows')+' — narrow with search'}
 function propFix(oldN,k,n,rec,DY){const fx=r=>{let ch=false;for(const L of[r.rows,r.ns,r.ot])for(const x of L||[])if(num1912(x)===oldN){x.k=k;x.n=n;ch=true}return ch};
  fx(rec);for(const dy of S.days){if(dy===DY)continue;const r=LS.get('dt_r_'+dy,null);if(r&&fx(r))LS.set('dt_r_'+dy,r)}}
-async function vset(f,i,val,src,dy){if(SY.url)await pull(true);const DY=dy||S.day;if(src?src==='1912':VT===1){const rec=LS.get('dt_r_'+DY,null);if(rec)rec.rows=uniq1912(rec.rows);const c=rec&&rec.rows[i];if(!c)return;const was=wrongList().find(e=>e.src==='1912'&&e.i===i&&(e.dy||S.day)===DY);
+async function vset(f,i,val,src,dy){if(SY.url)await pull(true);const DY=srcDay(dy||S.day)||dy||S.day;if(src?src==='1912':VT===1){const rec=LS.get('dt_r_'+DY,null);if(rec)rec.rows=uniq1912(rec.rows);const c=rec&&rec.rows[i];if(!c)return;const was=wrongList().find(e=>e.src==='1912'&&e.i===i&&(e.dy||S.day)===DY);
   if(f==='k'){const n=pu(val),k=cands(n)[0];if(n===num1912(c))return;if(!k){toast('Invalid complaint no');return renderV()}if(rec.rows.some(o=>o!==c&&o.k===k)){toast('Duplicate complaint no, not saved');return renderV()}propFix(num1912(c),k,n,rec,DY);if(was)logFix(was.key,{di:was.di,z:was.z,d:was.d,old:was.old,now:n})}else{c.s=val;c.cl=/CLOSED/.test(val)?(c.cl||Date.now()):null}
   if(!LS.set('dt_r_'+DY,rec))toast('Could not save (storage full)')}
  else{const r=S.pr&&S.pr.rows&&S.pr.rows[i];if(!r)return;if(f==='k'){const n=full(val);if(n===full(r.k))return;const was=wrongList().find(e=>e.src==='PR'&&e.i===i),key='PR|'+full(r.i);if(was||fixes()[key])logFix(key,was?{di:was.di,z:was.z,d:was.d,old:was.old,now:n}:{now:n});r.k=n}else r.o=val==='Open'?1:0;S.pr=buildPR(S.pr.rows);LS.set('dt_pr',S.pr)}
