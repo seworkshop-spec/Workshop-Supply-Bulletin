@@ -147,7 +147,7 @@ table.dps,table.dpt{border-collapse:separate;border-spacing:0;width:max-content;
  <div class="row"><b id="nt" style="flex:1"></b><button id="ne" class="p">⬇ Download Excel</button></div><div class="sc" style="max-height:40vh;overflow:auto;margin-top:8px" id="nl"></div></dialog>
 <dialog id="ld" style="width:min(1250px,97vw)"><div class="row" style="margin:0 0 8px"><h3 id="lt" style="margin:0;flex:1"></h3><button id="le" class="p">⬇ Download Excel</button><button id="lx">Close</button></div><div class="mu" id="ln" style="margin-bottom:6px"></div><div class="sc" style="max-height:70vh;overflow:auto" id="lb"></div></dialog>
 <dialog id="dpd">
- <div class="dphd"><h2>DT PENDENCY</h2><div class="dptabs"><button id="dpt1" class="on">Summary</button><button id="dpt2">DT Pending sheet</button></div><span style="flex:1"></span><button id="dpup" class="dpb">⬆ Upload TF Tracker Data</button><button id="dpx">Close</button></div>
+ <div class="dphd"><h2>DT PENDENCY</h2><div class="dptabs"><button id="dpt1" class="on">Summary</button><button id="dpt2">DT Pending sheet</button></div><span style="flex:1"></span><button id="dpsv" class="dpb">⚙ TF servers</button><button id="dpup" class="dpb">⬆ Upload TF Tracker Data</button><button id="dpx">Close</button></div>
  <div class="dpbar">
   <button id="dpprev" title="Previous day">◀</button><span data-dbx="dpD"></span><button id="dpnext" title="Next day">▶</button><button id="dptoday">Today</button>
   <label>From</label><span data-dbx="dpF"></span><label>To</label><span data-dbx="dpT"></span><button id="dpshow" class="dpb">Show</button>
@@ -162,6 +162,7 @@ table.dps,table.dpt{border-collapse:separate;border-spacing:0;width:max-content;
  <div class="dpinfo" id="dpi"></div><div class="dpinfo" id="dptfl"></div><div class="dpsub" id="dpsub"></div>
  <div id="dpb"></div>
 </dialog>
+<dialog id="dsv" style="width:min(720px,96vw)"><h3 style="margin:0 0 6px">TF Tracker servers (one per division)</h3><div class="mu" style="font-size:12px;margin-bottom:6px">One line per division server:<br><b>NAME | https://xxxx.supabase.co | sb_publishable_... | table name (optional)</b><br>AZAMGARH is already built in. Use only the publishable (anon) key. The app only reads from these servers, it never writes to them.</div><textarea id="dsvt" style="width:100%;height:150px;font-size:12px" placeholder="BASTI | https://....supabase.co | sb_publishable_..."></textarea><div id="dsvs" class="mu" style="font-size:12px;margin:6px 0"></div><div class="row"><button class="p" id="dsvok">Save &amp; fetch now</button><button id="dsvx">Close</button></div></dialog>
 <dialog id="dpc"><div class="dphd"><button id="dpcback" class="dpb">← Back</button><h2 id="dpct" style="font-size:15px;letter-spacing:.06em"></h2><span style="flex:1"></span><button id="dpcsh">Open in sheet</button><button id="dpclx">⬇ Excel</button><button id="dpclp">🖨 Print / PDF</button></div><div class="dpinfo" id="dpcn"></div><div id="dpcb"></div></dialog>
 <dialog id="dpr"><h3 id="dprt" style="margin:0 0 4px;color:var(--dptt)"></h3><div id="dprs" style="font-size:12px;color:var(--dpmu);margin-bottom:8px"></div><div id="dpro"></div><div id="dprf"></div><div style="display:flex;gap:8px;margin-top:12px"><button id="dprok" class="dpb">Save response</button><button id="dprcx">Cancel</button></div></dialog>
 <div id="toast"></div><div id="pa"></div>
@@ -387,10 +388,10 @@ $('#sdchk').onclick=async()=>{try{const meta=SB?await sbReq('?select=k,t'):Objec
 $('#sdel').onclick=()=>{const sd=srcDay(S.day);if(!sd||!confirm('Delete the saved report for '+fd(sd)+(sd!==S.day?' (it also holds the data shown for '+fd(S.day)+')':'')+'?'))return;LS.del('dt_r_'+sd);S.days=S.days.filter(d=>d!==sd);LS.set('dt_days',S.days);S.day=null;$('#sd').close();render()};
 /* ---------- Google Sheet sync ---------- */
 /* ====== TF TRACKER automatic fetch (phase 2, OFF by default) - read only, never writes ====== */
-const TF_AUTO=false;  // set true later
-const TF_URL='';      // TF Tracker project URL
-const TF_KEY='';      // TF Tracker publishable (anon) key only. Never a secret/service_role key
-const TF_TABLE='';    // TF Tracker data table name
+const TF_AUTO=true;
+const TF_URL='https://ctmbrmymibxdyieqjmvz.supabase.co';      // TF Tracker project URL
+const TF_KEY='sb_publishable_aVFb5kRmT8vqK27hT0cuaQ_ftF41nH-';      // TF Tracker publishable (anon) key only. Never a secret/service_role key
+const TF_TABLE='data';    // TF Tracker data table name
 /* ================================================================ */
 /* ====== SUPABASE: paste your two values between the quotes ====== */
 const SB_URL='https://vdtjjuyhpvhcjxckwkzf.supabase.co';   // Project URL, e.g. https://abcd.supabase.co
@@ -399,8 +400,8 @@ const SB_KEY='sb_publishable_AkQZvj_nFO4NJbqZDy09SA_2PEm2KwJ';   // anon / publi
 const SB=!!(SB_URL&&SB_KEY);
 function sbBase(u){u=u.trim();const d=u.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);if(d)return'https://'+d[1]+'.supabase.co';const m=u.match(/[a-z0-9-]+\.supabase\.co/i);return m?'https://'+m[0]:u.replace(/\/+$/,'')}
 const DEF_URL='https://script.google.com/macros/s/AKfycbwoGiqvZDDXjOHXt5xTsj-V-WST3ebSThRQt4y_Fk4nEyWtUiqlKR6vvw7maHer4qy1/exec';
-const SY={url:SB?sbBase(SB_URL):DEF_URL,ts:LS.get(SB?'dt_ts_sb':'dt_ts',{}),q:{},timer:null,busy:false,iv:null},_set=LS.set,SK=k=>/^dt_(days$|r_|pr$|o_|pd_|po_|x_|cap$|fix$|mpr$|tf$|dp_x$)/.test(k);
-const VER='v8-dtpend',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const SY={url:SB?sbBase(SB_URL):DEF_URL,ts:LS.get(SB?'dt_ts_sb':'dt_ts',{}),q:{},timer:null,busy:false,iv:null},_set=LS.set,SK=k=>/^dt_(days$|r_|pr$|o_|pd_|po_|x_|cap$|fix$|mpr$|tf$|dp_x$|tfsrc$)/.test(k);
+const VER='v10-dtpend',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 function mark(k){if(SK(k)&&SY.url){SY.ts[k]=Date.now();_set(SB?'dt_ts_sb':'dt_ts',SY.ts);SY.q[k]=1;clearTimeout(SY.timer);SY.timer=setTimeout(push,1200);ind('Saving…')}}
 LS.set=(k,v)=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;const ok=_set(k,v);mark(k);return ok};
 LS.del=k=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;try{localStorage.removeItem(k)}catch(e){}mark(k)};
@@ -766,7 +767,7 @@ const dpBey=x=>Date.now()-x.reg>=48*H;
 const MOB=()=>matchMedia('(max-width:760px)').matches;
 
 /* ---------- TF Tracker data (phase 1: upload, phase 2: optional automatic read-only fetch) ---------- */
-const TFW={p:['prno','prnumber','prnum'],wk:['workshop','workshopname'],dv:['division'],ss:['substation','substationname'],fd:['feeder'],pd:['placeofdamage','placeofdamagedtransformer'],cap:['capacity','capacitykva'],k:['complainnumber','complaintnumber','complaintno','complainno'],pdt:['prdate'],je:['jename'],jm:['jemobile','jemobileno','jemobilenumber'],fm:['issuedtofirm','issuedfirm'],id:['issuedate','dtissuedate'],dn:['drivername'],dm:['drivermobile','drivermobileno'],rd:['replacementdate','dtreplacementdate'],rt:['returndate'],ht:['htprotection'],lt:['ltprotection'],dtc:['dtcno'],dtd:['dtcdate'],rm:['remark','remarks']};
+const TFW={p:['prno','prnumber','prnum'],wk:['workshop','workshopname'],dv:['division'],ss:['substation','substationname'],fd:['feeder'],pd:['placeofdamage','placeofdamagedtransformer'],cap:['capacity','capacitykva'],k:['complainnumber','complaintnumber','complaintno','complainno'],pdt:['prdate'],je:['jename'],jm:['jemobile','jemobileno','jemobilenumber'],fm:['issuedtofirm','issuedfirm','firm','firmname'],id:['issuedate','dtissuedate'],dn:['drivername'],dm:['drivermobile','drivermobileno'],rd:['replacementdate','dtreplacementdate','repldate','replacedate'],rt:['returndate'],ht:['htprotection','htprot'],lt:['ltprotection','ltprot'],dtc:['dtcno'],dtd:['dtcdate'],rm:['remark','remarks']};
 const TFL={p:'PR NO',wk:'WORKSHOP',dv:'DIVISION',ss:'SUBSTATION',fd:'FEEDER',pd:'PLACE OF DAMAGE',cap:'CAPACITY',k:'COMPLAIN NUMBER',pdt:'PR DATE',je:'JE NAME',jm:'JE MOBILE',fm:'ISSUED TO FIRM',id:'ISSUE DATE',dn:'DRIVER NAME',dm:'DRIVER MOBILE',rd:'REPLACEMENT DATE',rt:'RETURN DATE',ht:'HT PROTECTION',lt:'LT PROTECTION',dtc:'DTC NO',dtd:'DTC DATE',rm:'REMARK'};
 const TFD=['pdt','id','rd','rt','dtd'];
 var TFT=0;
@@ -787,19 +788,39 @@ function loadTF(R){let t;try{t=table(R,TFW,['p'])}catch(e){throw new Error('PR N
  const s=tfMerge(rows,0),miss=Object.keys(TFL).filter(f=>!(f in ix)).map(f=>TFL[f]);
  return tfLine()+'. '+s.add+' new PRs added, '+s.ex+' existing PRs updated, older PRs kept, '+skip+' rows without PR NO skipped.'+(miss.length?' COLUMNS NOT FOUND: '+miss.join(', ')+'.':'')}
 /* phase 2 (switched off): read-only automatic fetch from the TF Tracker database, never writes */
-const tfAutoOn=()=>!!(TF_AUTO&&TF_URL&&TF_KEY&&TF_TABLE);
-async function tfReq(){if(!tfAutoOn())return null;
- if(/sb_secret_|service_role/i.test(TF_KEY))throw new Error('TF_KEY must be the publishable (anon) key, never a secret key');
- try{const p=TF_KEY.split('.');if(p.length===3&&JSON.parse(atob(p[1].replace(/-/g,'+').replace(/_/g,'/'))).role==='service_role')throw new Error('TF_KEY must be the publishable (anon) key, never a secret key')}catch(e){if(/publishable/.test(e.message))throw e}
- const base=sbBase(TF_URL),all=[];
- for(let off=0;;off+=1000){const r=await fetch(base+'/rest/v1/'+encodeURIComponent(TF_TABLE)+'?select=*&limit=1000&offset='+off,{method:'GET',headers:{apikey:TF_KEY,Authorization:'Bearer '+TF_KEY}});
+/* TF Tracker servers: one per division. Azamgarh is built in; the others are added in "TF servers" (saved in the app, never written to the TF Tracker) */
+function tfSources(){const a=[];if(TF_URL&&TF_KEY)a.push({n:'AZAMGARH',url:TF_URL,key:TF_KEY,tb:TF_TABLE});for(const x of LS.get('dt_tfsrc',[]))if(x&&x.url&&x.key&&!a.some(y=>sbBase(y.url)===sbBase(x.url)))a.push(x);return a}
+const tfAutoOn=()=>!!(TF_AUTO&&tfSources().length);
+var TFTBS={},TFST={};
+const tfSecret=k=>{if(/sb_secret_|service_role/i.test(k))return true;try{const p=k.split('.');return p.length===3&&JSON.parse(atob(p[1].replace(/-/g,'+').replace(/_/g,'/'))).role==='service_role'}catch(e){return false}};
+async function tfFindTable(base,key,given){if(given)return given;if(TFTBS[base])return TFTBS[base];
+ const r=await fetch(base+'/rest/v1/',{method:'GET',headers:{apikey:key,Authorization:'Bearer '+key}});
+ if(!r.ok)throw new Error('could not list tables (HTTP '+r.status+') - give the table name for this server');
+ const j=await r.json(),defs=j.definitions||(j.components&&j.components.schemas)||{},names=Object.keys(defs);
+ let best='',sc=0;for(const n of names){const cols=Object.keys((defs[n]&&defs[n].properties)||{}).map(nz);let v=0;if(cols.some(c=>['prno','prnumber','prnum'].includes(c)))v+=3;for(const c of['drivername','drivermobile','issuedate','workshop','complainnumber','complainno','complaintno','capacity','jename'])if(cols.includes(c))v++;if(v>sc){sc=v;best=n}}
+ if(!best||sc<4)throw new Error('PR table not found automatically. Tables seen: '+(names.join(', ')||'none'));
+ return TFTBS[base]=best}
+async function tfOne(src){if(tfSecret(src.key))throw new Error('this key is a secret key - use the publishable (anon) key only');
+ const base=sbBase(src.url),all=[],tb=await tfFindTable(base,src.key,src.tb),since=ds(Date.now()-120*DAY);
+ for(let off=0;;off+=1000){const r=await fetch(base+'/rest/v1/'+encodeURIComponent(tb)+'?select=*&pr_date=gte.'+since+'&order=pr_date.desc,pr_no.asc&limit=1000&offset='+off,{method:'GET',headers:{apikey:src.key,Authorization:'Bearer '+src.key}});
   if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.message||('HTTP '+r.status))}
   const a=await r.json();all.push(...a);if(a.length<1000)break}
  const rows=[];for(const o of all){const N={};for(const k in o)N[nz(k)]=o[k];const x=tfRowFrom(f=>{for(const a of TFW[f])if(a in N)return N[a];return''});if(x.p)rows.push(x)}
  return rows}
+async function tfReq(){const S0=tfSources();if(!tfAutoOn())return null;
+ const res=await Promise.allSettled(S0.map(tfOne)),rows=[],bad=[];
+ res.forEach((r,i)=>{const n=S0[i].n||('Server '+(i+1));if(r.status==='fulfilled'){rows.push(...r.value);TFST[n]=r.value.length+' PRs'}else{TFST[n]='ERROR: '+(r.reason&&r.reason.message||r.reason);bad.push(n+': '+(r.reason&&r.reason.message||r.reason))}});
+ return{rows,bad,n:S0.length}}
 var TFI=null;
-async function tfPoll(){if(!tfAutoOn())return;try{const rows=await tfReq();DP.tfErr='';if(rows&&rows.length){const s=tfMerge(rows,1);if(s.ch)dpDraw(true)}}catch(e){DP.tfErr='TF Tracker unreachable: '+e.message}dpInfo()}
-
+async function tfPoll(){if(!tfAutoOn())return;try{const q=await tfReq();DP.tfErr=q.bad.length?'TF Tracker problem - '+q.bad.join(' | '):'';if(q.rows.length){const s=tfMerge(q.rows,1);if(s.ch)dpDraw(true)}}catch(e){DP.tfErr='TF Tracker unreachable: '+e.message}dpInfo()}
+function tfParseLine(l){l=l.trim();if(!l)return null;
+ if(/^TFSE1/i.test(l)){const t=l.slice(5).replace(/^[\s:.\-]+/,'');let o=null;for(const f of[()=>JSON.parse(t),()=>JSON.parse(atob(t)),()=>JSON.parse(decodeURIComponent(escape(atob(t))))])try{o=f();if(o)break}catch(e){}
+  if(!o||typeof o!=='object')throw new Error('TFSE1 code format not recognised - use  NAME | URL | KEY  for now');const g=(...k)=>{for(const x of k)if(o[x])return String(o[x])};return{n:(g('n','name','division','div')||'SERVER').toUpperCase(),url:g('url','u','supabaseUrl','SB_URL'),key:g('key','k','anon','anonKey','SB_KEY'),tb:g('tb','table')||''}}
+ const p=l.split(/\s*[|\t]\s*/);if(p.length<3)throw new Error('line needs NAME | URL | KEY : '+l.slice(0,40));return{n:p[0].toUpperCase(),url:sbBase(p[1]),key:p[2].trim(),tb:(p[3]||'').trim()}}
+function tfSvOpen(){const L=LS.get('dt_tfsrc',[]);$('#dsvt').value=L.map(x=>[x.n,x.url,x.key,x.tb||''].join(' | ')).join('\n');tfSvStat();$('#dsv').showModal()}
+function tfSvStat(){const S0=tfSources();$('#dsvs').innerHTML='Servers in use: '+(S0.length?S0.map(x=>'<b>'+esc(x.n)+'</b> - '+esc(TFST[x.n]||'not fetched yet')).join('<br>'):'none')}
+async function tfSvSave(){let L=[];try{L=$('#dsvt').value.split('\n').map(tfParseLine).filter(Boolean);for(const x of L){if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(x.url))throw new Error(x.n+': URL must look like https://xxxx.supabase.co');if(tfSecret(x.key))throw new Error(x.n+': this is a secret key. Use only the publishable (anon) key')}}catch(e){return toast(e.message)}
+ LS.set('dt_tfsrc',L);toast('Saved - fetching…');$('#dsvs').textContent='Fetching from all servers…';await tfPoll();tfSvStat();dpRefresh()}
 /* ---------- build the list of pending DT complaints ---------- */
 function adTok(s){return new Set(String(s||'').toLowerCase().replace(/[^a-z0-9ऀ-ॿ]+/g,' ').split(' ').filter(w=>w.length>2&&!ADSTOP.has(w)&&!/^\d+$/.test(w)))}
 function adSim(a,b){if(!a.size||!b.size)return false;let n=0;for(const w of a)if(b.has(w))n++;const mn=Math.min(a.size,b.size);if(mn===1)return n===1&&a.size===b.size&&[...a][0].length>=6;return n>=2&&n/mn>=.6}
@@ -907,7 +928,7 @@ function dpWs(){const B=dpBuild(),fill=(id,first,vals,cur)=>{const e=$(id);e.inn
  $('#dpag').value=DP.ag;$('#dpwb').value=DP.wb}
 const dpScopeTxt=()=>DP.ci||DP.zone||DP.wd||'PUVVNL';
 function dpInfo(R,shown){R=R||dpFilt();$('#dpi').textContent=R.length+' records - From '+(kdmy(DP.f)||'start')+' to '+(kdmy(DP.t)||'today')+(DP.wd?' - '+DP.wd:'')+(DP.zone?' - Zone '+DP.zone:'')+(DP.ci?' - '+DP.ci:'')+(DP.ag!==''?' - Ageing '+AGL[+DP.ag]:'')+(DP.wb?' - '+(DP.wb==='b'?'Beyond':'Within')+' time':'')+(shown!=null&&shown!==R.length?' - showing '+shown:'');
- $('#dptfl').textContent=tfLine()+(DP.tfErr?' - '+DP.tfErr:'')+(TF_AUTO&&!tfAutoOn()?' - TF auto fetch is ON but TF_URL / TF_KEY / TF_TABLE are not filled':'')}
+ $('#dptfl').textContent=tfLine()+(DP.tfErr?' - '+DP.tfErr:'')+(TF_AUTO&&!tfAutoOn()?' - TF auto fetch is ON but no server is set':'')+(tfAutoOn()&&!DP.tfErr?' - auto fetch ON ('+tfSources().length+' server'+(tfSources().length>1?'s':'')+')':'')}
 function dpBar(){$('#dpD').value=DP.dt?kdmy(DP.dt):'';$('#dpF').value=DP.dt?'':kdmy(DP.f);$('#dpT').value=DP.dt?'':kdmy(DP.t);$('#dpDh').value=DP.dt||'';$('#dpFh').value=DP.dt?'':DP.f;$('#dpTh').value=DP.dt?'':DP.t}
 function dpDraw(keep){const b=$('#dpb'),st=keep?[b.scrollTop,b.scrollLeft]:[0,0];$('#dpt1').classList.toggle('on',DP.tab==='s');$('#dpt2').classList.toggle('on',DP.tab==='l');
  const all=dpBuild(),sub=$('#dpsub');let h='';
@@ -974,7 +995,7 @@ function dpListPrint(L,f){if(!L.length)return toast('Nothing to print');const no
 /* ---------- wiring ---------- */
 document.querySelectorAll('[data-dbx]').forEach(s=>{const id=s.dataset.dbx;s.outerHTML='<span class="dbx"><input id="'+id+'" class="dtx" readonly placeholder="dd.mm.yyyy"><button type="button" class="dic" data-p="'+id+'" title="Open calendar">📅</button><input type="date" id="'+id+'h" class="dhid" tabindex="-1" aria-hidden="true"></span>'});
 $('#bdp').onclick=openDP;$('#dpx').onclick=()=>$('#dpd').close();$('#dpd').addEventListener('close',()=>clearInterval(TFI));
-$('#dpt1').onclick=()=>dpTab('s');$('#dpt2').onclick=()=>dpTab('l');$('#dpup').onclick=()=>openD('t');$('#dpxl').onclick=dpExcel;$('#dppr').onclick=dpPrint;
+$('#dpsv').onclick=tfSvOpen;$('#dsvok').onclick=tfSvSave;$('#dsvx').onclick=()=>$('#dsv').close();$('#dpt1').onclick=()=>dpTab('s');$('#dpt2').onclick=()=>dpTab('l');$('#dpup').onclick=()=>openD('t');$('#dpxl').onclick=dpExcel;$('#dppr').onclick=dpPrint;
 $('#dpprev').onclick=()=>{const k=DP.dt||todayK();dpSetDay(ds(new Date(k+'T00:00:00').getTime()-DAY))};
 $('#dpnext').onclick=()=>{const k=DP.dt||todayK();dpSetDay(ds(new Date(k+'T00:00:00').getTime()+DAY+H))};
 $('#dptoday').onclick=()=>dpSetDay(todayK());
