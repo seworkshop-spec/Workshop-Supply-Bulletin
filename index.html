@@ -155,7 +155,7 @@ table.dps,table.dpt{border-collapse:separate;border-spacing:0;width:max-content;
   <select id="dpws" title="Zone"><option value="">PUVVNL</option></select>
   <select id="dpci" title="Circle"><option value="">All circles</option></select>
   <select id="dpag" title="Ageing"><option value="">All ageing</option><option value="0">0-8 Hr</option><option value="1">8-18 Hr</option><option value="2">18-24 Hr</option><option value="3">24 Hrs &amp; More</option></select>
-  <select id="dpwb" title="Within / beyond time (from STS)"><option value="">Within + Beyond</option><option value="w">Within time</option><option value="b">Beyond time</option></select>
+  <select id="dpwb" title="Within (up to 48 hrs from registration) / beyond (48 hrs and more)"><option value="">Within + Beyond</option><option value="w">Within time</option><option value="b">Beyond time</option></select>
   <input id="dpq" placeholder="Search complaint no / mobile / address / PR no" style="min-width:220px;flex:1 1 220px;max-width:340px">
   <span style="flex:1"></span><button id="dpxl" class="dpb">⬇ Excel</button><button id="dppr" class="dpb">🖨 Print / PDF</button>
  </div>
@@ -400,7 +400,7 @@ const SB=!!(SB_URL&&SB_KEY);
 function sbBase(u){u=u.trim();const d=u.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);if(d)return'https://'+d[1]+'.supabase.co';const m=u.match(/[a-z0-9-]+\.supabase\.co/i);return m?'https://'+m[0]:u.replace(/\/+$/,'')}
 const DEF_URL='https://script.google.com/macros/s/AKfycbwoGiqvZDDXjOHXt5xTsj-V-WST3ebSThRQt4y_Fk4nEyWtUiqlKR6vvw7maHer4qy1/exec';
 const SY={url:SB?sbBase(SB_URL):DEF_URL,ts:LS.get(SB?'dt_ts_sb':'dt_ts',{}),q:{},timer:null,busy:false,iv:null},_set=LS.set,SK=k=>/^dt_(days$|r_|pr$|o_|pd_|po_|x_|cap$|fix$|mpr$|tf$|dp_x$)/.test(k);
-const VER='v7-dtpend',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const VER='v8-dtpend',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 function mark(k){if(SK(k)&&SY.url){SY.ts[k]=Date.now();_set(SB?'dt_ts_sb':'dt_ts',SY.ts);SY.q[k]=1;clearTimeout(SY.timer);SY.timer=setTimeout(push,1200);ind('Saving…')}}
 LS.set=(k,v)=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;const ok=_set(k,v);mark(k);return ok};
 LS.del=k=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;try{localStorage.removeItem(k)}catch(e){}mark(k)};
@@ -758,9 +758,11 @@ const dpEnt=t=>{const d=new Date(t);return p2(d.getDate())+'-'+MN3[d.getMonth()]
 const dpDiff=ms=>{const s=Math.floor(Math.max(0,ms)/1000),d=Math.floor(s/86400);return d+' days '+p2(Math.floor(s%86400/3600))+':'+p2(Math.floor(s%3600/60))+':'+p2(s%60)};
 const AGL=['0-8 Hr','8-18 Hr','18-24 Hr','24 Hrs & More'];
 const dpAgeIx=x=>{const h=(Date.now()-x.reg)/H;return h<8?0:h<18?1:h<24?2:3};
-const WIL=['0-8 Hr','8-12 Hr','12-18 Hr','18-24 Hr','24-48 Hr','48 Hr & More'],WIR=[[0,8],[8,12],[12,18],[18,24],[24,48],[48,null]];
-const BIL=['Under 2 Days','2 to 3 Days','3 to 5 Days','5 to 7 Days','7 Days & More'],BIR=[[0,48],[48,72],[72,120],[120,168],[168,null]];
+const WIL=['0-8 Hr','8-12 Hr','12-18 Hr','18-24 Hr','24-48 Hr'],WIR=[[0,8],[8,12],[12,18],[18,24],[24,48]];
+const BIL=['2 to 3 Days','3 to 5 Days','5 to 7 Days','7 Days & More'],BIR=[[48,72],[72,120],[120,168],[168,null]];
 const dpRIx=(R,h)=>{for(let i=0;i<R.length;i++)if(h>=R[i][0]&&(R[i][1]==null||h<R[i][1]))return i;return R.length-1};
+const DPCALLC=[0,2,3,5];
+const dpBey=x=>Date.now()-x.reg>=48*H;
 const MOB=()=>matchMedia('(max-width:760px)').matches;
 
 /* ---------- TF Tracker data (phase 1: upload, phase 2: optional automatic read-only fetch) ---------- */
@@ -817,12 +819,12 @@ function dpBuild(){if(DPC)return DPC;
   R.push({key:idOf(c),no:num1912(c),reg:c.reg,d:ds(c.reg),z:zk,di:String(c.ds||dist1912(c)||distFrom([c.c,c.dv])||'').toUpperCase(),ci:h[0],dv:h[1],sb:c.sb||'',ss:c.ss||(t&&t.ss)||'',
    je:c.je||(t&&t.je)||'',jm:c.jm||(t&&t.jm)||'',sd:c.sd||'',sm:c.sm||'',xn:c.xn||'',xm:c.xm||'',typ:'DT',nm:c.nm||'',mb:c.mb||'',ct:c.ct||'',rm:c.rm||'',ad:c.ad||'',
    beyond:/BEYOND/.test(c.s)?1:/WITHIN/.test(c.s)?0:-1,ws:wkn(pr&&pr.wp||'')||wkn(t&&t.wk||''),pn,idt:t?t.id:0,rdt:t?t.rd:0,
-   dmg:(pl+(cp?' '+(/^[\d.]+$/.test(cp)?cp+' KVA':cp):'')).trim(),cm:c.cm||'',found:!!pn,rep:'',wd:zn(zk),cap:dpCap(cp,c.rm),vil:dpVil(c.ad)})}
+   dmg:(pl+(cp?' '+(/^[\d.]+$/.test(cp)?cp+' KVA':cp):'')).trim(),cm:c.cm||'',found:!!pn,rep:'',tf:t||null,ro:null,wd:zn(zk),cap:dpCap(cp,c.rm),vil:dpVil(c.ad)})}
  const mob=new Map(),adr=new Map(),vcp=new Map();
  for(const x of R){const mn=String(x.mb).replace(/\D/g,'').slice(-10);x.mn=/^[6-9]\d{9}$/.test(mn)&&!/^(\d)\1{9}$/.test(mn)?mn:'';
   const an=String(x.ad||'').toLowerCase().replace(/[^a-z0-9\u0900-\u097f]+/g,'');x.an=an.length>=8?an:'';const vk=x.vil&&x.cap?x.dv+'|'+x.vil+'|'+x.cap:'';
   let o=null,why='';if(x.mn&&mob.has(x.mn)){o=mob.get(x.mn);why='same mobile'}else if(x.an&&adr.has(x.an)){o=adr.get(x.an);why='same address'}else if(vk&&vcp.has(vk)){o=vcp.get(vk);why='same village + TF capacity'}
-  if(o)x.rep='Repeat of '+o.no+' ('+why+')';
+  if(o){x.rep='Repeat of '+o.no+' ('+why+')';x.ro=o}
   if(x.mn&&!mob.has(x.mn))mob.set(x.mn,x);if(x.an&&!adr.has(x.an))adr.set(x.an,x);if(vk&&!vcp.has(vk))vcp.set(vk,x);x.auto=dpCat(x)}
  return DPC=R}
 
@@ -831,20 +833,20 @@ var DP={tab:'s',by:'z',zone:'',wd:'',ci:'',ag:'',wb:'',view:'c',f:'',t:'',dt:'',
 const todayK=()=>ds(Date.now());
 const dpScope=x=>(!DP.wd||x.wd===DP.wd)&&(!DP.zone||x.z===DP.zone)&&(!DP.ci||x.ci===DP.ci);
 function dpFilt(noScope){const base=dpBuild(),ov=LS.get('dt_dp_x',{}),q=DP.q.trim().toLowerCase(),fr=DP.f,to=DP.t;
- return base.filter(x=>(noScope||dpScope(x))&&(DP.ag===''||dpAgeIx(x)===+DP.ag)&&(!DP.wb||(DP.wb==='b'?x.beyond>0:x.beyond<=0))&&(!fr||x.d>=fr)&&(!to||x.d<=to)&&(!DP.ws||(DP.ws==='__none'?!x.ws:x.ws===DP.ws))&&(!q||(x.no+' '+x.mb+' '+x.ad+' '+x.pn).toLowerCase().includes(q)))
+ return base.filter(x=>(noScope||dpScope(x))&&(DP.ag===''||dpAgeIx(x)===+DP.ag)&&(!DP.wb||(DP.wb==='b'?dpBey(x):!dpBey(x)))&&(!fr||x.d>=fr)&&(!to||x.d<=to)&&(!DP.ws||(DP.ws==='__none'?!x.ws:x.ws===DP.ws))&&(!q||(x.no+' '+x.mb+' '+x.ad+' '+x.pn).toLowerCase().includes(q)))
   .map(x=>{const o=ov[x.key],p=String(ov['pr|'+x.key]||'').trim();let y=x;if(p){y={...x,pn:p,found:true,pov:1};y.auto=dpCat(y)}y.rs=ov['rs|'+x.key]||null;return o&&DPCAT.includes(o)?{...y,fin:o,ovr:1}:{...y,fin:y.auto}})}
-function dpMatch(x,f){return(!f.wd||x.wd===f.wd)&&(f.wb==null||(f.wb?x.beyond>0:x.beyond<=0))&&(!f.z||x.z===f.z)&&(!f.c||x.ci===f.c)&&(!f.dv||x.dv===f.dv)&&(!f.di||x.di===f.di)&&(!f.ws||(f.ws==='__none'?!x.ws:x.ws===f.ws))&&(f.cat==null||f.cat<0||x.fin===DPCAT[f.cat])&&(f.ag==null||dpAgeIx(x)===f.ag)&&(!f.key||x.key===f.key)&&(!f.h||((Date.now()-x.reg)/H>=f.h[0]&&(f.h[1]==null||(Date.now()-x.reg)/H<f.h[1])))}
-const DPK=[null,x=>x.z,x=>x.di,x=>x.ci,x=>x.dv,x=>x.sb,x=>x.ss,x=>x.je,x=>x.jm,x=>x.sd,x=>x.sm,x=>x.xn,x=>x.xm,x=>x.reg,x=>-x.reg,x=>-x.reg,x=>x.typ,x=>x.no,x=>x.nm,x=>x.mb,x=>x.ct,x=>x.rm,x=>x.ad,x=>x.beyond,x=>x.ws,x=>x.pn,x=>x.idt,x=>x.rdt,x=>x.dmg,x=>x.rep,x=>x.auto,x=>x.ovr?x.fin:'',x=>x.rs?x.rs.t:0];
+function dpMatch(x,f){return(!f.wd||x.wd===f.wd)&&(f.wb==null||(f.wb?dpBey(x):!dpBey(x)))&&(!f.z||x.z===f.z)&&(!f.c||x.ci===f.c)&&(!f.dv||x.dv===f.dv)&&(!f.di||x.di===f.di)&&(!f.ws||(f.ws==='__none'?!x.ws:x.ws===f.ws))&&(f.cat==null||f.cat<0||x.fin===DPCAT[f.cat])&&(f.ag==null||dpAgeIx(x)===f.ag)&&(!f.key||x.key===f.key)&&(!f.h||((Date.now()-x.reg)/H>=f.h[0]&&(f.h[1]==null||(Date.now()-x.reg)/H<f.h[1])))}
+const DPK=[null,x=>x.z,x=>x.di,x=>x.ci,x=>x.dv,x=>x.sb,x=>x.ss,x=>x.je,x=>x.jm,x=>x.sd,x=>x.sm,x=>x.xn,x=>x.xm,x=>x.reg,x=>-x.reg,x=>-x.reg,x=>x.typ,x=>x.no,x=>x.nm,x=>x.mb,x=>x.ct,x=>x.rm,x=>x.ad,x=>dpBey(x)?1:0,x=>x.ws,x=>x.pn,x=>x.idt,x=>x.rdt,x=>x.dmg,x=>x.rep,x=>x.auto,x=>x.ovr?x.fin:'',x=>x.rs?x.rs.t:0];
 function dpList(useFlt){let L=dpFilt();const f=useFlt&&DP.flt;if(f)L=L.filter(x=>dpMatch(x,f));const s=DP.sort,k=DPK[s.i]||DPK[13];
  L.sort((a,b)=>{const A=k(a),B=k(b),c=typeof A==='number'&&typeof B==='number'?A-B:String(A).localeCompare(String(B),undefined,{numeric:true});return c?c*s.d:a.reg-b.reg});return L}
-function dpVals(x,i,now){const D=v=>v||'-',age=now-x.reg;return[i+1,x.z,D(x.di),x.ci,x.dv,D(x.sb),D(x.ss),D(x.je),D(x.jm),D(x.sd),D(x.sm),D(x.xn),D(x.xm),dpEnt(x.reg),dpDiff(age),AGL[dpAgeIx(x)],x.typ,x.no,D(x.nm),D(x.mb),D(x.ct),D(x.rm),D(x.ad),x.beyond>0?'PENDING_BEYOND':x.beyond===0?'PENDING_WITHIN':'PENDING',D(x.ws),D(x.pn),x.idt?dmy(x.idt):'-',x.rdt?dmy(x.rdt):'-',D(x.dmg),x.rep||'-',x.auto,x.ovr?x.fin:'',dpResp(x)]}
+function dpVals(x,i,now){const D=v=>v||'-',age=now-x.reg;return[i+1,x.z,D(x.di),x.ci,x.dv,D(x.sb),D(x.ss),D(x.je),D(x.jm),D(x.sd),D(x.sm),D(x.xn),D(x.xm),dpEnt(x.reg),dpDiff(age),AGL[dpAgeIx(x)],x.typ,x.no,D(x.nm),D(x.mb),D(x.ct),D(x.rm),D(x.ad),dpBey(x)?'PENDING_BEYOND':'PENDING_WITHIN',D(x.ws),D(x.pn),x.idt?dmy(x.idt):'-',x.rdt?dmy(x.rdt):'-',D(x.dmg),x.rep||'-',x.auto,x.ovr?x.fin:'',dpResp(x)]}
 
 /* ---------- summary model ---------- */
 const DPBY={v:['Division wise',['ZONE','CIRCLE','DIVISION']],z:['Zone wise',['ZONE']],c:['Circle wise',['ZONE','CIRCLE']],d:['District wise',['ZONE','DISTRICT']],w:['Workshop wise',['ZONE','WORKSHOP']],wd:['Workshop division wise',['WORKSHOP DIVISION']]};
-const dpE=()=>({n:[0,0,0,0,0,0],a:[0,0,0,0],w:[0,0],wi:[0,0,0,0,0,0],bi:[0,0,0,0,0]}),dpAdd=(t,e)=>{for(const k of['n','a','w','wi','bi'])e[k].forEach((v,i)=>t[k][i]+=v)};
+const dpE=()=>({n:[0,0,0,0,0,0],a:[0,0,0,0],w:[0,0],wi:[0,0,0,0,0],bi:[0,0,0,0]}),dpAdd=(t,e)=>{for(const k of['n','a','w','wi','bi'])e[k].forEach((v,i)=>t[k][i]+=v)};
 const dpSc=(z,c)=>(!DP.wd||zn(z)===DP.wd)&&(!DP.zone||z===DP.zone)&&(!DP.ci||c==null||c===DP.ci);
 function dpSumModel(R,RA){const by=DP.by,names=DPBY[by][1],rows=[],M0={note:''};
- const put=(e,x)=>{const i=DPCAT.indexOf(x.fin);if(i<0)return;e.n[i]++;e.w[x.beyond>0?1:0]++;if(i===0){const h=(Date.now()-x.reg)/H;e.a[dpAgeIx(x)]++;if(x.beyond>0)e.bi[dpRIx(BIR,h)]++;else e.wi[dpRIx(WIR,h)]++}};
+ const put=(e,x)=>{const i=DPCAT.indexOf(x.fin);if(i<0)return;e.n[i]++;e.w[dpBey(x)?1:0]++;const h=(Date.now()-x.reg)/H;if(i===0)e.a[dpAgeIx(x)]++;if(dpBey(x))e.bi[dpRIx(BIR,h)]++;else e.wi[dpRIx(WIR,h)]++};
  const zo=z=>{const i=MASTER.findIndex(a=>a[0]===z);return i<0?1e6:i},zsort=a=>a.sort((p,q)=>zo(p)-zo(q)||p.localeCompare(q,undefined,{numeric:true}));
  if(by==='v'){const Z=new Map();const get=(z,c,d)=>{let a=Z.get(z);if(!a)Z.set(z,a=new Map());let b=a.get(c);if(!b)a.set(c,b=new Map());let e=b.get(d);if(!e)b.set(d,e=dpE());return e};
   for(const[z,c,d]of MASTER)if(dpSc(z,c))get(z,c,d);for(const x of R)put(get(x.z,x.ci,x.dv),x);
@@ -869,8 +871,8 @@ const dpTot=e=>e.n.reduce((a,b)=>a+b,0),sum=a=>a.reduce((p,q)=>p+q,0);
 const DPT={
  m:{t:'',heads:()=>[...DPCAT.map(c=>[c,'p2']),['WITHIN TIME','p4'],['BEYOND TIME','p4'],['GRAND TOTAL','p3']],vals:e=>[...e.n.map((n,i)=>[n,i]),[e.w[0],-1,null,0],[e.w[1],-1,null,1],[dpTot(e),-1]]},
  a:{t:'PR NOT RECEIVED - ageing (within time + beyond time)',heads:()=>[['PR NOT RECEIVED - TOTAL','p2'],...AGL.map(a=>[a,'p4'])],vals:e=>[[e.n[0],0],...e.a.map((n,j)=>[n,0,j])]},
- b:{t:'PR NOT RECEIVED - within time ageing and beyond time ageing',heads:()=>[['WITHIN TIME - TOTAL','p2'],...WIL.map(a=>[a,'p4']),['BEYOND TIME - TOTAL','p3'],...BIL.map(a=>[a,'p4'])],
-  vals:e=>[[sum(e.wi),0,null,0],...e.wi.map((n,j)=>[n,0,null,0,WIR[j]]),[sum(e.bi),0,null,1],...e.bi.map((n,j)=>[n,0,null,1,BIR[j]])]}};
+ b:{t:'PENDING DT COMPLAINTS ageing - within time (up to 48 hrs) and beyond time (48 hrs & more), all categories',heads:()=>[['WITHIN TIME - TOTAL','p2'],...WIL.map(a=>[a,'p4']),['BEYOND TIME - TOTAL','p3'],...BIL.map(a=>[a,'p4'])],
+  vals:e=>[[sum(e.wi),-1,null,0],...e.wi.map((n,j)=>[n,-1,null,0,WIR[j]]),[sum(e.bi),-1,null,1],...e.bi.map((n,j)=>[n,-1,null,1,BIR[j]])]}};
 function dpSumHead(M,k){return[...M.names,...DPT[k||'m'].heads().map(h=>h[0])]}
 function dpSumFlat(M,r,k){const v=[];if(r.k==='r')v.push(...r.lab);else{v.push(r.lab[0]);for(let i=1;i<M.nl;i++)v.push('')}DPT[k||'m'].vals(r.e).forEach(x=>v.push(x[0]));return v}
 function dpTblHTML(M,pr,k){const T=DPT[k];let h=(T.t?'<h4 class="dph">'+T.t+'</h4>':'')+'<table class="dps"><thead><tr>'+M.names.map(n=>'<th class="p1">'+n+'</th>').join('')+T.heads().map(a=>'<th class="'+a[1]+'">'+esc(a[0])+'</th>').join('')+'</tr></thead><tbody>';
@@ -887,15 +889,15 @@ function dpSheetHTML(L,pr){const now=Date.now(),cols=dpColIx(),cp=DP.view==='c',
  let h='<table class="dpt'+(cp?' dpcp':'')+'"><thead><tr>'+cols.map(i=>'<th'+(i>=26?' class="dsm"':'')+(pr?'':' data-s="'+i+'"')+'>'+esc(DPH[i])+(!pr&&DP.sort.i===i?(DP.sort.d>0?' ▲':' ▼'):'')+'</th>').join('')+'</tr></thead><tbody>';
  L.forEach((x,r)=>{const v=dpVals(x,r,now);h+='<tr>'+cols.map(i=>{const c=v[i];
    if(i===31)return pr?'<td>'+esc(c)+'</td>':'<td><select class="dpsel" data-k="'+esc(x.key)+'"><option value="">-</option>'+DPCAT.map(k=>'<option'+(x.ovr&&x.fin===k?' selected':'')+'>'+k+'</option>').join('')+'</select></td>';
-   if(!pr&&(i===8||i===10||i===12||i===19)){const n=tel(c);if(n)return'<td><a class="dpcall dpcl" data-k="'+esc(x.key)+'" data-w="'+(i===8?'JE':i===10?'SDO':i===12?'XEN':'Consumer')+'" href="tel:+91'+n+'" title="Call">📞 '+n+'</a></td>'}
+   if(!pr&&(i===8||i===10||i===12||i===19)){const n=tel(c);if(n)return'<td><a class="dpcall dpcl"'+(x.fin===DPCAT[0]||x.fin===DPCAT[3]?' data-r="1"':'')+' data-k="'+esc(x.key)+'" data-w="'+(i===8?'JE':i===10?'SDO':i===12?'XEN':'Consumer')+'" href="tel:+91'+n+'" title="Call">📞 '+n+'</a></td>'}
    if(i===25&&!pr)return'<td><input class="dppr'+(x.pov?' dpov':'')+'" data-k="'+esc(x.key)+'" value="'+esc(c==='-'?'':c)+'" placeholder="PR no" title="Workshop: enter PR number here"></td>';
    const sm=i>=26?' dsm':'';
-   if(i===30&&!pr&&(x.fin===DPCAT[0]||x.fin===DPCAT[3]))return'<td class="dpw dpc dsm"><a href="#" class="dprm" data-k="'+esc(x.key)+'" data-c="'+DPCAT.indexOf(x.fin)+'" title="Open call screen">📞 '+esc(c)+'</a></td>';
+   if(i===30&&!pr&&DPCALLC.includes(DPCAT.indexOf(x.fin)))return'<td class="dpw dpc dsm"><a href="#" class="dprm" data-k="'+esc(x.key)+'" data-c="'+DPCAT.indexOf(x.fin)+'" title="Open call screen">📞 '+esc(c)+'</a></td>';
    return'<td'+(i===32||DPWIDE.has(i)?' class="dpw'+(i===30?' dpc':'')+sm+'"':i===18&&cp?' class="dpw2"':i===23&&c==='PENDING_BEYOND'?' class="dpb2"':sm?' class="dsm"':'')+'>'+esc(c)+'</td>'}).join('')+'</tr>'});
  return h+'</tbody></table>'}
 
 /* ---------- drawing ---------- */
-const dpKpi=R=>{const n=DPCAT.map(c=>R.filter(x=>x.fin===c).length),w=[R.filter(x=>x.beyond<=0).length,R.filter(x=>x.beyond>0).length];return'<div class="dpk"><div data-kc="-1"><span>TOTAL PENDING DT</span><b>'+R.length+'</b></div>'+DPCAT.map((c,i)=>'<div data-kc="'+i+'"><span>'+c+'</span><b>'+n[i]+'</b></div>').join('')+'<div data-kw="0"><span>WITHIN TIME (STS)</span><b>'+w[0]+'</b></div><div data-kw="1"><span>BEYOND TIME (STS)</span><b>'+w[1]+'</b></div></div>'};
+const dpKpi=R=>{const n=DPCAT.map(c=>R.filter(x=>x.fin===c).length),w=[R.filter(x=>!dpBey(x)).length,R.filter(x=>dpBey(x)).length];return'<div class="dpk"><div data-kc="-1"><span>TOTAL PENDING DT</span><b>'+R.length+'</b></div>'+DPCAT.map((c,i)=>'<div data-kc="'+i+'"><span>'+c+'</span><b>'+n[i]+'</b></div>').join('')+'<div data-kw="0"><span>WITHIN TIME (UP TO 48 HRS)</span><b>'+w[0]+'</b></div><div data-kw="1"><span>BEYOND TIME (48 HRS &amp; MORE)</span><b>'+w[1]+'</b></div></div>'};
 const numSort=(a,b)=>a.localeCompare(b,undefined,{numeric:true});
 function dpAuto(){const B=dpBuild();DP.by=DP.ci?'v':DP.zone?'c':DP.wd?(new Set([...MASTER.filter(a=>zn(a[0])===DP.wd).map(a=>a[0]),...B.filter(x=>x.wd===DP.wd).map(x=>x.z)]).size>1?'z':'c'):'z'}
 function dpWs(){const B=dpBuild(),fill=(id,first,vals,cur)=>{const e=$(id);e.innerHTML='<option value="">'+first+'</option>'+vals.map(v=>'<option>'+esc(v)+'</option>').join('');e.value=vals.includes(cur)?cur:'';return e.value};
@@ -913,10 +915,10 @@ function dpDraw(keep){const b=$('#dpb'),st=keep?[b.scrollTop,b.scrollLeft]:[0,0]
  const R=dpFilt();
  if(!(S.pr&&S.pr.rows&&S.pr.rows.length)&&!getTF().length)h+='<div class="dpwn">PR data and TF Tracker data are not uploaded, so every complaint shows PR NOT RECEIVED. Upload PR Data (home screen) and TF Tracker data (button above).</div>';
  else if(!all.some(x=>x.je||x.nm||x.sd))h+='<div class="dpwn">Consumer, JE, SDO and XEN columns show "-" until the 1912 file is uploaded again (older saved days do not have these columns).</div>';
- if(DP.tab==='s'){sub.innerHTML='<label>Summary by <select id="dpby">'+Object.keys(DPBY).map(k=>'<option value="'+k+'"'+(k===DP.by?' selected':'')+'>'+DPBY[k][0]+'</option>').join('')+'</select></label><span class="dpinfo" style="padding:0">Click any number to open its complaints.</span>';
+ if(DP.tab==='s'){sub.innerHTML='<label>Summary by <select id="dpby">'+Object.keys(DPBY).map(k=>'<option value="'+k+'"'+(k===DP.by?' selected':'')+'>'+DPBY[k][0]+'</option>').join('')+'</select></label><span class="dpinfo" style="padding:0">Click any number to open its complaints (PR NOT RECEIVED, DT ISSUED, DT INSTALLED and REPEATED open the call screen).</span>';
   b.innerHTML=h+(R.length?dpKpi(R)+dpSumHTML(dpSumModel(R,dpFilt(1))):'<div class="dpem">No pending DT complaints for the selected dates / filters.</div>');dpInfo(R)}
  else{const f=DP.flt,L=dpList(true);let chip='';if(f){const p=[f.wd,f.z,f.c,f.dv,f.di,f.ws==='__none'?'NOT ASSIGNED':f.ws].filter(Boolean);chip='<span class="dpchip">Filter: '+esc((p.join(' / ')||'All')+(f.cat>=0&&f.cat!=null?' - '+DPCAT[f.cat]:'')+(f.ag!=null?' - '+AGL[f.ag]:'')+(f.h?' - '+dpHtxt(f.h):'')+(f.wb!=null?' - '+(f.wb?'Beyond':'Within')+' time':''))+' <a href="#" id="dpclr" style="color:inherit">✕ clear</a></span>'}
-  sub.innerHTML=chip+'<span>View: <button id="dpvc" class="'+(DP.view==='c'?'on2':'')+'">Compact view</button> <button id="dpvf" class="'+(DP.view==='f'?'on2':'')+'">Full view</button></span>'+(f&&(f.cat===0||f.cat===3||f.key)?'<button id="dpcl2" class="dpb">📞 Open call screen</button>':'')+(f?'<button id="dplx" class="dpb">⬇ Excel (this list)</button><button id="dplp" class="dpb">🖨 Print / PDF (this list)</button>':'')+'<span class="dpinfo" style="padding:0">Click a column heading to sort. Tap 📞 to call JE / SDO / XEN / consumer. Workshop JE: after PR is received type the PR number, and pick the status in the last column if the auto remark is not correct (the app reads the last column first, otherwise the auto remark).</span>';
+  sub.innerHTML=chip+'<span>View: <button id="dpvc" class="'+(DP.view==='c'?'on2':'')+'">Compact view</button> <button id="dpvf" class="'+(DP.view==='f'?'on2':'')+'">Full view</button></span>'+(f&&(DPCALLC.includes(f.cat)||f.key)?'<button id="dpcl2" class="dpb">📞 Open call screen</button>':'')+(f?'<button id="dplx" class="dpb">⬇ Excel (this list)</button><button id="dplp" class="dpb">🖨 Print / PDF (this list)</button>':'')+'<span class="dpinfo" style="padding:0">Click a column heading to sort. Tap 📞 to call JE / SDO / XEN / consumer. Workshop JE: after PR is received type the PR number, and pick the status in the last column if the auto remark is not correct (the app reads the last column first, otherwise the auto remark).</span>';
   b.innerHTML=h+(L.length?(MOB()?'<div class="dmob">'+L.slice(0,300).map(x=>dpCardHTML(x,Date.now())).join('')+(L.length>300?'<div class="dpem">Showing first 300 of '+L.length+' - use filters to narrow.</div>':'')+'</div>':dpSheetHTML(L)):'<div class="dpem">No pending DT complaints for the selected dates / filters.</div>');dpInfo(R,L.length)}
  b.scrollTop=st[0];b.scrollLeft=st[1]}
 function dpRefresh(){if($('#dpd').open){dpWs();dpBar();dpDraw(true)}}
@@ -955,8 +957,8 @@ function dpPrint(){const R=dpFilt();if(!R.length)return toast('Nothing to print'
  else html=dpSheetHTML(dpList(true),1);
  dpPrintPage(title,html)}
 /* ---------- list export (call list: required fields only) ---------- */
-const DPLC=['SR.NO','COMPLAINT NO','REGISTERED','AGEING','WITHIN / BEYOND','ZONE','CIRCLE','DIVISION','SUBDIVISION','SUBSTATION','JE NAME','JE MOBILE','SDO NAME','SDO MOBILE','XEN NAME','XEN MOBILE','CONSUMER NAME','CONSUMER MOBILE','REMARKS','ADDRESS','PR NUMBER','CATEGORY','JE RESPONSE'];
-const dpLrow=(x,i,now)=>{const D=v=>v||'';return[i+1,x.no,dpEnt(x.reg),AGL[dpAgeIx(x)]+' ('+dpDiff(now-x.reg)+')',x.beyond>0?'BEYOND TIME':'WITHIN TIME',x.z,x.ci,x.dv,D(x.sb),D(x.ss),D(x.je),D(x.jm),D(x.sd),D(x.sm),D(x.xn),D(x.xm),D(x.nm),D(x.mb),D(x.rm),D(x.ad),D(x.pn),x.fin||'',dpResp(x)]};
+const DPLC=['SR.NO','COMPLAINT NO','REGISTERED','AGEING','WITHIN / BEYOND','ZONE','CIRCLE','DIVISION','SUBDIVISION','SUBSTATION','JE NAME','JE MOBILE','SDO NAME','SDO MOBILE','XEN NAME','XEN MOBILE','CONSUMER NAME','CONSUMER MOBILE','REMARKS','ADDRESS','PR NUMBER','CATEGORY','JE RESPONSE','DRIVER NAME','DRIVER MOBILE','DT ISSUE DATE','REPEAT OF'];
+const dpLrow=(x,i,now)=>{const D=v=>v||'';return[i+1,x.no,dpEnt(x.reg),AGL[dpAgeIx(x)]+' ('+dpDiff(now-x.reg)+')',dpBey(x)?'BEYOND TIME':'WITHIN TIME',x.z,x.ci,x.dv,D(x.sb),D(x.ss),D(x.je),D(x.jm),D(x.sd),D(x.sm),D(x.xn),D(x.xm),D(x.nm),D(x.mb),D(x.rm),D(x.ad),D(x.pn),x.fin||'',dpResp(x),(x.tf&&x.tf.dn)||'',(x.tf&&x.tf.dm)||'',x.tf&&x.tf.id?dmy(x.tf.id):'',x.rep||'']};
 const dpLtitle=f=>{f=f||{};const p=[f.wd,f.z,f.c,f.dv,f.di].filter(Boolean);return'DT Pendency list · '+(f.cat>=0&&f.cat!=null?DPCAT[f.cat]:'Pending DT')+' · '+(p.join(' / ')||'PUVVNL')+(f.ag!=null?' · '+AGL[f.ag]:'')+(f.h?' · '+(f.wb?'Beyond':'Within')+' '+dpHtxt(f.h):f.wb!=null?' · '+(f.wb?'Beyond':'Within')+' time':'')};
 async function dpListExcel(L,f){if(typeof ExcelJS==='undefined')return toast('Excel library could not load (check internet)');if(!L.length)return toast('Nothing to download');
  try{const wb=new ExcelJS.Workbook(),B={style:'thin',color:{argb:'FFC9BBA3'}},bd={top:B,left:B,bottom:B,right:B},now=Date.now(),ws=wb.addWorksheet('List',{views:[{state:'frozen',xSplit:2,ySplit:1}]});
@@ -992,8 +994,8 @@ $('#dpd').addEventListener('click',e=>{const t=e.target;
  const rm=t.closest('a.dprm');if(rm){e.preventDefault();openCall({key:rm.dataset.k,cat:+rm.dataset.c});return}
  if(t.id==='dplx'){dpListExcel(dpList(true),DP.flt);return}if(t.id==='dplp'){dpListPrint(dpList(true),DP.flt);return}
  const rb=t.closest('.dprb');if(rb){dpRespOpen(rb.dataset.k,'JE');return}
- const td=t.closest('td.dpn[data-f]');if(td){const f=JSON.parse(td.dataset.f);f.cat=+td.dataset.c;if(td.dataset.a!=null)f.ag=+td.dataset.a;if(td.dataset.w!=null)f.wb=+td.dataset.w;if(td.dataset.h)f.h=td.dataset.h.split(',').map(v=>v===''?null:+v);if(f.cat===0||f.cat===3||MOB()){openCall(f);return}DP.flt=f;DP.tab='l';DP.sort={i:13,d:1};dpDraw();$('#dpb').scrollTop=0;return}
- const kc=t.closest('[data-kc]');if(kc){const c=+kc.dataset.kc;if(c===0||c===3||MOB()){openCall({cat:c});return}DP.flt={cat:c};DP.tab='l';dpDraw();return}
+ const td=t.closest('td.dpn[data-f]');if(td){const f=JSON.parse(td.dataset.f);f.cat=+td.dataset.c;if(td.dataset.a!=null)f.ag=+td.dataset.a;if(td.dataset.w!=null)f.wb=+td.dataset.w;if(td.dataset.h)f.h=td.dataset.h.split(',').map(v=>v===''?null:+v);if(DPCALLC.includes(f.cat)||MOB()){openCall(f);return}DP.flt=f;DP.tab='l';DP.sort={i:13,d:1};dpDraw();$('#dpb').scrollTop=0;return}
+ const kc=t.closest('[data-kc]');if(kc){const c=+kc.dataset.kc;if(DPCALLC.includes(c)||MOB()){openCall({cat:c});return}DP.flt={cat:c};DP.tab='l';dpDraw();return}
  const kw=t.closest('[data-kw]');if(kw){if(MOB()){openCall({wb:+kw.dataset.kw});return}DP.flt={wb:+kw.dataset.kw};DP.tab='l';dpDraw();return}
  const th=t.closest('.dpt th[data-s]');if(th){const i=+th.dataset.s;if(i===0)return;DP.sort=DP.sort.i===i?{i,d:-DP.sort.d}:{i,d:1};dpDraw(true);return}
  if(t.id==='dpclr'){e.preventDefault();DP.flt=null;dpDraw()}});
@@ -1014,13 +1016,34 @@ function dpCallDraw(){if(!DPCF)return;const L=dpCallList(),now=Date.now(),c=DPCF
  $('#dpcn').textContent=L.length+' complaints'+(ps.length?' - '+ps.join(' / '):'')+' - oldest first. Tap Call, speak to JE, then choose the response when you return.';
  const role=(x,lab,name,mob)=>{const n=dpTel(mob);return'<div class="dro"><span class="dl">'+lab+'</span><span class="dn">'+esc(name||'-')+(n?' · '+n:' · no number')+'</span>'+(n?'<a class="dpcl" data-k="'+esc(x.key)+'" data-w="'+lab+'" href="tel:+91'+n+'">📞 Call</a><a class="dpwa" target="_blank" rel="noopener" href="https://wa.me/91'+n+'">WhatsApp</a>':'')+'</div>'};
  $('#dpcb').innerHTML=L.length?L.map(x=>dpCardHTML(x,now)).join(''):'<div class="dpem">No complaints.</div>'}
-function dpCardHTML(x,now){const bey=x.beyond>0,r=x.rs,od=r&&((r.c==='PR2H'&&now-r.t>2*H)||(r.c==='CL5'&&now-r.t>5*6e4)),canR=x.fin===DPCAT[0]||x.fin===DPCAT[3];
- const role=(lab,name,mob)=>{const n=dpTel(mob);return'<div class="dro"><span class="dl">'+lab+'</span><span class="dn">'+esc(name||'-')+(n?' · '+n:' · no number')+'</span>'+(n?'<a class="dpcl" data-k="'+esc(x.key)+'" data-w="'+lab+'" href="tel:+91'+n+'">📞 Call</a><a class="dpwa" target="_blank" rel="noopener" href="https://wa.me/91'+n+'">WhatsApp</a>':'')+'</div>'};
+const dpHrs=x=>{const h=Math.floor((Date.now()-x.reg)/H);return h>=48?Math.floor(h/24)+' days '+h%24+' hrs':h+' hrs'};
+function dpMsg(x,who,nm){const c=DPCAT.indexOf(x.fin),tf=x.tf||{},o=x.ro,cons=who==='Consumer'||who==='Driver',loc=[x.ss,x.dv,x.ci].filter(Boolean).join(', '),
+ info=x=>'Complaint No.: '+x.no+'\nRegistered: '+dpEnt(x.reg)+' (pending '+dpHrs(x)+(dpBey(x)?', BEYOND 48 hrs':'')+')\nConsumer: '+(x.nm||'-')+(x.mb?' ('+x.mb+')':'')+'\nAddress: '+(x.ad||'-')+'\nSubstation / Division / Circle: '+loc,
+ prn=x.pn?'PR No. '+x.pn:'PR',cap=tf.cap?', '+tf.cap+' KVA':'',drv=(tf.dn||tf.dm)?'\nDriver: '+(tf.dn||'-')+(tf.dm?' ('+tf.dm+')':''):'',firm=tf.fm?'\nIssued to firm: '+tf.fm:'';
+ const sign='\n\nFrom Workshop Team PUVVNL';let t;
+ if(who==='Driver'){t='Namaste '+(nm||'')+' ji,\nWorkshop Team PUVVNL ki taraf se: '+prn+cap+' ka DT aapko issue hua hai'+(tf.id?' ('+dmy(tf.id)+')':'')+' jo abhi tak install nahi hua.\n'+info(x)+'\nKripya batayein DT kab tak site par pahunch kar install ho jayega.'}
+ else if(who==='Consumer'){
+  if(c===0)t='Namaste '+(nm||'')+' ji,\nWorkshop Team PUVVNL ki taraf se: aapki transformer shikayat no. '+x.no+' ke liye abhi tak PR prapt nahi hua hai. Kripya batayein ki transformer ki kya sthiti hai (jala hua hai ya site par theek ho gaya).'
+  else if(c===2)t='Namaste '+(nm||'')+' ji,\nWorkshop Team PUVVNL ki taraf se: aapki shikayat no. '+x.no+' ke liye DT issue ho chuka hai aur jald lagaya jayega. Kripya batayein ki DT lag gaya hai ya nahi.'
+  else if(c===3)t='Namaste '+(nm||'')+' ji,\nWorkshop Team PUVVNL ki taraf se: aapki shikayat no. '+x.no+' me DT lag chuka hai. Kripya confirm karein ki supply chalu hai ya nahi, taki shikayat band ki ja sake.'
+  else if(c===5)t='Namaste '+(nm||'')+' ji,\nWorkshop Team PUVVNL ki taraf se: aapki shikayat no. '+x.no+(o?' aur shikayat no. '+o.no:'')+' ek hi transformer ki lag rahi hain ('+(x.rep||'')+'). Kripya confirm karein ki ye alag transformer ki shikayat hai ya wahi.'
+  else t='Namaste '+(nm||'')+' ji,\nWorkshop Team PUVVNL ki taraf se: aapki transformer shikayat no. '+x.no+' abhi pending hai. Kripya apni sthiti batayein.'}
+ else{const h='Sir'+(nm?' ('+who+': '+nm+')':'')+',\nThis is to inform you that ';
+  if(c===0)t=h+'PR has NOT been received yet for the following DT complaint.\n'+info(x)+'\nKindly get the PR generated at the earliest and share the PR number / reply with the status.';
+  else if(c===3)t=h+'the DT has been installed'+(tf.rd?' on '+dmy(tf.rd):'')+' ('+prn+cap+') against the following complaint, but the complaint is still NOT closed.\n'+info(x)+'\nKindly get the complaint closed in the system and confirm.';
+  else if(c===2)t=h+'the DT ('+prn+cap+') has been issued'+(tf.id?' on '+dmy(tf.id):'')+' against the following complaint but is yet to be installed.'+firm+drv+'\n'+info(x)+'\nKindly get the DT installed at the earliest and confirm.';
+  else if(c===5)t=h+'the following complaint appears to be a REPEAT / DUPLICATE ('+(x.rep||'')+').\nThis complaint:\n'+info(x)+(o?'\n\nOther complaint:\n'+info(o)+'\nJE: '+(o.je||'-')+(o.jm?' ('+o.jm+')':''):'')+'\nKindly verify with the consumer and confirm whether it is a separate fault or the same one.';
+  else t=h+'the following DT complaint is pending ('+x.fin+').\n'+info(x)+'\nKindly update the status.'}
+ return t+sign}
+function dpCardHTML(x,now){const bey=dpBey(x),r=x.rs,od=r&&((r.c==='PR2H'&&now-r.t>2*H)||(r.c==='CL5'&&now-r.t>5*6e4)),ci=DPCAT.indexOf(x.fin),canR=ci===0||ci===3,tf=x.tf||{},o=x.ro;
+ const role=(lab,name,mob,base)=>{const n=dpTel(mob),m=dpMsg(base||x,/^JE|^SDO|^XEN/.test(lab)?lab.split(' ')[0]:lab.split(' ')[0],name);return'<div class="dro"><span class="dl">'+lab+'</span><span class="dn">'+esc(name||'-')+(n?' · '+n:' · no number')+'</span>'+(n?'<a class="dpcl"'+(canR?' data-r="1"':'')+' data-k="'+esc(x.key)+'" data-w="'+esc(lab)+'" href="tel:+91'+n+'">📞 Call</a><a class="dpwa" target="_blank" rel="noopener" href="https://wa.me/91'+n+'?text='+encodeURIComponent(m)+'">WhatsApp</a>':'')+'</div>'};
+ const tfi=x.tf?'<div class="dtx2"><b>Tracker:</b> '+[tf.p&&'PR '+tf.p,tf.wk,tf.cap&&tf.cap+' KVA',tf.fm&&'Firm: '+tf.fm,tf.id&&'Issued '+dmy(tf.id),tf.rd&&'Replaced '+dmy(tf.rd),tf.pd&&'Damage: '+tf.pd,tf.dtc&&'DTC '+tf.dtc,tf.rm&&'Remark: '+tf.rm].filter(Boolean).map(esc).join(' · ')+'</div>':'';
+ const oth=o?'<div class="dtx2" style="border-top:1px dashed var(--dpbd);margin-top:4px;padding-top:4px"><b>Other complaint: '+esc(o.no)+'</b> · '+esc(dpEnt(o.reg))+' · '+esc(o.fin||'')+'<br>'+esc(x.rep)+'<br><b>Remarks:</b> '+esc(o.rm||'-')+'<br><b>Address:</b> '+esc(o.ad||'-')+'</div>'+role('JE (other)',o.je,o.jm)+role('Consumer (other)',o.nm,o.mb,x):'';
  return'<div class="dcard"><div class="dch"><b>'+esc(x.no)+'</b><span class="dag'+(bey?' bey':'')+'">'+AGL[dpAgeIx(x)]+' · '+dpDiff(now-x.reg)+(bey?' · BEYOND':'')+'</span></div>'
   +'<div class="dcm">'+[x.ci,x.dv,x.sb,x.ss].filter(Boolean).map(esc).join(' › ')+'</div><div class="dtx2"><b>'+esc(x.fin||'')+'</b></div>'
-  +role('JE',x.je,x.jm)+role('SDO',x.sd,x.sm)+role('XEN',x.xn,x.xm)+role('Consumer',x.nm,x.mb)
+  +role('JE',x.je,x.jm)+((ci===2||ci===3)&&(tf.dn||tf.dm)?role('Driver',tf.dn,tf.dm):'')+role('SDO',x.sd,x.sm)+role('XEN',x.xn,x.xm)+role('Consumer',x.nm,x.mb)
   +'<div class="dtx2"><b>Remarks:</b> '+esc(x.rm||'-')+'</div><div class="dtx2"><b>Address:</b> '+esc(x.ad||'-')+'</div>'
-  +(x.pn?'<div class="dtx2"><b>PR:</b> '+esc(x.pn)+'</div>':'')
+  +(x.pn?'<div class="dtx2"><b>PR:</b> '+esc(x.pn)+'</div>':'')+tfi+oth
   +(r?'<div class="drs'+(od?' od':'')+'">'+esc(dpResp(x))+(od?' - time over, call again':'')+'</div>':'')
   +(canR?'<div style="margin-top:6px"><button class="dpb dprb" data-k="'+esc(x.key)+'">Add / change response</button></div>':'')+'</div>'}
 function dpRespOpen(k,who){const x=dpFilt().find(y=>y.key===k)||dpBuild().find(y=>y.key===k);if(!x)return;
@@ -1036,7 +1059,7 @@ function dpRespSave(){const d=$('#dpr').dataset,k=d.k,r=document.querySelector('
  if(code==='TFOK')o[k]=DPCAT[4];
  if(code==='NOTINST')o[k]=DPCAT[2];
  LS.set('dt_dp_x',o);mark('dt_dp_x');$('#dpr').close();toast('Response saved');if($('#dpc').open)dpCallDraw();if($('#dpd').open)dpDraw(true)}
-document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.dpcl');if(a)DPCALL={k:a.dataset.k,who:a.dataset.w,t:Date.now()}},true);
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.dpcl[data-r]');if(a)DPCALL={k:a.dataset.k,who:a.dataset.w,t:Date.now()}},true);
 const dpBack=()=>{if(!DPCALL||Date.now()-DPCALL.t<2500||$('#dpr').open)return;const c=DPCALL;DPCALL=null;dpRespOpen(c.k,c.who)};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(dpBack,400)});addEventListener('focus',()=>setTimeout(dpBack,400));
 $('#dpcback').onclick=()=>$('#dpc').close();$('#dpclx').onclick=()=>dpListExcel(dpCallList(),DPCF);$('#dpclp').onclick=()=>dpListPrint(dpCallList(),DPCF);$('#dpcsh').onclick=()=>{DP.flt=DPCF;DP.tab='l';$('#dpc').close();dpDraw()};
