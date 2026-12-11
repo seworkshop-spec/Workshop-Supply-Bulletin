@@ -86,7 +86,7 @@ body.pax main{display:none!important}body.pax #pa{display:block}
  <div class="mu" style="margin-top:8px">STS decides: WITHIN is never counted as beyond time. For BEYOND, earlier slots count it once it is older than the SLA. SLA alone is used only if STS says neither.</div>
  <div style="margin-top:12px"><label>Google Sheet sync link (Apps Script Web App URL)<br><input id="url" style="width:100%;margin-top:6px" placeholder="https://script.google.com/macros/s/.../exec"></label>
  <div class="row"><button id="surl">Connect &amp; sync</button><button id="sdis">Disconnect</button><span class="mu" id="sst"></span></div></div>
-<div class="row"><button class="p" id="sok">Save</button><button id="sdel" style="color:var(--bad)">Delete this day's report</button><button id="scx">Close</button></div></dialog>
+<div class="row"><button class="p" id="sok">Save</button><button id="sdchk">Check saved days</button><button id="sdel" style="color:var(--bad)">Delete this day's report</button><button id="scx">Close</button></div></dialog>
 <dialog id="vd" style="width:min(1000px,96vw)"><div class="row" style="margin:0 0 8px"><h3 style="margin:0;flex:1">View &amp; edit data</h3><button id="vt1" class="p">1912 Complaints</button><button id="vt2">PR Data</button><button id="vt3">Wrong complaints</button><button id="vx">Close</button></div>
  <div class="row" style="margin:0 0 8px"><input id="vq" placeholder="Search complaint no / circle / indent no" style="flex:1;min-width:200px"><span class="mu" id="vc"></span></div>
  <div class="row" style="margin:0 0 8px;align-items:center"><label>Zone <select id="vfz"></select></label><label><span id="vfl">Circle</span> <select id="vfc"></select></label><label>Division <select id="vfd"></select></label><button id="vfr">Reset filters</button><button id="vdl" class="p">⬇ Download Excel</button></div>
@@ -105,7 +105,8 @@ const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==nul
 const nz=s=>String(s==null?'':s).toLowerCase().replace(/[^a-z0-9]/g,'');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MON={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
-let S={zf:LS.get('dt_zf',''),sel:-1,days:LS.get('dt_days',[]),day:null,slot:null,sla:LS.get('dt_sla',24),pr:LS.get('dt_pr',null),rec:null,kind:null};
+const allDays=()=>{const st=new Set(LS.get('dt_days',[]));try{for(let i=0;i<localStorage.length;i++){const m=/^dt_r_(\d{4}-\d{2}-\d{2})$/.exec(localStorage.key(i)||'');if(m)st.add(m[1])}}catch(e){}return[...st].filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)).sort()};
+let S={zf:LS.get('dt_zf',''),sel:-1,days:allDays(),day:null,slot:null,sla:LS.get('dt_sla',24),pr:LS.get('dt_pr',null),rec:null,kind:null};
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',Math.max(3500,m.length*60))}
 function tsv(t){const R=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"'&&c==='')q=true;else if(ch==='\t'){r.push(c);c=''}else if(ch==='\n'){r.push(c);R.push(r);r=[];c=''}else if(ch!=='\r')c+=ch}if(c!==''||r.length){r.push(c);R.push(r)}return R}
 function table(R,want,req){for(let i=0;i<Math.min(30,R.length);i++){const h=R[i].map(nz),ix={};for(const k in want){const j=h.findIndex(x=>want[k].includes(x));if(j>=0)ix[k]=j}if(req.every(k=>k in ix))return{rows:R.slice(i+1),ix}}throw new Error('Required columns not found: '+req.join(', '))}
@@ -216,6 +217,7 @@ function kpl(t,m){return[['Previous days pending',t.prev,'C'],['Registered',t.re
 const row=(a,f)=>'<tr'+(f||'')+'>'+a.map((v,i)=>'<td>'+(i?v:esc(v))+'</td>').join('')+'</tr>';
 let LAST=null;var WLC=null,NSC=null,WC1=null;
 function render(){WLC=NSC=null;const out=$('#out');
+ {const ad=allDays();if(ad.join()!==S.days.join()){S.days=ad;LS.set('dt_days',ad)}}
  $('#day').innerHTML=S.days.length?S.days.slice().reverse().map(d=>'<option value="'+d+'"'+(d===S.day?' selected':'')+'>'+fd(d)+'</option>').join(''):'<option>No days</option>';
  if(!S.day||!S.days.includes(S.day))S.day=S.days[S.days.length-1]||null;
  const rec=S.day&&LS.get('dt_r_'+S.day,null);if(rec)rec.rows=uniq1912(rec.rows);LAST=null;
@@ -304,6 +306,11 @@ o.addEventListener('change',e=>{const t=e.target;const f=t.dataset.x;if(!f)retur
 o.addEventListener('click',e=>{if(e.target.id==='rst'){LS.del(okey());LS.del('dt_pd_'+S.day);LS.del('dt_po_'+S.day);render()}});
 $('#bs').onclick=()=>{$('#sla').value=S.sla;$('#sd').showModal()};$('#scx').onclick=()=>$('#sd').close();
 $('#sok').onclick=()=>{S.sla=+$('#sla').value||24;LS.set('dt_sla',S.sla);$('#sd').close();render()};
+$('#sdchk').onclick=async()=>{try{const meta=SB?await sbReq('?select=k,t'):Object.keys((await fetch(SY.url+'?action=meta').then(r=>r.json())).meta||{}).map(k=>({k}));
+ const cloud=meta.map(m=>m.k).filter(k=>/^dt_r_\d{4}-\d{2}-\d{2}$/.test(k)).map(k=>k.slice(5)).sort(),loc=allDays(),miss=cloud.filter(d=>localStorage.getItem('dt_r_'+d)==null),only=loc.filter(d=>!cloud.includes(d)&&localStorage.getItem('dt_r_'+d)!=null);
+ alert('Saved on cloud: '+(cloud.map(fd).join(', ')||'none')+'\nOn this device: '+(loc.map(fd).join(', ')||'none')+(miss.length?'\nNot downloaded here yet: '+miss.map(fd).join(', '):'')+(only.length?'\nOnly on this device (not on cloud): '+only.map(fd).join(', '):''));
+ if(miss.length&&confirm('Download the missing days now?')){miss.forEach(d=>delete SY.ts['dt_r_'+d]);await pull(true)}
+ if(only.length&&confirm('Upload the days that exist only on this device to the cloud?')){only.forEach(d=>mark('dt_r_'+d));mark('dt_days')}}catch(e){alert('Check failed: '+e.message)}};
 $('#sdel').onclick=()=>{if(!S.day||!confirm('Delete the report for '+fd(S.day)+'?'))return;LS.del('dt_r_'+S.day);S.days=S.days.filter(d=>d!==S.day);LS.set('dt_days',S.days);S.day=null;$('#sd').close();render()};
 /* ---------- Google Sheet sync ---------- */
 /* ====== SUPABASE: paste your two values between the quotes ====== */
@@ -324,11 +331,11 @@ async function push(){if(SB)return sbPush();const keys=Object.keys(SY.q);if(!key
  catch(e){keys.forEach(k=>SY.q[k]=1);ind('Sync error: '+e.message)}}
 async function pull(force){if(SB)return sbPull(force);if(!SY.url||SY.busy)return;const ae=document.activeElement;if(!force&&ae&&ae.isContentEditable)return;SY.busy=true;
  try{const m=await fetch(SY.url+'?action=meta').then(r=>r.json());if(!m.ok)throw new Error(m.error||'bad response');let ch=false;
-  for(const k in m.meta){if(m.meta[k]>(SY.ts[k]||0)&&!SY.q[k]){const r=await fetch(SY.url+'?action=get&k='+encodeURIComponent(k)).then(r=>r.json());
+  for(const k in m.meta){if((m.meta[k]>(SY.ts[k]||0)||(k.startsWith('dt_r_')&&localStorage.getItem(k)==null))&&!SY.q[k]){const r=await fetch(SY.url+'?action=get&k='+encodeURIComponent(k)).then(r=>r.json());
    if(k==='dt_pr'&&r.v){const b=buildPR(r.v.rows);_set(k,b)}else if(r.v===null)localStorage.removeItem(k);else _set(k,r.v);SY.ts[k]=m.meta[k];ch=true}}
   for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(SK(k)&&!(k in m.meta)&&!(SY.ts[k]>0)){SY.ts[k]=Date.now();SY.q[k]=1}}
   _set('dt_ts',SY.ts);if(Object.keys(SY.q).length){clearTimeout(SY.timer);SY.timer=setTimeout(push,300)}
-  if(ch){S.days=LS.get('dt_days',[]);S.pr=LS.get('dt_pr',null);render();if($('#vd').open)renderV()}ind('Synced '+hhmm())}
+  if(ch){S.days=allDays();S.pr=LS.get('dt_pr',null);render();if($('#vd').open)renderV()}ind('Synced '+hhmm())}
  catch(e){ind('Sync error: '+e.message);if(!S.days.length)setTimeout(()=>pull(true),5000)}finally{SY.busy=false}}
 async function sbReq(path,opt={}){const h={apikey:SB_KEY,'Content-Type':'application/json',...(opt.headers||{})};
  const r=await fetch(SY.url+'/rest/v1/dt_kv'+path,{...opt,headers:h});if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.message||('HTTP '+r.status))}return opt.method?null:r.json()}
@@ -342,7 +349,7 @@ async function sbPull(force){if(SY.busy)return;const ae=document.activeElement;i
     if(x.v===null)localStorage.removeItem(x.k);else _set(x.k,x.k==='dt_pr'?buildPR(x.v.rows):x.v);SY.ts[x.k]=x.t}}
   for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(SK(k)&&!have.has(k)){SY.ts[k]=SY.ts[k]||Date.now();SY.q[k]=1}}
   _set('dt_ts_sb',SY.ts);if(Object.keys(SY.q).length){clearTimeout(SY.timer);SY.timer=setTimeout(sbPush,300)}
-  if(need.length){S.days=LS.get('dt_days',[]);S.pr=LS.get('dt_pr',null);render();if($('#vd').open)renderV()}ind('Synced '+hhmm())}
+  if(need.length){S.days=allDays();S.pr=LS.get('dt_pr',null);render();if($('#vd').open)renderV()}ind('Synced '+hhmm())}
  catch(e){ind('Sync error: '+e.message);if(!S.days.length)setTimeout(()=>pull(true),5000)}finally{SY.busy=false}}
 function startSync(){clearInterval(SY.iv);if(SY.url){ind('Loading data…');pull(true);SY.iv=setInterval(()=>pull(),30000)}else ind('')}
 $('#surl').onclick=()=>{const u=$('#url').value.trim();if(!/^https:\/\/script\.google\.com\/.+\/exec/.test(u)){$('#sst').textContent='Paste the Web App URL ending with /exec';return}SY.url=u;_set('dt_url',u);ind('Connecting…');startSync()};
