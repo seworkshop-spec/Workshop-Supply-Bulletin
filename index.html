@@ -82,8 +82,6 @@ body.pax main{display:none!important}body.pax #pa{display:block}
  <div class="row"><input type="file" id="fi" accept=".xlsx,.xls,.csv"><span class="mu">or choose a file</span></div>
  <div class="row"><button class="p" id="ok">Save</button><button id="cx">Close</button><span id="msg" class="mu"></span></div></dialog>
 <dialog id="sd"><h3 style="margin:0 0 8px">Settings</h3>
- <label>SLA (hours), used to decide "beyond time" for older slots<br><input type="number" id="sla" min="1" max="200" style="width:100px;margin-top:6px"></label>
- <div class="mu" style="margin-top:8px">STS decides: WITHIN is never counted as beyond time. For BEYOND, earlier slots count it once it is older than the SLA. SLA alone is used only if STS says neither.</div>
  <div style="margin-top:12px"><label>Google Sheet sync link (Apps Script Web App URL)<br><input id="url" style="width:100%;margin-top:6px" placeholder="https://script.google.com/macros/s/.../exec"></label>
  <div class="row"><button id="surl">Connect &amp; sync</button><button id="sdis">Disconnect</button><span class="mu" id="sst"></span></div></div>
 <div class="row"><button class="p" id="sok">Save</button><button id="sdchk">Check saved days</button><button id="sdel" style="color:var(--bad)">Delete this day's report</button><button id="scx">Close</button></div></dialog>
@@ -111,7 +109,7 @@ function minRegDay(day){const raw=localStorage.getItem('dt_r_'+day);if(raw==null
 function vDays(){const st=new Set(allDays());for(const D of allDays()){const m=minRegDay(D);if(m>=D)continue;let t=new Date(m+'T00:00:00').getTime(),n=0;while(n++<62){const d=ds(t);if(d>D)break;st.add(d);t+=DAY}}return[...st].sort()}
 function srcDay(d){if(!d)return null;if(localStorage.getItem('dt_r_'+d)!=null)return d;const r=allDays().filter(x=>x>d&&minRegDay(x)<=d);return r[0]||null}
 const rk=d=>'dt_r_'+(srcDay(d)||d);
-let S={zf:LS.get('dt_zf',''),sel:-1,days:allDays(),day:null,slot:null,sla:LS.get('dt_sla',24),pr:LS.get('dt_pr',null),rec:null,kind:null};
+let S={zf:LS.get('dt_zf',''),sel:-1,days:allDays(),day:null,slot:null,pr:LS.get('dt_pr',null),rec:null,kind:null};
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',Math.max(3500,m.length*60))}
 function tsv(t){const R=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"'&&c==='')q=true;else if(ch==='\t'){r.push(c);c=''}else if(ch==='\n'){r.push(c);R.push(r);r=[];c=''}else if(ch!=='\r')c+=ch}if(c!==''||r.length){r.push(c);R.push(r)}return R}
 function table(R,want,req){for(let i=0;i<Math.min(30,R.length);i++){const h=R[i].map(nz),ix={};for(const k in want){const j=h.findIndex(x=>want[k].includes(x));if(j>=0)ix[k]=j}if(req.every(k=>k in ix))return{rows:R.slice(i+1),ix}}throw new Error('Required columns not found: '+req.join(', '))}
@@ -197,7 +195,7 @@ const zn=z=>{z=String(z).toUpperCase().trim();return z.replace(/[\s\-_.]*\(?\d+\
 const fix=a=>{a.tf=a.prg;a.prp=Math.max(0,a.prev+a.reg-a.prg)};
 function calc(rec,T,actual,D,zf,ext){const pr=(S.pr&&S.pr.m)||{},b=new Date(D+'T00:00:00').getTime(),cut=b-2*H,lim=ext?b+5*DAY:T,A={},L=[],st={open:0,prp:0,pb:0,opr:0,tf:0,tot:0},NSQ={};
  const prX=(c,a,f,pend)=>{const e=pr[c.k];if(!e||e[1]>lim)return;f.push('prg');a.tf++;a.prg++;a.prc++;st.tf++;if(e[2]&&pend){f.push('opr');a.opr++;st.opr++;if(e[3]&&(isFinite(T)?T:Date.now())-e[3]>=DAY){f.push('o24');a.o24++}}};
- const bf=(c,closed)=>closed?(/BEYOND/.test(c.s)||(!/WITHIN/.test(c.s)&&!!c.cl&&(c.cl-c.reg)/H>S.sla)):(/WITHIN/.test(c.s)?false:/BEYOND/.test(c.s)?(actual||(T-c.reg)/H>S.sla):((isFinite(T)?T:rec.t)-c.reg)/H>S.sla);
+ const bf=(c,closed)=>/BEYOND/.test(c.s);
  for(const c of withNS(rec)){if(c.reg>T||(zf&&zn(c.z)!==zf))continue;
   const isC=/CLOS|RESOLV/.test(c.s),pv=d0(c.reg)<b,closed=actual?(isC||!!(c.cl&&c.cl<=T)):!!(c.cl&&c.cl<=T);
   if(c.nsf){/* No Supply: PR counted only for previous-day PENDING or registered-on-date complaints; complaint itself enters the counts only if PR pending would go minus (below) */
@@ -309,11 +307,12 @@ o.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.
 o.addEventListener('change',e=>{const t=e.target;const f=t.dataset.x;if(!f)return;if(f==='rc'){const c=LS.get('dt_cap',{}),z=S.zf&&(Object.keys(CAP).find(k=>S.zf.startsWith(k))||S.zf);if(t.value==='')delete c[z];else c[z]=+t.value;LS.set('dt_cap',c)}
  else{const x=LS.get('dt_x_'+S.day,{}),k=f==='rd'?f:f+'|'+S.zf+'|'+S.sel;if(t.value==='')delete x[k];else x[k]=+t.value;LS.set('dt_x_'+S.day,x)}render()});
 o.addEventListener('click',e=>{if(e.target.id==='rst'){LS.del(okey());LS.del('dt_pd_'+S.day);LS.del('dt_po_'+S.day);render()}});
-$('#bs').onclick=()=>{$('#sla').value=S.sla;$('#sd').showModal()};$('#scx').onclick=()=>$('#sd').close();
-$('#sok').onclick=()=>{S.sla=+$('#sla').value||24;LS.set('dt_sla',S.sla);$('#sd').close();render()};
+$('#bs').onclick=()=>{$('#sd').showModal()};$('#scx').onclick=()=>$('#sd').close();
+$('#sok').onclick=()=>{$('#sd').close();render()};
 $('#sdchk').onclick=async()=>{try{const meta=SB?await sbReq('?select=k,t'):Object.keys((await fetch(SY.url+'?action=meta').then(r=>r.json())).meta||{}).map(k=>({k}));
  const cloud=meta.map(m=>m.k).filter(k=>/^dt_r_\d{4}-\d{2}-\d{2}$/.test(k)).map(k=>k.slice(5)).sort(),loc=allDays(),miss=cloud.filter(d=>localStorage.getItem('dt_r_'+d)==null),only=loc.filter(d=>!cloud.includes(d)&&localStorage.getItem('dt_r_'+d)!=null);
- alert('Saved on cloud: '+(cloud.map(fd).join(', ')||'none')+'\nOn this device: '+(loc.map(fd).join(', ')||'none')+(miss.length?'\nNot downloaded here yet: '+miss.map(fd).join(', '):'')+(only.length?'\nOnly on this device (not on cloud): '+only.map(fd).join(', '):''));
+ const rg=allDays().map(d=>{try{const r=JSON.parse(localStorage.getItem('dt_r_'+d)),a=(r.rows||[]).map(c=>c.reg).filter(Boolean);return fd(d)+': '+(r.rows||[]).length+' complaints, registered '+(a.length?fd(ds(Math.min(...a)))+' to '+fd(ds(Math.max(...a))):'-')}catch(e){return fd(d)+': unreadable'}}).join('\n');
+ alert('App '+VER+'\n\nReports on this device:\n'+rg+'\n\nSaved on cloud: '+(cloud.map(fd).join(', ')||'none')+'\nOn this device: '+(loc.map(fd).join(', ')||'none')+(miss.length?'\nNot downloaded here yet: '+miss.map(fd).join(', '):'')+(only.length?'\nOnly on this device (not on cloud): '+only.map(fd).join(', '):''));
  if(miss.length&&confirm('Download the missing days now?')){miss.forEach(d=>delete SY.ts['dt_r_'+d]);await pull(true)}
  if(only.length&&confirm('Upload the days that exist only on this device to the cloud?')){only.forEach(d=>mark('dt_r_'+d));mark('dt_days')}}catch(e){alert('Check failed: '+e.message)}};
 $('#sdel').onclick=()=>{const sd=srcDay(S.day);if(!sd||!confirm('Delete the saved report for '+fd(sd)+(sd!==S.day?' (it also holds the data shown for '+fd(S.day)+')':'')+'?'))return;LS.del('dt_r_'+sd);S.days=S.days.filter(d=>d!==sd);LS.set('dt_days',S.days);S.day=null;$('#sd').close();render()};
@@ -326,7 +325,7 @@ const SB=!!(SB_URL&&SB_KEY);
 function sbBase(u){u=u.trim();const d=u.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);if(d)return'https://'+d[1]+'.supabase.co';const m=u.match(/[a-z0-9-]+\.supabase\.co/i);return m?'https://'+m[0]:u.replace(/\/+$/,'')}
 const DEF_URL='https://script.google.com/macros/s/AKfycbwoGiqvZDDXjOHXt5xTsj-V-WST3ebSThRQt4y_Fk4nEyWtUiqlKR6vvw7maHer4qy1/exec';
 const SY={url:SB?sbBase(SB_URL):DEF_URL,ts:LS.get(SB?'dt_ts_sb':'dt_ts',{}),q:{},timer:null,busy:false,iv:null},_set=LS.set,SK=k=>/^dt_(days$|r_|pr$|o_|pd_|po_|x_|cap$|fix$|mpr$)/.test(k);
-const ind=m=>{$('#syb').textContent=m;$('#sst').textContent=m},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const VER='v3-alldays',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 function mark(k){if(SK(k)&&SY.url){SY.ts[k]=Date.now();_set(SB?'dt_ts_sb':'dt_ts',SY.ts);SY.q[k]=1;clearTimeout(SY.timer);SY.timer=setTimeout(push,1200);ind('Saving…')}}
 LS.set=(k,v)=>{WLC=NSC=null;const ok=_set(k,v);mark(k);return ok};
 LS.del=k=>{WLC=NSC=null;try{localStorage.removeItem(k)}catch(e){}mark(k)};
