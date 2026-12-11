@@ -1,5 +1,5 @@
 /* DT Complaint Report - service worker (keeps the app installable and opens it even when offline) */
-const C = 'dt-report-v6';
+const C = 'dt-report-v7';
 self.addEventListener('install', e => {
   self.skipWaiting();
   e.waitUntil(caches.open(C).then(c => c.addAll(['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'])).catch(() => {}));
