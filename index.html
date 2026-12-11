@@ -391,7 +391,7 @@ $('#sdel').onclick=()=>{const sd=srcDay(S.day);if(!sd||!confirm('Delete the save
 const TF_AUTO=true;
 const TF_URL='https://ctmbrmymibxdyieqjmvz.supabase.co';      // TF Tracker project URL
 const TF_KEY='sb_publishable_aVFb5kRmT8vqK27hT0cuaQ_ftF41nH-';      // TF Tracker publishable (anon) key only. Never a secret/service_role key
-const TF_TABLE='data';    // TF Tracker data table name
+const TF_TABLE='';    // TF Tracker data table name
 /* ================================================================ */
 /* ====== SUPABASE: paste your two values between the quotes ====== */
 const SB_URL='https://vdtjjuyhpvhcjxckwkzf.supabase.co';   // Project URL, e.g. https://abcd.supabase.co
@@ -401,7 +401,7 @@ const SB=!!(SB_URL&&SB_KEY);
 function sbBase(u){u=u.trim();const d=u.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);if(d)return'https://'+d[1]+'.supabase.co';const m=u.match(/[a-z0-9-]+\.supabase\.co/i);return m?'https://'+m[0]:u.replace(/\/+$/,'')}
 const DEF_URL='https://script.google.com/macros/s/AKfycbwoGiqvZDDXjOHXt5xTsj-V-WST3ebSThRQt4y_Fk4nEyWtUiqlKR6vvw7maHer4qy1/exec';
 const SY={url:SB?sbBase(SB_URL):DEF_URL,ts:LS.get(SB?'dt_ts_sb':'dt_ts',{}),q:{},timer:null,busy:false,iv:null},_set=LS.set,SK=k=>/^dt_(days$|r_|pr$|o_|pd_|po_|x_|cap$|fix$|mpr$|tf$|dp_x$|tfsrc$)/.test(k);
-const VER='v10b-dtpend',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const VER='v10c-dtpend',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 function mark(k){if(SK(k)&&SY.url){SY.ts[k]=Date.now();_set(SB?'dt_ts_sb':'dt_ts',SY.ts);SY.q[k]=1;clearTimeout(SY.timer);SY.timer=setTimeout(push,1200);ind('Saving…')}}
 LS.set=(k,v)=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;const ok=_set(k,v);mark(k);return ok};
 LS.del=k=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;try{localStorage.removeItem(k)}catch(e){}mark(k)};
@@ -794,7 +794,8 @@ const tfAutoOn=()=>!!(TF_AUTO&&tfSources().length);
 var TFTBS={},TFST={};
 const tfSecret=k=>{if(/sb_secret_|service_role/i.test(k))return true;try{const p=k.split('.');return p.length===3&&JSON.parse(atob(p[1].replace(/-/g,'+').replace(/_/g,'/'))).role==='service_role'}catch(e){return false}};
 async function tfFindTable(base,key,given){if(given)return given;if(TFTBS[base])return TFTBS[base];
- try{const p=await fetch(base+'/rest/v1/data?select=pr_no&limit=1',{headers:{apikey:key,Authorization:'Bearer '+key}});if(p.ok)return TFTBS[base]='data';if(p.status===401||p.status===403)throw new Error('server refused to read table data (HTTP '+p.status+') - ask the division admin to allow read (SELECT) for the data table')}catch(e){if(/refused/.test(e.message))throw e}
+ let den=0;for(const t of['dt_feed','data']){try{const p=await fetch(base+'/rest/v1/'+t+'?select=pr_no&limit=1',{headers:{apikey:key,Authorization:'Bearer '+key}});if(p.ok)return TFTBS[base]=t;if(p.status===401||p.status===403)den=p.status}catch(e){}}
+ if(den)throw new Error('server refused to read (HTTP '+den+') - the division admin must run the dt_feed SQL (see instructions) once')
  const r=await fetch(base+'/rest/v1/',{method:'GET',headers:{apikey:key,Authorization:'Bearer '+key}});
  if(!r.ok)throw new Error('could not list tables (HTTP '+r.status+') - give the table name for this server');
  const j=await r.json(),defs=j.definitions||(j.components&&j.components.schemas)||{},names=Object.keys(defs);
