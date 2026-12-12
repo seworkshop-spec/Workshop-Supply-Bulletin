@@ -134,7 +134,7 @@ table.dps,table.dpt{border-collapse:separate;border-spacing:0;width:max-content;
 <dialog id="sd"><h3 style="margin:0 0 8px">Settings</h3>
  <div style="margin-top:12px"><label>Google Sheet sync link (Apps Script Web App URL)<br><input id="url" style="width:100%;margin-top:6px" placeholder="https://script.google.com/macros/s/.../exec"></label>
  <div class="row"><button id="surl">Connect &amp; sync</button><button id="sdis">Disconnect</button><span class="mu" id="sst"></span></div></div>
-<div class="row"><button class="p" id="sok">Save</button><button id="sdchk">Check saved days</button><button id="sdel" style="color:var(--bad)">Delete this day's report</button><button id="scx">Close</button></div></dialog>
+<div class="row"><button class="p" id="sok">Save</button><button id="sdchk">Check saved days</button><button id="sdel" style="color:var(--bad)">Delete this day's report</button><button id="spw">Set / change delete password</button><button id="scx">Close</button></div></dialog>
 <dialog id="vd" style="width:min(1000px,96vw)"><div class="row" style="margin:0 0 8px"><h3 style="margin:0;flex:1">View &amp; edit data</h3><button id="vt1" class="p">1912 Complaints</button><button id="vt2">PR Data</button><button id="vt3">Wrong complaints</button><button id="vx">Close</button></div>
  <div class="row" style="margin:0 0 8px"><input id="vq" placeholder="Search complaint no / circle / indent no" style="flex:1;min-width:200px"><span class="mu" id="vc"></span></div>
  <div class="row" style="margin:0 0 8px;align-items:center"><label>Zone <select id="vfz"></select></label><label><span id="vfl">Circle</span> <select id="vfc"></select></label><label>Division <select id="vfd"></select></label><button id="vfr">Reset filters</button><button id="vdl" class="p">⬇ Download Excel</button></div>
@@ -385,7 +385,11 @@ $('#sdchk').onclick=async()=>{try{const meta=SB?await sbReq('?select=k,t'):Objec
  alert('App '+VER+'\n\nReports on this device:\n'+rg+'\n\nSaved on cloud: '+(cloud.map(fd).join(', ')||'none')+'\nOn this device: '+(loc.map(fd).join(', ')||'none')+(miss.length?'\nNot downloaded here yet: '+miss.map(fd).join(', '):'')+(only.length?'\nOnly on this device (not on cloud): '+only.map(fd).join(', '):''));
  if(miss.length&&confirm('Download the missing days now?')){miss.forEach(d=>delete SY.ts['dt_r_'+d]);await pull(true)}
  if(only.length&&confirm('Upload the days that exist only on this device to the cloud?')){only.forEach(d=>mark('dt_r_'+d));mark('dt_days')}}catch(e){alert('Check failed: '+e.message)}};
-$('#sdel').onclick=()=>{const sd=srcDay(S.day);if(!sd||!confirm('Delete the saved report for '+fd(sd)+(sd!==S.day?' (it also holds the data shown for '+fd(S.day)+')':'')+'?'))return;LS.del('dt_r_'+sd);S.days=S.days.filter(d=>d!==sd);LS.set('dt_days',S.days);S.day=null;$('#sd').close();render()};
+async function pwHash(p){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('dtrep|'+p));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function pwSet(){const a=prompt('Set a NEW delete password (4+ characters, only you should know it):');if(!a)return false;if(a.length<4){toast('Password needs 4 or more characters');return false}const b=prompt('Type the password again:');if(a!==b){toast('Passwords did not match');return false}LS.set('dt_pw',await pwHash(a));toast('Delete password saved');return true}
+async function pwCheck(){const h=LS.get('dt_pw',null);if(!h)return pwSet();const a=prompt('Enter delete password:');if(!a)return false;if(await pwHash(a)!==h){toast('Wrong password');return false}return true}
+$('#spw').onclick=async()=>{const h=LS.get('dt_pw',null);if(h){const a=prompt('Enter CURRENT delete password:');if(!a)return;if(await pwHash(a)!==h)return toast('Wrong password')}await pwSet()};
+$('#sdel').onclick=async()=>{const sd=srcDay(S.day);if(!sd||!confirm('Delete the saved report for '+fd(sd)+(sd!==S.day?' (it also holds the data shown for '+fd(S.day)+')':'')+'?'))return;if(!await pwCheck())return;LS.del('dt_r_'+sd);S.days=S.days.filter(d=>d!==sd);LS.set('dt_days',S.days);S.day=null;$('#sd').close();render()};
 /* ---------- Google Sheet sync ---------- */
 /* ====== TF TRACKER automatic fetch (phase 2, OFF by default) - read only, never writes ====== */
 const TF_AUTO=true;
@@ -400,8 +404,8 @@ const SB_KEY='sb_publishable_AkQZvj_nFO4NJbqZDy09SA_2PEm2KwJ';   // anon / publi
 const SB=!!(SB_URL&&SB_KEY);
 function sbBase(u){u=u.trim();const d=u.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);if(d)return'https://'+d[1]+'.supabase.co';const m=u.match(/[a-z0-9-]+\.supabase\.co/i);return m?'https://'+m[0]:u.replace(/\/+$/,'')}
 const DEF_URL='https://script.google.com/macros/s/AKfycbwoGiqvZDDXjOHXt5xTsj-V-WST3ebSThRQt4y_Fk4nEyWtUiqlKR6vvw7maHer4qy1/exec';
-const SY={url:SB?sbBase(SB_URL):DEF_URL,ts:LS.get(SB?'dt_ts_sb':'dt_ts',{}),q:{},timer:null,busy:false,iv:null},_set=LS.set,SK=k=>/^dt_(days$|r_|pr$|o_|pd_|po_|x_|cap$|fix$|mpr$|tf$|dp_x$|tfsrc$)/.test(k);
-const VER='v10e-dtpend',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const SY={url:SB?sbBase(SB_URL):DEF_URL,ts:LS.get(SB?'dt_ts_sb':'dt_ts',{}),q:{},timer:null,busy:false,iv:null},_set=LS.set,SK=k=>/^dt_(days$|r_|pr$|o_|pd_|po_|x_|cap$|fix$|mpr$|tf$|dp_x$|tfsrc$|pw$)/.test(k);
+const VER='v11-dtpend',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 function mark(k){if(SK(k)&&SY.url){SY.ts[k]=Date.now();_set(SB?'dt_ts_sb':'dt_ts',SY.ts);SY.q[k]=1;clearTimeout(SY.timer);SY.timer=setTimeout(push,1200);ind('Saving…')}}
 LS.set=(k,v)=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;const ok=_set(k,v);mark(k);return ok};
 LS.del=k=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;try{localStorage.removeItem(k)}catch(e){}mark(k)};
