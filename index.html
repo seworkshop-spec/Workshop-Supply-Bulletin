@@ -217,6 +217,7 @@ const isESC=v=>/(^|[^A-Z])E\.?S\.?C\.?([^A-Z]|$)|STORE/i.test(String(v==null?'':
 const wkn=v=>String(v==null?'':v).replace(/\bE\.?W\.?C\.?\b/gi,' ').replace(/\s+/g,' ').replace(/^[\s\-_,.\/()]+|[\s\-_,.\/()]+$/g,'').trim();
 const clean=v=>String(v==null?'':v).replace(/(&#x?[0-9A-Fa-f]+;|_x000D_|xA;)/g,' ').replace(/\s+/g,' ').trim();
 const TFBD=/TF\s*BD|T\/F\s*B\/?D|JAL\s*(GA?YA|GA?YI|GA?YE|GAI|GAE)/i;
+const DPCAT=['PR NOT RECEIVED','PR RECEIVED BUT DT YET TO BE ISSUED','DT ISSUED BUT YET TO BE INSTALLED','DT INSTALLED BUT COMPLAINT NOT CLOSED','DT NOT DAMAGE / REPAIRED AT SITE','REPEATED CASE'];
 var PRMC=null,PRMS=null,PRMT=null;
 function PRMAP(){if(window.NOX)return(S.pr&&S.pr.m)||{};let tf=[];try{tf=getTF()||[]}catch(e){}if(PRMC&&PRMS===S.pr&&PRMT===tf)return PRMC;const m={...((S.pr&&S.pr.m)||{})};
  for(const r of tf){try{if(!r||!r.p||!r.k)continue;const open=!r.id&&!r.rd,pd=+r.pdt||0,dd=pd?d0(pd):0;for(const c of(cands(String(r.k))||[])){if(!m[c])m[c]=[r.p,dd,open?1:0,open?pd:0]}}catch(e){}}
@@ -333,12 +334,12 @@ function render0(){WLC=NSC=null;const out=$('#out');
  const cells=ca;let dist='';
  zs.forEach(z=>{dist+='<tr class="z"><td colspan="15">'+esc(z)+'</td></tr>';const zt=Z();
   Object.keys(R.A[z]).sort((p,q)=>(R.A[z][q].prev+R.A[z][q].reg)-(R.A[z][p].prev+R.A[z][p].reg)).forEach(d=>{const a=R.A[z][d];for(const k of KEYS)zt[k]+=a[k];
-   dist+='<tr><td>'+esc(d)+'</td>'+ed(z,d,'prev',a.prev)+ed(z,d,'reg',a.reg)+'<td>'+(a.prev+a.reg)+'</td>'+ed(z,d,'cw',a.cw)+ed(z,d,'cbs',a.cbs)+ed(z,d,'cb',a.cb)+ed(z,d,'pw',a.pw)+ed(z,d,'pb',a.pb)+'<td>'+a.prg+'</td>'+'<td>'+a.prp+'</td><td>'+a.tf+'</td>'+ed(z,d,'n10',a.n10)+'<td>'+a.prg+'</td>'+'<td>'+a.opr+'</td><td>'+a.rsd+'</td><td>'+a.rpt+'</td>'+'</tr>'});
-  dist+=row([z+' Total'].concat(cells(zt),[zt.opr,zt.rsd,zt.rpt]),' class="t"')});
- dist+=row(['TOTAL'].concat(cells(tt),[tt.opr,tt.rsd,tt.rpt]),' class="g"');
+   dist+='<tr><td>'+esc(d)+'</td>'+ed(z,d,'prev',a.prev)+ed(z,d,'reg',a.reg)+'<td>'+(a.prev+a.reg)+'</td>'+ed(z,d,'cw',a.cw)+ed(z,d,'cbs',a.cbs)+ed(z,d,'cb',a.cb)+ed(z,d,'pw',a.pw)+ed(z,d,'pb',a.pb)+'<td>'+a.prg+'</td>'+'<td>'+a.prp+'</td><td>'+a.tf+'</td>'+ed(z,d,'n10',a.n10)+'<td>'+a.prg+'</td>'+'<td>'+a.opr+'</td>'+'</tr>'});
+  dist+=row([z+' Total'].concat(cells(zt),[zt.opr]),' class="t"')});
+ dist+=row(['TOTAL'].concat(cells(tt),[tt.opr]),' class="g"');
  out.innerHTML='<div class="card"><h2>'+(S.zf||'PUVVNL')+' TOTAL<span>Transformer Replacement Demand (DT damage &amp; PR pendency) · '+lbl+'</span></h2><div class="kp">'
  +kpl(tt,m).map(k=>k[4]?'<div class="k in"><span>'+k[0]+' </span><input type="number" min="0" data-x="'+k[4]+'" value="'+(k[1]??'')+'" placeholder="Enter"></div>':'<div class="k '+(k[3]||'')+'"><span>'+k[0]+'</span><b>'+k[1]+'</b></div>').join('')+'</div></div>'
- +'<div class="card"><h2>Zone / District wise report<span>'+lbl+' · click a blue cell to edit; related values adjust automatically <button class="sm" id="rst">Reset edits</button></span></h2><div class="sc"><table><tr><th>District</th><th>Previous days pending</th><th>Registered</th><th>Total</th><th>Closed within</th><th>Closed beyond status</th><th>Closed beyond</th><th>Pending within</th><th>Pending beyond</th><th>PR generated</th><th>PR pending</th><th>No. T/F damage</th><th>Not in 10pm report</th><th>Transformers damaged</th><th>Open PR</th><th>DT repaired at site</th><th>Repeated damage</th></tr>'+dist+'</table><div class="nt" style="font-size:12px;color:var(--mu);padding:6px 4px">PR pending = Total - PR generated - DT repaired at site - Repeated damage. DT repaired at site = complaints closed without a PR plus pending complaints marked DT NOT DAMAGE / REPAIRED AT SITE in DT Pendency. Repeated damage = pending complaints that DT Pendency shows as REPEATED CASE. PR data comes from the PR report and the TF Tracker (uploaded or fetched from the server).</div></div></div>'
+ +'<div class="card"><h2>Zone / District wise report<span>'+lbl+' · click a blue cell to edit; related values adjust automatically <button class="sm" id="rst">Reset edits</button></span></h2><div class="sc"><table><tr><th>District</th><th>Previous days pending</th><th>Registered</th><th>Total</th><th>Closed within</th><th>Closed beyond status</th><th>Closed beyond</th><th>Pending within</th><th>Pending beyond</th><th>PR generated</th><th>PR pending</th><th>No. T/F damage</th><th>Not in 10pm report</th><th>Transformers damaged</th><th>Open PR</th></tr>'+dist+'</table></div></div>'
  +'<div class="card"><h2>Status through day<span>'+(S.zf||'PUVVNL')+'</span></h2><div class="sc"><table><tr><th>Report time</th><th>Open</th><th>PR creation pending</th><th>Beyond time</th><th>Open PR</th><th>No. T/F damage</th></tr>'+slotRows.map(r=>row(r)).join('')+'</table></div></div>';decorate()}
 async function edit(z,d,f,txt){if(SY.url)await pull(true);if(!LAST||!LAST.A[z]||!LAST.A[z][d])return;const a=LAST.A[z][d],v=Math.max(0,parseInt(txt,10)||0);if(v===a[f])return render();const n={...a};n[f]=v;
  if(f==='cw')n.pw=Math.max(0,a.pw+a.cw-v);if(f==='pw')n.cw=Math.max(0,a.cw+a.pw-v);if(f==='cb')n.pb=Math.max(0,a.pb+a.cb-v);if(f==='pb')n.cb=Math.max(0,a.cb+a.pb-v);
@@ -348,19 +349,19 @@ async function xl(){if(!LAST)return toast('No report to export');if(typeof Excel
  try{const L=LAST,wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('Summary'),wa=wb.addWorksheet('Area wise'),wt=wb.addWorksheet('Status through day');
  const Bd={style:'thin',color:{argb:'FF7F9DB9'}},bd={top:Bd,left:Bd,bottom:Bd,right:Bd},ctr={horizontal:'center',vertical:'middle',wrapText:true},fl=c=>({type:'pattern',pattern:'solid',fgColor:{argb:'FF'+c}});
  const put=(w,r,c,v,o)=>{const x=w.getCell(r,c);x.value=v;x.border=bd;x.alignment=ctr;if(o)Object.assign(x,o);return x};
- const zone=S.zf||'PUVVNL',tl={font:{bold:true,size:12,color:{argb:'FF1F4E79'}}},COL='BCDEFGHIJKLMNOP';
+ const zone=S.zf||'PUVVNL',tl={font:{bold:true,size:12,color:{argb:'FF1F4E79'}}},COL='BCDEFGHIJKLMN';
  /* Area wise */
  wa.getCell('A1').value='Area wise';Object.assign(wa.getCell('A1'),tl);
- ['Area','Previous days pending','Registered','Total','Closed within','Closed beyond status','Closed beyond','Pending within','Pending beyond','PR generated','PR pending','No. T/F damage','Not in 10pm report','Transformers damaged','DT repaired at site','Repeated damage'].forEach((h,i)=>put(wa,3,i+1,h,{font:{bold:true,size:10},fill:fl('DCE6F1')}));
- wa.getRow(3).height=48;wa.getColumn(1).width=26;for(let i=2;i<=16;i++)wa.getColumn(i).width=13;
+ ['Area','Previous days pending','Registered','Total','Closed within','Closed beyond status','Closed beyond','Pending within','Pending beyond','PR generated','PR pending','No. T/F damage','Not in 10pm report','Transformers damaged'].forEach((h,i)=>put(wa,3,i+1,h,{font:{bold:true,size:10},fill:fl('DCE6F1')}));
+ wa.getRow(3).height=48;wa.getColumn(1).width=26;for(let i=2;i<=14;i++)wa.getColumn(i).width=13;
  let r=4;const zr=[],zv=[];
  L.zs.forEach(z=>{const s0=r,zt=Z();
   Object.keys(L.A[z]).sort().forEach(d=>{const a=L.A[z][d],v=ca(a);for(const k of KEYS)zt[k]+=a[k];put(wa,r,1,d,{font:{bold:true},alignment:{vertical:'middle'}});
-   v.concat([a.rsd,a.rpt]).forEach((n,i)=>{const fm=i===2?'B'+r+'+C'+r:i===9?'MAX(0,D'+r+'-J'+r+'-O'+r+'-P'+r+')':(i===10||i===12)?'J'+r:null;put(wa,r,i+2,fm?{formula:fm,result:n}:n,{font:{bold:true}})});r++});
+   v.forEach((n,i)=>{const fm=i===2?'B'+r+'+C'+r:i===9?null:(i===10||i===12)?'J'+r:null;put(wa,r,i+2,fm?{formula:fm,result:n}:n,{font:{bold:true}})});r++});
   put(wa,r,1,z+' Total',{font:{bold:true},fill:fl('FFFF00'),alignment:{vertical:'middle'}});
-  ca(zt).concat([zt.rsd,zt.rpt]).forEach((n,i)=>put(wa,r,i+2,{formula:'SUM('+COL[i]+s0+':'+COL[i]+(r-1)+')',result:n},{font:{bold:true},fill:fl('FFFF00')}));zr.push(r);r++});
+  ca(zt).forEach((n,i)=>put(wa,r,i+2,{formula:'SUM('+COL[i]+s0+':'+COL[i]+(r-1)+')',result:n},{font:{bold:true},fill:fl('FFFF00')}));zr.push(r);r++});
  const tr=r,t=L.tt;put(wa,tr,1,zone.toUpperCase()+' TOTAL',{font:{bold:true,color:{argb:'FFFFFFFF'}},fill:fl('1F4E79'),alignment:{vertical:'middle'}});
- ca(t).concat([t.rsd,t.rpt]).forEach((n,i)=>put(wa,tr,i+2,{formula:zr.map(q=>COL[i]+q).join('+'),result:n},{font:{bold:true,color:{argb:'FFFFFFFF'}},fill:fl('1F4E79')}));
+ ca(t).forEach((n,i)=>put(wa,tr,i+2,{formula:zr.map(q=>COL[i]+q).join('+'),result:n},{font:{bold:true,color:{argb:'FFFFFFFF'}},fill:fl('1F4E79')}));
  wa.views=[{state:'frozen',xSplit:1,ySplit:3}];
  /* Summary */
  const M={'Previous days pending':'B','Registered':'C','Total':'D','Closed within time':'E','Closed beyond time':'G','Pending within time':'H','Pending beyond time':'I','PR generated':'J','PR pending':'K','No. T/F damage':'L','Not in 10pm report':'M','Transformers damaged':'N','Prs created':'L'};
@@ -423,7 +424,7 @@ const SB=!!(SB_URL&&SB_KEY);
 function sbBase(u){u=u.trim();const d=u.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);if(d)return'https://'+d[1]+'.supabase.co';const m=u.match(/[a-z0-9-]+\.supabase\.co/i);return m?'https://'+m[0]:u.replace(/\/+$/,'')}
 const DEF_URL='https://script.google.com/macros/s/AKfycbwoGiqvZDDXjOHXt5xTsj-V-WST3ebSThRQt4y_Fk4nEyWtUiqlKR6vvw7maHer4qy1/exec';
 const SY={url:SB?sbBase(SB_URL):DEF_URL,ts:LS.get(SB?'dt_ts_sb':'dt_ts',{}),q:{},timer:null,busy:false,iv:null},_set=LS.set,SK=k=>/^dt_(days$|r_|pr$|o_|pd_|po_|x_|cap$|fix$|mpr$|tf$|dp_x$|dp_cap$|tfsrc$|pw$)/.test(k);
-const VER='v21-dtpend',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const VER='v22-dtpend',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 function mark(k){if(SK(k)&&SY.url){SY.ts[k]=Date.now();_set(SB?'dt_ts_sb':'dt_ts',SY.ts);SY.q[k]=1;clearTimeout(SY.timer);SY.timer=setTimeout(push,1200);ind('Saving…')}}
 LS.set=(k,v)=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;const ok=_set(k,v);mark(k);return ok};
 LS.del=k=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;try{localStorage.removeItem(k)}catch(e){}mark(k)};
@@ -612,7 +613,7 @@ $('#le').onclick=()=>xlsxDown(LL.head,LL.rows,LL.title);$('#lx').onclick=()=>$('
 function drill(k,z,d,title,shown,items){const keys=k==='total'?['total']:k.split('+');
  const rows=(items||LAST.L).filter(i=>(!z||i.z===z)&&(!d||i.d===d)&&keys.some(x=>i.f.includes(x))).map(i=>crow(i.c,i.f.includes('cw')||i.f.includes('cb')||i.f.includes('cbs')));
  showList(title,CH,rows,keys.length===1&&keys[0]==='prp'?'Pending Distribution Transformer complaints (within + beyond time) for which PR is not received.':shown!=null&&+shown!==rows.length?'The report shows '+shown+' because of manual edits or adjustments; this list has the actual complaints in the uploaded data.':'')}
-const COLK=['prev','reg','total','cw','cbs','cb','pw','pb','prg','prp','prg','n10','prg','opr','rsd','rpt'];
+const COLK=['prev','reg','total','cw','cbs','cb','pw','pb','prg','prp','prg','n10','prg','opr'];
 const CARDK={'Previous days pending':'prev','Registered':'reg','Total':'total','Closed within time':'cw','Closed beyond time':'cb','Pending within time':'pw','Pending beyond time':'pb','PR generated':'prg','PR pending':'prp','No. T/F damage':'prg','Not in 10pm report':'n10','Transformers damaged':'prg','Prs created':'prg','Prs open':'opr','Workshop PR pending':'wopr','Workshop PR pending over 24hrs':'o24','Complaints received 48hrs':'r48','Pending ageing report total':'wopr'};
 let EDIT=false;
 const link=el=>{el.style.cursor='pointer';el.style.textDecoration='underline'};
@@ -766,7 +767,6 @@ $('#bg').onclick=()=>{$('#gd').showModal();renderG()};$('#gx').onclick=()=>$('#g
 $('#gv').onchange=renderG;$('#gt').onchange=renderG;$('#gz').onchange=renderG;
 $('#gm').addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset.gm==null)return;const v=$('#gv').value,id=isNaN(+t.dataset.gm)?t.dataset.gm:+t.dataset.gm,a=GSEL[v];if(t.checked){if(!a.includes(id))a.push(id)}else GSEL[v]=a.filter(x=>x!==id);renderG()});
 /* ====================== DT PENDENCY ====================== */
-const DPCAT=['PR NOT RECEIVED','PR RECEIVED BUT DT YET TO BE ISSUED','DT ISSUED BUT YET TO BE INSTALLED','DT INSTALLED BUT COMPLAINT NOT CLOSED','DT NOT DAMAGE / REPAIRED AT SITE','REPEATED CASE'];
 const DPH=['SR.NO','ZONE','DISTRICT','CIRCLE','DIVISION','SUBDIVISION','SUBSTATION','JE NAME','JE MOBILE NUMBER','SDO NAME','SDO MOBILE NUMBER','XEN NAME','XEN MOBILE NUMBER','entrydate','DIFF','AGEING','COM_SUB_TYPE_NAME','COMPLAINT_NO','CONSUMER_NAME','MOBILENO','CONSUMER_TYPE','REMARKS','ADDRESS','Complaint_status','WORKSHOP','PR NUMBER','DT ISSUE DATE','DT REPLACEMENT DATE','DT DAMAGE','REPEATED/DUPLICATE COMPLAIN','Complaint Redressal Progress (Auto Remarks)','Complaint Redressal Progress (Filled by Workshop IF Auto Remark not correct)','JE RESPONSE (after call)','CAPACITY (KVA)'];
 const DPWIDE=new Set([21,22,28,29,30,31,32]);
 const DPHIDE=new Set([9,10,11,12,13,14,15,16,20]);
@@ -840,6 +840,7 @@ async function tfReq(){const S0=tfSources();if(!tfAutoOn())return null;
  return{rows,bad,n:S0.length}}
 var TFI=null;
 async function tfPoll(){if(!tfAutoOn())return;try{const q=await tfReq();DP.tfErr=q.bad.length?'TF Tracker problem - '+q.bad.join(' | '):'';if(q.rows.length){const s=tfMerge(q.rows,1);if(s.ch){dpDraw(true);try{if(S.days&&S.days.length)render()}catch(e){}}}}catch(e){DP.tfErr='TF Tracker unreachable: '+e.message}dpInfo()}
+setTimeout(()=>{try{if(S.days&&S.days.length)render()}catch(e){}},400);
 setTimeout(()=>{if(tfAutoOn()){tfPoll();clearInterval(TFI);TFI=setInterval(tfPoll,3e5)}},2500);
 function tfParseLine(l){l=l.trim();if(!l)return null;
  if(/^TFSE1/i.test(l)){const t=l.slice(5).replace(/^[\s:.\-]+/,'');let o=null;for(const f of[()=>JSON.parse(t),()=>JSON.parse(atob(t)),()=>JSON.parse(decodeURIComponent(escape(atob(t))))])try{o=f();if(o)break}catch(e){}
