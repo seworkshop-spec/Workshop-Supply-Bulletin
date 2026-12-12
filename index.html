@@ -53,6 +53,44 @@ tr.ct td{background:rgba(15,157,107,.16);font-weight:700}tr.ch td{font-weight:60
 @media print{tr.t td{background:#cfe0fb!important;color:#000!important}tr.ct td{background:#d9f2e3!important;color:#000!important}tr.g td{background:#12296b!important;color:#fff!important}
 body.pax main{display:none!important}body.pax #pa{display:block}
 #pa tr.z td{background:#f1f5f9!important;color:#000!important}#pa tr.ch td{background:#f8fafc!important;color:#000!important}#pa td,#pa th{text-decoration:none!important;cursor:default}#pa table{width:100%}#pa th{background:#e5e7eb!important;color:#000!important}#pa h3{font-size:13px}}
+/* ---- main report: DT Pendency look ---- */
+@media screen{
+:root{--m-bg:#FAF3E8;--m-cd:#F3EBDD;--m-bd:#C9BBA3;--m-tt:#9A2E10;--m-num:#1F2A8A;--m-pe:#FBD9B5;--m-mi:#CDEBD8;--m-tot:#F5E6CF;--m-zt:#EBD3AE;--m-bt:#C8400E;--m-ln:#111;--m-tx:#3a2a1c;--m-mu:#7a6a58}
+@media(prefers-color-scheme:dark){:root{--m-bg:#1b1611;--m-cd:#2a231b;--m-bd:#4d4132;--m-tt:#f0a07f;--m-num:#a9b8ff;--m-pe:#5d3d22;--m-mi:#1f4a37;--m-tot:#3a2f21;--m-zt:#4a3b27;--m-bt:#d4501a;--m-ln:#9a9a9a;--m-tx:#efe4d3;--m-mu:#b8a78f}}
+body{background:var(--m-bg)}
+main{max-width:none;padding:14px 16px;color:var(--m-tx)}
+main .pills{gap:8px;margin-bottom:14px}main .pills button{font-size:14px;font-weight:700;padding:8px 18px;background:var(--m-cd);border:1px solid var(--m-bd);color:var(--m-tx)}main .pills .on{background:var(--m-bt);border-color:var(--m-bt);color:#fff}
+main .card{background:var(--m-cd);border:1px solid var(--m-bd);border-radius:12px;padding:14px 16px;box-shadow:none}
+main .card h2{font-size:18px;font-weight:800;color:var(--m-tt)}main .card h2 span{font-size:13px;color:var(--m-mu)}
+main .kp{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+main .k{background:var(--m-bg);border:1px solid var(--m-bd);border-left:4px solid var(--m-bt);border-radius:10px;padding:10px 12px}
+main .k span{display:block;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--m-tt);text-transform:uppercase}
+main .k b{font-size:30px;color:var(--m-num);margin-top:2px}main .k.r{border-left-color:var(--bad)}main .k.r b{color:var(--bad)}main .k.g{border-left-color:var(--ok)}main .k.g b{color:var(--ok)}
+main .k.in{border-left-color:#d97706}main .k input{font-size:18px;font-weight:800}
+main .sc{border:0;border-radius:0}
+main table{border-collapse:separate;border-spacing:0;font-size:15px;border-top:1px solid var(--m-ln);border-left:1px solid var(--m-ln)}
+main th,main td{border-right:1px solid var(--m-ln);border-bottom:1px solid var(--m-ln)}
+main th{background:var(--m-mi);color:var(--m-tt);font-size:13px;font-weight:800;letter-spacing:.03em;padding:8px 6px;white-space:normal;line-height:1.25;border-bottom:2px solid var(--m-ln);text-transform:uppercase}
+main td{padding:7px 8px;font-size:15px;color:var(--m-tx)}
+main td:first-child,main th:first-child{white-space:normal;font-weight:800;min-width:96px}
+main th:first-child{background:var(--m-pe)}
+main tr.z td{background:var(--m-pe);color:var(--m-tt);font-size:16px;font-weight:800}
+main tr.t td{background:var(--m-tot);color:var(--m-tx);font-weight:800}
+main tr.g td{background:var(--m-bt);color:#fff;font-weight:800;font-size:16px}
+main td[data-k],main td[data-slot],main .k b[data-card]{color:var(--m-num);font-weight:700}
+main tr.t td[data-k],main tr.z td[data-k]{color:var(--m-num)}main tr.g td[data-k]{color:#fff}
+main td.ed{background:rgba(31,42,138,.06)}
+main tbody tr:hover td:not([colspan]){filter:brightness(.97)}
+}
+@media screen and (max-width:760px){
+main{padding:8px}main .card{padding:10px;border-radius:10px;margin-bottom:12px}main .card h2{font-size:16px}
+main .pills{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}main .pills button{white-space:nowrap;flex:0 0 auto}
+main .kp{grid-template-columns:repeat(2,1fr);gap:8px}main .k{padding:8px 10px}main .k span{font-size:11px}main .k b{font-size:26px}
+main table{font-size:14px}main th{font-size:11px;padding:6px 3px}main td{padding:6px 5px;font-size:14px}
+main tr{background:var(--m-bg)}main td:first-child,main th:first-child{position:sticky;left:0;z-index:1;min-width:84px;max-width:110px;font-size:13px;background:inherit}
+main tr.z td:first-child{background:var(--m-pe)}main tr.t td:first-child{background:var(--m-tot)}main tr.g td:first-child{background:var(--m-bt)}main th:first-child{background:var(--m-pe);z-index:2}
+header{position:static;padding:8px 10px;gap:6px}header button,header select{padding:6px 9px;font-size:13px}h1{font-size:16px}
+}
 /* ---- DT Pendency (TF Tracker look) ---- */
 #dpd,#dpc,#dpr{--dpbg:#FAF3E8;--dpcd:#F3EBDD;--dpbd:#C9BBA3;--dptt:#9A2E10;--dpnum:#1F2A8A;--dppe:#FBD9B5;--dpmi:#CDEBD8;--dpmi2:#E3F4EA;--dptot:#F5E6CF;--dpzt:#EBD3AE;--dpbt:#C8400E;--dptx:#3a2a1c;--dpmu:#7a6a58;--dpst:#FBF6EE;--dpin:#fff;position:fixed;inset:0;width:100%!important;max-width:100%;height:100%;max-height:100%;margin:0;border:0;border-radius:0;padding:0;background:var(--dpbg);color:var(--dptx);overflow:hidden;overscroll-behavior:contain}
 #dpd[open],#dpc[open]{display:flex;flex-direction:column}#dpr{inset:auto!important;top:50%!important;left:50%!important;transform:translate(-50%,-50%);width:min(470px,94vw)!important;height:auto!important;max-height:92vh!important;border:1px solid var(--dpbd)!important;border-radius:14px!important;padding:16px!important;overflow:auto!important}#dpr::backdrop,#dpc::backdrop{background:rgba(0,0,0,.45)}
@@ -262,7 +300,7 @@ function load1912(R){const t=table(R,{z:['zone'],c:['circle'],r:['registrationda
   if(old){closeAbs(old.rows);closeAbs(old.ns);closeAbs(old.ot)}}
  const rowsM=mg(old&&uniq1912(old.rows),rows),nsM=mg(old&&old.ns,uniq1912(NS)),otM=mg(old&&old.ot,uniq1912(OT));
  if(!LS.set('dt_r_'+day,{t:Date.now(),rows:rowsM,ns:nsM,ot:otM}))throw new Error('Could not save (storage full)');
- if(!S.days.includes(day)){S.days.push(day);S.days.sort();LS.set('dt_days',S.days)}S.day=day;S.slot=null;return (RC.length?uniq1912(NS).length+' No Supply TFBD complaints found, '+uniq1912(OT).length+' other type complaints matched with PR. ':'REMARKS COLUMN NOT FOUND. ')+rows.length+' complaints loaded, '+dup+' duplicates removed, '+ow+' already saved complaints updated with the new data.'+(isSnap?' PENDING-ONLY list detected (data time '+new Date(ST).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+'): '+ab+' older pending complaints that are not in this list were treated as closed.':'')+' Report for '+fd(day)+' is ready (dates read as '+(DF==='dm'?'day/month':'month/day')+')'}
+ if(!S.days.includes(day)){S.days.push(day);S.days.sort();LS.set('dt_days',S.days)}S.day=S.days[S.days.length-1]||day;S.slot=null;return (RC.length?uniq1912(NS).length+' No Supply TFBD complaints found, '+uniq1912(OT).length+' other type complaints matched with PR. ':'REMARKS COLUMN NOT FOUND. ')+rows.length+' complaints loaded, '+dup+' duplicates removed, '+ow+' already saved complaints updated with the new data.'+(isSnap?' PENDING-ONLY list detected (data time '+new Date(ST).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+'): '+ab+' older pending complaints that are not in this list were treated as closed.':'')+' Report for '+fd(day)+' is ready (dates read as '+(DF==='dm'?'day/month':'month/day')+')'}
 function buildPR(rows){rows=uniqPR(rows);const map={},ind={};let n=0,bad=0;
  for(const r of rows){const i=r.i;if(!i)continue;const open=!!r.o&&!isESC(r.wp),dd=r.d?d0(r.d):0,e=ind[i]||(ind[i]=[dd,0]);if(open)e[1]=1;const cs=cands(r.k);if(!cs.length)bad++;
   for(const c of cs){const o=map[c];if(!o)map[c]=[i,dd,open?1:0,open?r.d:0];else if(open){o[2]=1;if(r.d&&(!o[3]||r.d<o[3]))o[3]=r.d}}n++}
@@ -432,7 +470,7 @@ const SB=!!(SB_URL&&SB_KEY);
 function sbBase(u){u=u.trim();const d=u.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);if(d)return'https://'+d[1]+'.supabase.co';const m=u.match(/[a-z0-9-]+\.supabase\.co/i);return m?'https://'+m[0]:u.replace(/\/+$/,'')}
 const DEF_URL='https://script.google.com/macros/s/AKfycbwoGiqvZDDXjOHXt5xTsj-V-WST3ebSThRQt4y_Fk4nEyWtUiqlKR6vvw7maHer4qy1/exec';
 const SY={url:SB?sbBase(SB_URL):DEF_URL,ts:LS.get(SB?'dt_ts_sb':'dt_ts',{}),q:{},timer:null,busy:false,iv:null},_set=LS.set,SK=k=>/^dt_(days$|r_|pr$|o_|pd_|po_|x_|cap$|fix$|mpr$|tf$|dp_x$|dp_cap$|tfsrc$|pw$)/.test(k);
-const VER='v24-dtpend',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const VER='v26-dtpend',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 function mark(k){if(SK(k)&&SY.url){SY.ts[k]=Date.now();_set(SB?'dt_ts_sb':'dt_ts',SY.ts);SY.q[k]=1;clearTimeout(SY.timer);SY.timer=setTimeout(push,1200);ind('Saving…')}}
 LS.set=(k,v)=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;const ok=_set(k,v);mark(k);return ok};
 LS.del=k=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;try{localStorage.removeItem(k)}catch(e){}mark(k)};
