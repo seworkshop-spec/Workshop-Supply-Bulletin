@@ -405,7 +405,7 @@ const SB=!!(SB_URL&&SB_KEY);
 function sbBase(u){u=u.trim();const d=u.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);if(d)return'https://'+d[1]+'.supabase.co';const m=u.match(/[a-z0-9-]+\.supabase\.co/i);return m?'https://'+m[0]:u.replace(/\/+$/,'')}
 const DEF_URL='https://script.google.com/macros/s/AKfycbwoGiqvZDDXjOHXt5xTsj-V-WST3ebSThRQt4y_Fk4nEyWtUiqlKR6vvw7maHer4qy1/exec';
 const SY={url:SB?sbBase(SB_URL):DEF_URL,ts:LS.get(SB?'dt_ts_sb':'dt_ts',{}),q:{},timer:null,busy:false,iv:null},_set=LS.set,SK=k=>/^dt_(days$|r_|pr$|o_|pd_|po_|x_|cap$|fix$|mpr$|tf$|dp_x$|tfsrc$|pw$)/.test(k);
-const VER='v12-dtpend',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const VER='v14-dtpend',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 function mark(k){if(SK(k)&&SY.url){SY.ts[k]=Date.now();_set(SB?'dt_ts_sb':'dt_ts',SY.ts);SY.q[k]=1;clearTimeout(SY.timer);SY.timer=setTimeout(push,1200);ind('Saving…')}}
 LS.set=(k,v)=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;const ok=_set(k,v);mark(k);return ok};
 LS.del=k=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;try{localStorage.removeItem(k)}catch(e){}mark(k)};
@@ -833,7 +833,14 @@ async function tfSvSave(){let L=[];try{L=$('#dsvt').value.split('\n').map(tfPars
 /* ---------- build the list of pending DT complaints ---------- */
 function adTok(s){return new Set(String(s||'').toLowerCase().replace(/[^a-z0-9ऀ-ॿ]+/g,' ').split(' ').filter(w=>w.length>2&&!ADSTOP.has(w)&&!/^\d+$/.test(w)))}
 function adSim(a,b){if(!a.size||!b.size)return false;let n=0;for(const w of a)if(b.has(w))n++;const mn=Math.min(a.size,b.size);if(mn===1)return n===1&&a.size===b.size&&[...a][0].length>=6;return n>=2&&n/mn>=.6}
-function dpCap(cp,rm){let m=String(cp||'').match(/\d+(?:\.\d+)?/);if(m)return String(+m[0]);m=String(rm||'').match(/(\d+(?:\.\d+)?)\s*K\.?\s*V\.?\s*A/i);return m?String(+m[1]):''}
+function dpCap(cp,rm){let m=String(cp||'').match(/\d+(?:\.\d+)?/);if(m)return String(+m[0]);m=String(rm||'').match(/(\d+(?:\.\d+)?)[\s.\-_]*K\.?\s*V\.?\s*A/i);return m?String(+m[1]):''}
+const DPGEN=new Set(['PRATAP','PRATAPGARH','TAHSEEL','TAHSIL','INDIVIDUAL','MAHRAJGANJ','MAHARAJGANJ','SIDDHARTHNAGAR','KAUSHAMBI','FATEHPUR','CHANDAULI','KHALILABAD','SANTKABIR','SULTANPUR','VILLAGE','MOHALLA','TEHSIL','THANA','DISTRICT','BUZURG','KALAN','KHURD','COLONY','NEAR','SCHOOL','MANDIR','MASJID','CHAURAHA','BAZAR','MARKET','GRAM','SABHA','PANCHAYAT','BLOCK','AZAMGARH','BALLIA','GORAKHPUR','VARANASI','MIRZAPUR','PRAYAGRAJ','ALLAHABAD','BASTI','DEORIA','JAUNPUR','GHAZIPUR','SONBHADRA','BHADOHI','KUSHINAGAR']);
+function dpAdToks(ad){const w=String(ad||'').toUpperCase().replace(/[^A-Z]+/g,' ').split(' ').filter(t=>t.length>=6&&!DPGEN.has(t)&&!ADSTOP.has(t.toLowerCase()));return{w,j:String(ad||'').toUpperCase().replace(/[^A-Z]+/g,'')}}
+const DPRG=new Set(['TRANSFORMER','DAMAGE','SUPPLY','CALLING','AREA','COMPLAINT','REGISTERED','THROUGH','BURNT','BURNED','GAYA','PROBLEM','LIGHT','ELECTRICITY','CONSUMER','PLEASE','URGENT','HOURS','SINCE','TRIPPING','COMPLAIN','STAFF','REMARKS','NUMBER','AJTAK','NAHI','CHALU','SUBAH','SHAAM','MOBILE','PHONE']);
+function dpRmToks(rm){const t=String(rm||'').toUpperCase(),o=new Set();for(const n of t.match(/\d{10}/g)||[])o.add(n);for(const w of t.replace(/[^A-Z]+/g,' ').split(' '))if(w.length>=6&&!DPRG.has(w)&&!DPGEN.has(w)&&!ADSTOP.has(w.toLowerCase()))o.add(w);return o}
+function dpRmSame(a,b){for(const t of a)if(b.has(t))return t;return''}
+function dpTk(x){if(x.at)return;const ex=(x.ss+x.sb+x.dv+x.ci).toUpperCase().replace(/[^A-Z]/g,''),a=dpAdToks(x.ad);a.w=a.w.filter(t=>!ex.includes(t));x.at=a;x.rt=new Set([...dpRmToks(x.rm)].filter(t=>/^\d/.test(t)||!ex.includes(t)))}
+function dpVilSame(a,b){for(const t of a.w)if(b.j.includes(t))return t;for(const t of b.w)if(a.j.includes(t))return t;return''}
 function dpVil(ad){const a=String(ad||'').toUpperCase();let m=a.match(/\b(?:GRAM|GAON|VILL(?:AGE)?|MOUZA|MAUZA)\b\.?\s*[:\-]?\s*([A-Z]{3,})/),v=m?m[1]:'';if(!v){const t=a.replace(/^[^A-Z]+/,'').match(/^[A-Z]{4,}/);v=t?t[0]:''}return ADSTOP.has(v.toLowerCase())?'':v}
 function dpCat(x){if(x.rep)return DPCAT[5];if(DPNOTDMG.test(x.cm))return DPCAT[4];if(x.rdt)return DPCAT[3];if(x.found&&x.idt)return DPCAT[2];if(x.found)return DPCAT[1];return DPCAT[0]}
 function dpBuild(){if(DPC)return DPC;
@@ -853,11 +860,13 @@ function dpBuild(){if(DPC)return DPC;
    je:c.je||(t&&t.je)||'',jm:c.jm||(t&&t.jm)||'',sd:c.sd||'',sm:c.sm||'',xn:c.xn||'',xm:c.xm||'',typ:'DT',nm:c.nm||'',mb:c.mb||'',ct:c.ct||'',rm:c.rm||'',ad:c.ad||'',
    beyond:/BEYOND/.test(c.s)?1:/WITHIN/.test(c.s)?0:-1,ws:wkn(pr&&pr.wp||'')||wkn(t&&t.wk||''),pn,idt:t?t.id:0,rdt:t?t.rd:0,
    dmg:(pl+(cp?' '+(/^[\d.]+$/.test(cp)?cp+' KVA':cp):'')).trim(),cm:c.cm||'',found:!!pn,rep:'',tf:t||null,ro:null,wd:zn(zk),cap:dpCap(cp,c.rm),vil:dpVil(c.ad)})}
- const mob=new Map(),adr=new Map(),vcp=new Map();
+ const mob=new Map(),adr=new Map(),vcp=new Map(),ssg=new Map();
  for(const x of R){const mn=String(x.mb).replace(/\D/g,'').slice(-10);x.mn=/^[6-9]\d{9}$/.test(mn)&&!/^(\d)\1{9}$/.test(mn)?mn:'';
   const an=String(x.ad||'').toLowerCase().replace(/[^a-z0-9\u0900-\u097f]+/g,'');x.an=an.length>=8?an:'';const vk=x.vil&&x.cap?x.dv+'|'+x.vil+'|'+x.cap:'';
   let o=null,why='';if(x.mn&&mob.has(x.mn)){o=mob.get(x.mn);why='same mobile'}else if(x.an&&adr.has(x.an)){o=adr.get(x.an);why='same address'}else if(vk&&vcp.has(vk)){o=vcp.get(vk);why='same village + TF capacity'}
+  else if(x.ss){dpTk(x);for(const y of ssg.get(x.ci+'|'+x.dv+'|'+x.sb+'|'+x.ss)||[]){let t=dpVilSame(x.at,y.at);if(t){o=y;why='same substation + village/address '+t;break}t=dpRmSame(x.rt,y.rt);if(t){o=y;why='same substation + remark '+t;break}}}
   if(o){x.rep='Repeat of '+o.no+' ('+why+')';x.ro=o}
+  if(x.ss){dpTk(x);const gk=x.ci+'|'+x.dv+'|'+x.sb+'|'+x.ss;if(!ssg.has(gk))ssg.set(gk,[]);ssg.get(gk).push(x)}
   if(x.mn&&!mob.has(x.mn))mob.set(x.mn,x);if(x.an&&!adr.has(x.an))adr.set(x.an,x);if(vk&&!vcp.has(vk))vcp.set(vk,x);x.auto=dpCat(x)}
  return DPC=R}
 
