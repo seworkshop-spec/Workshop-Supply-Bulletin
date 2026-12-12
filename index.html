@@ -85,6 +85,14 @@ table.dps,table.dpt{border-collapse:separate;border-spacing:0;width:max-content;
 .dpt td.dpw{white-space:normal;min-width:240px;text-align:left}.dpt td.dpc{font-weight:600;color:var(--dpnum)}.dpt td.dpb2{color:#b42318;font-weight:700}
 @media screen{.dps th,.dpt th{font-size:13px!important;font-weight:800!important}.dps td,.dpt td{font-size:14px}.dps td.dpn{font-weight:600}h4.dph,.dptb b{font-size:15px!important;font-weight:800}}.dpsel{max-width:250px}.dptb{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 0 4px}.dptb b{font-size:13px;color:var(--dptt)}.dptb button{margin-left:4px;font-size:11px;padding:3px 8px}.dpkv{max-width:180px}#dpk{max-width:420px}h4.dph{margin:18px 0 6px;font-size:13px;color:var(--dptt)}.dpt td.dsm,.dpt th.dsm{min-width:0!important;max-width:120px!important;font-size:11px;white-space:normal;padding:3px 5px}.dpt td.dsm .dpsel{max-width:110px;font-size:11px}.dprm{color:var(--dpnum);text-decoration:underline;cursor:pointer}.dmob{display:grid;gap:10px;padding:8px}#dpclx,#dpclp{margin-left:6px}
 @media(max-width:760px){#dpd .dpbar,#dpd #dpsub,#dpsub{flex-wrap:wrap}#dpcb{grid-template-columns:1fr}.dpk{grid-template-columns:repeat(2,1fr)}.dpk b{font-size:22px}#dpclx,#dpclp{font-size:12px;padding:5px 8px}}
+#dpd{--dpln:#111}@media(prefers-color-scheme:dark){#dpd{--dpln:#9a9a9a}}
+@media screen{table.dps{width:100%;min-width:0;border-top:1px solid var(--dpln);border-left:1px solid var(--dpln);margin:2px 0 8px}table.dpt{border-top:1px solid var(--dpln);border-left:1px solid var(--dpln)}
+.dps th,.dps td,.dpt th,.dpt td{border-right:1px solid var(--dpln)!important;border-bottom:1px solid var(--dpln)!important}
+.dps th{white-space:normal!important;padding:8px 6px;line-height:1.25;border-bottom:2px solid var(--dpln)!important;font-size:14px!important;font-weight:800!important}
+.dps td{padding:7px 8px;font-size:16px}.dps td.dpl{white-space:normal;min-width:84px;max-width:170px;line-height:1.25;font-size:15px}.dps td.dpl.dptl{max-width:none}
+.dps td.dpn{font-size:17px}.dps tr:not(.dct):not(.dzt):not(.dgt):hover td{background:rgba(200,64,14,.06)}}
+@media screen and (max-width:760px){#dpd[open]{display:block!important;overflow-y:auto;-webkit-overflow-scrolling:touch}#dpd #dpb{overflow-x:auto;overflow-y:visible;flex:none}.dps th{font-size:12px!important;padding:6px 3px}.dps td{padding:6px 4px;font-size:15px}.dps td.dpn{font-size:16px}.dps td.dpl{min-width:64px;max-width:104px;font-size:13px}#dpb{padding:6px 6px 14px}}
+@media print{#pa .dps,#pa .dpt{border-collapse:collapse}#pa .dps th,#pa .dps td,#pa .dpt th,#pa .dpt td{border:1px solid #000!important}#pa .dps th{white-space:normal}}
 .dpt.dpcp th{min-width:0;white-space:normal}.dpt.dpcp td{padding:4px 8px}.dpt.dpcp td.dpw{min-width:150px;max-width:230px}.dpt.dpcp td.dpw2{white-space:normal;min-width:90px;max-width:170px;text-align:left}
 #dpd button.on2{background:var(--dpbt);color:#fff;border-color:var(--dpbt)}
 #dpcb{flex:1;min-height:0;overflow:auto;padding:8px 12px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:10px;align-content:start}
@@ -406,7 +414,7 @@ const SB=!!(SB_URL&&SB_KEY);
 function sbBase(u){u=u.trim();const d=u.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);if(d)return'https://'+d[1]+'.supabase.co';const m=u.match(/[a-z0-9-]+\.supabase\.co/i);return m?'https://'+m[0]:u.replace(/\/+$/,'')}
 const DEF_URL='https://script.google.com/macros/s/AKfycbwoGiqvZDDXjOHXt5xTsj-V-WST3ebSThRQt4y_Fk4nEyWtUiqlKR6vvw7maHer4qy1/exec';
 const SY={url:SB?sbBase(SB_URL):DEF_URL,ts:LS.get(SB?'dt_ts_sb':'dt_ts',{}),q:{},timer:null,busy:false,iv:null},_set=LS.set,SK=k=>/^dt_(days$|r_|pr$|o_|pd_|po_|x_|cap$|fix$|mpr$|tf$|dp_x$|dp_cap$|tfsrc$|pw$)/.test(k);
-const VER='v17-dtpend',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const VER='v18-dtpend',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 function mark(k){if(SK(k)&&SY.url){SY.ts[k]=Date.now();_set(SB?'dt_ts_sb':'dt_ts',SY.ts);SY.q[k]=1;clearTimeout(SY.timer);SY.timer=setTimeout(push,1200);ind('Saving…')}}
 LS.set=(k,v)=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;const ok=_set(k,v);mark(k);return ok};
 LS.del=k=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;try{localStorage.removeItem(k)}catch(e){}mark(k)};
