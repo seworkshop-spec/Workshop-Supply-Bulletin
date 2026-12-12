@@ -91,6 +91,7 @@ table.dps,table.dpt{border-collapse:separate;border-spacing:0;width:max-content;
 .dps th{white-space:normal!important;padding:8px 6px;line-height:1.25;border-bottom:2px solid var(--dpln)!important;font-size:14px!important;font-weight:800!important}
 .dps td{padding:7px 8px;font-size:16px}.dps td.dpl{white-space:normal;min-width:84px;max-width:170px;line-height:1.25;font-size:15px}.dps td.dpl.dptl{max-width:none}
 .dps td.dpn{font-size:17px}.dps tr:not(.dct):not(.dzt):not(.dgt):hover td{background:rgba(200,64,14,.06)}}
+@media screen{.dpt td{white-space:normal;max-width:230px;line-height:1.3;font-size:14px}.dpt td.dpw{max-width:320px}.dpt td a.dpcall{white-space:nowrap}.dpt td b{font-weight:800}.dps td.dpl{font-weight:800!important}.dcm{font-weight:700}.dpt th{white-space:normal}}
 @media screen and (max-width:760px){#dpd[open]{display:block!important;overflow-y:auto;-webkit-overflow-scrolling:touch}#dpd #dpb{overflow-x:auto;overflow-y:visible;flex:none}.dps th{font-size:12px!important;padding:6px 3px}.dps td{padding:6px 4px;font-size:15px}.dps td.dpn{font-size:16px}.dps td.dpl{min-width:64px;max-width:104px;font-size:13px}#dpb{padding:6px 6px 14px}}
 @media print{#pa .dps,#pa .dpt{border-collapse:collapse}#pa .dps th,#pa .dps td,#pa .dpt th,#pa .dpt td{border:1px solid #000!important}#pa .dps th{white-space:normal}}
 .dpt.dpcp th{min-width:0;white-space:normal}.dpt.dpcp td{padding:4px 8px}.dpt.dpcp td.dpw{min-width:150px;max-width:230px}.dpt.dpcp td.dpw2{white-space:normal;min-width:90px;max-width:170px;text-align:left}
@@ -414,7 +415,7 @@ const SB=!!(SB_URL&&SB_KEY);
 function sbBase(u){u=u.trim();const d=u.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);if(d)return'https://'+d[1]+'.supabase.co';const m=u.match(/[a-z0-9-]+\.supabase\.co/i);return m?'https://'+m[0]:u.replace(/\/+$/,'')}
 const DEF_URL='https://script.google.com/macros/s/AKfycbwoGiqvZDDXjOHXt5xTsj-V-WST3ebSThRQt4y_Fk4nEyWtUiqlKR6vvw7maHer4qy1/exec';
 const SY={url:SB?sbBase(SB_URL):DEF_URL,ts:LS.get(SB?'dt_ts_sb':'dt_ts',{}),q:{},timer:null,busy:false,iv:null},_set=LS.set,SK=k=>/^dt_(days$|r_|pr$|o_|pd_|po_|x_|cap$|fix$|mpr$|tf$|dp_x$|dp_cap$|tfsrc$|pw$)/.test(k);
-const VER='v18-dtpend',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const VER='v19-dtpend',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 function mark(k){if(SK(k)&&SY.url){SY.ts[k]=Date.now();_set(SB?'dt_ts_sb':'dt_ts',SY.ts);SY.q[k]=1;clearTimeout(SY.timer);SY.timer=setTimeout(push,1200);ind('Saving…')}}
 LS.set=(k,v)=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;const ok=_set(k,v);mark(k);return ok};
 LS.del=k=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;try{localStorage.removeItem(k)}catch(e){}mark(k)};
@@ -758,7 +759,7 @@ $('#gv').onchange=renderG;$('#gt').onchange=renderG;$('#gz').onchange=renderG;
 $('#gm').addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset.gm==null)return;const v=$('#gv').value,id=isNaN(+t.dataset.gm)?t.dataset.gm:+t.dataset.gm,a=GSEL[v];if(t.checked){if(!a.includes(id))a.push(id)}else GSEL[v]=a.filter(x=>x!==id);renderG()});
 /* ====================== DT PENDENCY ====================== */
 const DPCAT=['PR NOT RECEIVED','PR RECEIVED BUT DT YET TO BE ISSUED','DT ISSUED BUT YET TO BE INSTALLED','DT INSTALLED BUT COMPLAINT NOT CLOSED','DT NOT DAMAGE / REPAIRED AT SITE','REPEATED CASE'];
-const DPH=['SR.NO','ZONE','DISTRICT','CIRCLE','DIVISION','SUBDIVISION','SUBSTATION','JE NAME','JE MOBILE NUMBER','SDO NAME','SDO MOBILE NUMBER','XEN NAME','XEN MOBILE NUMBER','entrydate','DIFF','AGEING','COM_SUB_TYPE_NAME','COMPLAINT_NO','CONSUMER_NAME','MOBILENO','CONSUMER_TYPE','REMARKS','ADDRESS','Complaint_status','WORKSHOP','PR NUMBER','DT ISSUE DATE','DT REPLACEMENT DATE','DT DAMAGE','REPEATED/DUPLICATE COMPLAIN','Complaint Redressal Progress (Auto Remarks)','Complaint Redressal Progress (Filled by Workshop IF Auto Remark not correct)','JE RESPONSE (after call)'];
+const DPH=['SR.NO','ZONE','DISTRICT','CIRCLE','DIVISION','SUBDIVISION','SUBSTATION','JE NAME','JE MOBILE NUMBER','SDO NAME','SDO MOBILE NUMBER','XEN NAME','XEN MOBILE NUMBER','entrydate','DIFF','AGEING','COM_SUB_TYPE_NAME','COMPLAINT_NO','CONSUMER_NAME','MOBILENO','CONSUMER_TYPE','REMARKS','ADDRESS','Complaint_status','WORKSHOP','PR NUMBER','DT ISSUE DATE','DT REPLACEMENT DATE','DT DAMAGE','REPEATED/DUPLICATE COMPLAIN','Complaint Redressal Progress (Auto Remarks)','Complaint Redressal Progress (Filled by Workshop IF Auto Remark not correct)','JE RESPONSE (after call)','CAPACITY (KVA)'];
 const DPWIDE=new Set([21,22,28,29,30,31,32]);
 const DPHIDE=new Set([9,10,11,12,13,14,15,16,20]);
 const RESL={PRDONE:'PR already done',PR2H:'Will do PR in 2 Hr',TFOK:'TF OK, PR not required',CLOSED:'Complaint closed',CL5:'Will be closed in 5 minutes',NOTINST:'TF not installed'};
@@ -842,15 +843,25 @@ async function tfSvSave(){let L=[];try{L=$('#dsvt').value.split('\n').map(tfPars
 /* ---------- build the list of pending DT complaints ---------- */
 function adTok(s){return new Set(String(s||'').toLowerCase().replace(/[^a-z0-9ऀ-ॿ]+/g,' ').split(' ').filter(w=>w.length>2&&!ADSTOP.has(w)&&!/^\d+$/.test(w)))}
 function adSim(a,b){if(!a.size||!b.size)return false;let n=0;for(const w of a)if(b.has(w))n++;const mn=Math.min(a.size,b.size);if(mn===1)return n===1&&a.size===b.size&&[...a][0].length>=6;return n>=2&&n/mn>=.6}
-function dpCap(cp,rm){let m=String(cp||'').match(/\d+(?:\.\d+)?/);if(m)return String(+m[0]);m=String(rm||'').match(/(\d+(?:\.\d+)?)[\s.\-_]*K\.?\s*V\.?\s*A/i);return m?String(+m[1]):''}
+const KVSTD=new Set([5,10,15,16,20,25,40,50,63,100,160,200,250,315,400,500,630,1000]);
+function dpRmKva(rm){const t=String(rm||'');let m=t.match(/(?<!\d)(?<!\d\.)(\d+(?:\.\d+)?)[\s.\-_]*(?:K\.?\s*V\.?\s*A|केवीए|के\.?\s*वी\.?\s*ए)/i);if(m)return String(+m[1]);
+ m=t.match(/K\.?\s*V\.?\s*A\s*[-:=]\s*(\d{1,4})(?!\d)/i);if(m&&KVSTD.has(+m[1]))return String(+m[1]);
+ m=t.match(/(?<!\d)(?<!\d\.)(\d{1,4})[\s.\-_]*K\.?\s*V(?![A-Za-z])/i);if(m&&KVSTD.has(+m[1]))return String(+m[1]);
+ m=t.match(/(?<!\d)(?<!\d\.)(\d{1,4})\s*(?:ka|ki|ke|wala|wale|का|की|के|वाला|वाले)?\s*(?:transformer|transfarmer|transformar|tf(?![a-z])|dt(?![a-z])|trf(?![a-z])|ट्रांसफार्मर|ट्रांसफॉर्मर|ट्रांसफ़ार्मर)/i);if(m&&KVSTD.has(+m[1]))return String(+m[1]);
+ m=t.match(/(?:transformer|transfarmer|tf|dt|trf|capacity|cap|क्षमता)\s*(?:of|is)?\s*[:\-=]?\s*(\d{1,4})(?![\d.]|\s*(?:din|day|days|hr|hrs|hour|ghante|se\b|दिन|घंटे|से))/i);if(m&&KVSTD.has(+m[1]))return String(+m[1]);return''}
+function dpCap(cp,rm){let m=String(cp||'').match(/\d+(?:\.\d+)?/);if(m)return String(+m[0]);return dpRmKva(rm)}
 const DPGEN=new Set(['PRATAP','PRATAPGARH','TAHSEEL','TAHSIL','INDIVIDUAL','MAHRAJGANJ','MAHARAJGANJ','SIDDHARTHNAGAR','KAUSHAMBI','FATEHPUR','CHANDAULI','KHALILABAD','SANTKABIR','SULTANPUR','VILLAGE','MOHALLA','TEHSIL','THANA','DISTRICT','BUZURG','KALAN','KHURD','COLONY','NEAR','SCHOOL','MANDIR','MASJID','CHAURAHA','BAZAR','MARKET','GRAM','SABHA','PANCHAYAT','BLOCK','AZAMGARH','BALLIA','GORAKHPUR','VARANASI','MIRZAPUR','PRAYAGRAJ','ALLAHABAD','BASTI','DEORIA','JAUNPUR','GHAZIPUR','SONBHADRA','BHADOHI','KUSHINAGAR']);
 function dpAdToks(ad){const w=String(ad||'').toUpperCase().replace(/[^A-Z]+/g,' ').split(' ').filter(t=>t.length>=6&&!DPGEN.has(t)&&!ADSTOP.has(t.toLowerCase()));return{w,j:String(ad||'').toUpperCase().replace(/[^A-Z]+/g,'')}}
 const DPRG=new Set(['TRANSFORMER','DAMAGE','SUPPLY','CALLING','AREA','COMPLAINT','REGISTERED','THROUGH','BURNT','BURNED','GAYA','PROBLEM','LIGHT','ELECTRICITY','CONSUMER','PLEASE','URGENT','HOURS','SINCE','TRIPPING','COMPLAIN','STAFF','REMARKS','NUMBER','AJTAK','NAHI','CHALU','SUBAH','SHAAM','MOBILE','PHONE']);
 function dpRmToks(rm){const t=String(rm||'').toUpperCase(),o=new Set();for(const n of t.match(/\d{10}/g)||[])o.add(n);for(const w of t.replace(/[^A-Z]+/g,' ').split(' '))if(w.length>=6&&!DPRG.has(w)&&!DPGEN.has(w)&&!ADSTOP.has(w.toLowerCase()))o.add(w);return o}
 function dpRmSame(a,b){for(const t of a)if(b.has(t))return t;return''}
 function dpCapDiff(a,b){return !!(a.cap&&b.cap&&String(a.cap)!==String(b.cap))}
-function dpTk(x){if(x.at)return;const ex=(x.ss+x.sb+x.dv+x.ci).toUpperCase().replace(/[^A-Z]/g,''),a=dpAdToks(x.ad);a.w=a.w.filter(t=>!ex.includes(t));x.at=a;x.rt=new Set([...dpRmToks(x.rm)].filter(t=>/^\d/.test(t)||!ex.includes(t)))}
-function dpVilSame(a,b){for(const t of a.w)if(b.j.includes(t))return t;for(const t of b.w)if(a.j.includes(t))return t;return''}
+const dpSk=t=>t.replace(/[AEIOUH]/g,'').replace(/(.)\1+/g,'$1');
+const DPNG=/UPPCL|PUVVNL|VIBHAG|ELECTRIC|ANONYM|UNKNOWN|CONSUMER|NOTGIVEN|NAME/;
+function dpNm(n){const t=String(n||'').toUpperCase().replace(/\b(SRI|SHRI|SHREE|SMT|MR|MRS|MD|MOHD|MO)\b/g,' ').replace(/[^A-Z]/g,'');if(t.length<6||DPNG.test(t))return'';const k=dpSk(t);return k.length>=5?k:''}
+function dpNums(x){const ex=new Set([x.jm,x.sm,x.xm].map(v=>String(v||'').replace(/\D/g,'').slice(-10)));return[...new Set((String(x.rm||'')+' '+String(x.ad||'')+' '+String(x.mb||'')).match(/(?<!\d)[6-9]\d{9}(?!\d)/g)||[])].filter(n=>!ex.has(n)&&!/^(\d)\1{9}$/.test(n))}
+function dpTk(x){if(x.at)return;const ex=(x.ss+x.sb+x.dv+x.ci).toUpperCase().replace(/[^A-Z]/g,''),a=dpAdToks(x.ad);a.w=a.w.filter(t=>!ex.includes(t));a.s=new Map(a.w.map(t=>[dpSk(t),t]).filter(p=>p[0].length>=4));x.at=a;x.nk=dpNm(x.nm);x.rt=new Set([...dpRmToks(x.rm)].filter(t=>/^\d/.test(t)||!ex.includes(t)))}
+function dpVilSame(a,b){for(const t of a.w)if(b.j.includes(t))return t;for(const t of b.w)if(a.j.includes(t))return t;if(a.s&&b.s)for(const[k,t]of a.s)if(b.s.has(k))return t+'~'+b.s.get(k);return''}
 function dpVil(ad){const a=String(ad||'').toUpperCase();let m=a.match(/\b(?:GRAM|GAON|VILL(?:AGE)?|MOUZA|MAUZA)\b\.?\s*[:\-]?\s*([A-Z]{3,})/),v=m?m[1]:'';if(!v){const t=a.replace(/^[^A-Z]+/,'').match(/^[A-Z]{4,}/);v=t?t[0]:''}return ADSTOP.has(v.toLowerCase())?'':v}
 function dpCat(x){if(x.rep)return DPCAT[5];if(DPNOTDMG.test(x.cm))return DPCAT[4];if(x.rdt)return DPCAT[3];if(x.found&&x.idt)return DPCAT[2];if(x.found)return DPCAT[1];return DPCAT[0]}
 function dpBuild(){if(DPC)return DPC;
@@ -870,14 +881,15 @@ function dpBuild(){if(DPC)return DPC;
    je:c.je||(t&&t.je)||'',jm:c.jm||(t&&t.jm)||'',sd:c.sd||'',sm:c.sm||'',xn:c.xn||'',xm:c.xm||'',typ:'DT',nm:c.nm||'',mb:c.mb||'',ct:c.ct||'',rm:c.rm||'',ad:c.ad||'',
    beyond:/BEYOND/.test(c.s)?1:/WITHIN/.test(c.s)?0:-1,ws:wkn(pr&&pr.wp||'')||wkn(t&&t.wk||''),pn,idt:t?t.id:0,rdt:t?t.rd:0,
    dmg:(pl+(cp?' '+(/^[\d.]+$/.test(cp)?cp+' KVA':cp):'')).trim(),cm:c.cm||'',found:!!pn,rep:'',tf:t||null,ro:null,wd:zn(zk),cap:dpCap(cp,c.rm),vil:dpVil(c.ad)})}
- const mob=new Map(),adr=new Map(),vcp=new Map(),ssg=new Map();
+ const mob=new Map(),adr=new Map(),vcp=new Map(),ssg=new Map(),prn=new Map(),nmap=new Map(),ncnt=new Map();
+ for(const x of R){x.nums=dpNums(x);for(const n of x.nums)ncnt.set(n,(ncnt.get(n)||0)+1)}
  for(const x of R){const mn=String(x.mb).replace(/\D/g,'').slice(-10);x.mn=/^[6-9]\d{9}$/.test(mn)&&!/^(\d)\1{9}$/.test(mn)?mn:'';
   const an=String(x.ad||'').toLowerCase().replace(/[^a-z0-9\u0900-\u097f]+/g,'');x.an=an.length>=8?an:'';const vk=x.vil&&x.cap?x.dv+'|'+x.vil+'|'+x.cap:'';
-  let o=null,why='';if(x.mn&&mob.has(x.mn)){o=mob.get(x.mn);why='same mobile'}else if(x.an&&adr.has(x.an)&&!dpCapDiff(x,adr.get(x.an))){o=adr.get(x.an);why='same address'}else if(vk&&vcp.has(vk)){o=vcp.get(vk);why='same village + TF capacity'}
-  else if(x.ss){dpTk(x);for(const y of ssg.get(x.ci+'|'+x.dv+'|'+x.sb+'|'+x.ss)||[]){if(dpCapDiff(x,y))continue;let t=dpVilSame(x.at,y.at);if(t){o=y;why='same substation + village/address '+t;break}t=dpRmSame(x.rt,y.rt);if(t){o=y;why='same substation + remark '+t;break}}}
+  let o=null,why='';if(x.mn&&mob.has(x.mn)){o=mob.get(x.mn);why='same mobile'}else if(x.pn&&prn.has(x.pn)){o=prn.get(x.pn);why='same PR number '+x.pn}else if(x.nums.some(n=>ncnt.get(n)<=3&&nmap.has(n)&&nmap.get(n)!==x)){const n=x.nums.find(n=>ncnt.get(n)<=3&&nmap.has(n)&&nmap.get(n)!==x);o=nmap.get(n);why='same mobile number '+n+' (mobile / remark)'}else if(x.an&&adr.has(x.an)&&!dpCapDiff(x,adr.get(x.an))){o=adr.get(x.an);why='same address'}else if(vk&&vcp.has(vk)){o=vcp.get(vk);why='same village + TF capacity'}
+  else if(x.ss){dpTk(x);for(const y of ssg.get(x.ci+'|'+x.dv+'|'+x.sb+'|'+x.ss)||[]){if(dpCapDiff(x,y))continue;let t=dpVilSame(x.at,y.at);if(t){o=y;why='same substation + village/address '+t;break}t=dpRmSame(x.rt,y.rt);if(t){o=y;why='same substation + remark '+t;break}if(x.nk&&x.nk===y.nk){o=y;why='same substation + consumer name '+x.nm;break}}}
   if(o){x.rep='Repeat of '+o.no+' ('+why+')';x.ro=o}
   if(x.ss){dpTk(x);const gk=x.ci+'|'+x.dv+'|'+x.sb+'|'+x.ss;if(!ssg.has(gk))ssg.set(gk,[]);ssg.get(gk).push(x)}
-  if(x.mn&&!mob.has(x.mn))mob.set(x.mn,x);if(x.an&&!adr.has(x.an))adr.set(x.an,x);if(vk&&!vcp.has(vk))vcp.set(vk,x);x.auto=dpCat(x)}
+  if(x.pn&&!prn.has(x.pn))prn.set(x.pn,x);for(const n of x.nums)if(!nmap.has(n))nmap.set(n,x);if(x.mn&&!mob.has(x.mn))mob.set(x.mn,x);if(x.an&&!adr.has(x.an))adr.set(x.an,x);if(vk&&!vcp.has(vk))vcp.set(vk,x);x.auto=dpCat(x)}
  return DPC=R}
 
 /* ---------- filters, rows, sorting ---------- */
@@ -886,23 +898,23 @@ const todayK=()=>ds(Date.now());
 const dpScope=x=>(!DP.wd||x.wd===DP.wd)&&(!DP.zone||x.z===DP.zone)&&(!DP.ci||x.ci===DP.ci);
 function dpFilt(noScope){const base=dpBuild(),ov=LS.get('dt_dp_x',{}),ovc=LS.get('dt_dp_cap',{}),q=DP.q.trim().toLowerCase(),fr=DP.f,to=DP.t;
  return base.filter(x=>(noScope||dpScope(x))&&(DP.ag===''||dpAgeIx(x)===+DP.ag)&&(!DP.wb||(DP.wb==='b'?dpBey(x):!dpBey(x)))&&(!fr||x.d>=fr)&&(!to||x.d<=to)&&(!DP.ws||(DP.ws==='__none'?!x.ws:x.ws===DP.ws))&&(!q||(x.no+' '+x.mb+' '+x.ad+' '+x.pn).toLowerCase().includes(q)))
-  .map(x=>{const o=ov[x.key],p=String(ov['pr|'+x.key]||'').trim();let y=x;if(p){y={...x,pn:p,found:true,pov:1};y.auto=dpCat(y)}y.rs=ov['rs|'+x.key]||null;const z=o&&DPCAT.includes(o)?{...y,fin:o,ovr:1}:{...y,fin:y.auto},k=dpKvRes(z,ovc);z.kv=k.v;z.kvi=k.i;z.kvs=k.s;return z})}
+  .map(x=>{const o=ov[x.key],p=String(ov['pr|'+x.key]||'').trim();let y=x;if(p){y={...x,pn:p,found:true,pov:1};y.auto=dpCat(y)}y.rs=ov['rs|'+x.key]||null;const z=o&&DPCAT.includes(o)?{...y,fin:o,ovr:1}:{...y,fin:y.auto};let k=dpKvRes(z,ovc);for(let r=z.ro,n=0;k.i===9&&r&&n<4;r=r.ro,n++){const k2=dpKvRes(r,ovc);if(k2.i!==9)k={v:k2.v,i:k2.i,s:'SAME TF AS '+r.no}}z.kv=k.v;z.kvi=k.i;z.kvs=k.s;return z})}
 const KVL=[10,16,25,63,100,250,400,630],KVR=/(\d+(?:\.\d+)?)[\s.\-_]*K\.?\s*V\.?\s*A/i;
-function dpKvRes(x,ovc){let v=String(ovc[x.key]||'').trim(),s=v?'SET':'';if(!v){const m=String(x.rm||'').match(KVR);if(m){v=String(+m[1]);s='REMARK'}}
+function dpKvRes(x,ovc){let v=String(ovc[x.key]||'').trim(),s=v?'SET':'';if(!v){const m=dpRmKva(x.rm);if(m){v=m;s='REMARK'}}
  if(!v&&x.cap){v=String(x.cap);s='PR / TRACKER'}if(!v||!(+v>0))return{v:'',i:9,s:''};const j=KVL.indexOf(+v);return{v:String(+v),i:j<0?8:j,s}}
-const dpHasPR=x=>x.fin!==DPCAT[0];
+const dpHasPR=x=>!!x.pn||!!(x.ro&&x.ro.pn)||[1,2,3,4].includes(DPCAT.indexOf(x.fin));
 function dpMatch(x,f){return(!f.wd||x.wd===f.wd)&&(f.wb==null||(f.wb?dpBey(x):!dpBey(x)))&&(!f.z||x.z===f.z)&&(!f.c||x.ci===f.c)&&(!f.dv||x.dv===f.dv)&&(!f.di||x.di===f.di)&&(!f.ws||(f.ws==='__none'?!x.ws:x.ws===f.ws))&&(f.cat==null||f.cat<0||x.fin===DPCAT[f.cat])&&(f.ag==null||dpAgeIx(x)===f.ag)&&(!f.key||x.key===f.key)&&(f.kv==null||x.kvi===f.kv)&&(f.pr==null||(f.pr?dpHasPR(x):!dpHasPR(x)))&&(!f.h||((Date.now()-x.reg)/H>=f.h[0]&&(f.h[1]==null||(Date.now()-x.reg)/H<f.h[1])))}
-const DPK=[null,x=>x.z,x=>x.di,x=>x.ci,x=>x.dv,x=>x.sb,x=>x.ss,x=>x.je,x=>x.jm,x=>x.sd,x=>x.sm,x=>x.xn,x=>x.xm,x=>x.reg,x=>-x.reg,x=>-x.reg,x=>x.typ,x=>x.no,x=>x.nm,x=>x.mb,x=>x.ct,x=>x.rm,x=>x.ad,x=>dpBey(x)?1:0,x=>x.ws,x=>x.pn,x=>x.idt,x=>x.rdt,x=>x.dmg,x=>x.rep,x=>x.auto,x=>x.ovr?x.fin:'',x=>x.rs?x.rs.t:0];
+const DPK=[null,x=>x.z,x=>x.di,x=>x.ci,x=>x.dv,x=>x.sb,x=>x.ss,x=>x.je,x=>x.jm,x=>x.sd,x=>x.sm,x=>x.xn,x=>x.xm,x=>x.reg,x=>-x.reg,x=>-x.reg,x=>x.typ,x=>x.no,x=>x.nm,x=>x.mb,x=>x.ct,x=>x.rm,x=>x.ad,x=>dpBey(x)?1:0,x=>x.ws,x=>x.pn,x=>x.idt,x=>x.rdt,x=>x.dmg,x=>x.rep,x=>x.auto,x=>x.ovr?x.fin:'',x=>x.rs?x.rs.t:0,x=>x.kv||''];
 function dpList(useFlt){let L=dpFilt();const f=useFlt&&DP.flt;if(f)L=L.filter(x=>dpMatch(x,f));const s=DP.sort,k=DPK[s.i]||DPK[13];
  L.sort((a,b)=>{const A=k(a),B=k(b),c=typeof A==='number'&&typeof B==='number'?A-B:String(A).localeCompare(String(B),undefined,{numeric:true});return c?c*s.d:a.reg-b.reg});return L}
-function dpVals(x,i,now){const D=v=>v||'-',age=now-x.reg;return[i+1,x.z,D(x.di),x.ci,x.dv,D(x.sb),D(x.ss),D(x.je),D(x.jm),D(x.sd),D(x.sm),D(x.xn),D(x.xm),dpEnt(x.reg),dpDiff(age),AGL[dpAgeIx(x)],x.typ,x.no,D(x.nm),D(x.mb),D(x.ct),D(x.rm),D(x.ad),dpBey(x)?'PENDING_BEYOND':'PENDING_WITHIN',D(x.ws),D(x.pn),x.idt?dmy(x.idt):'-',x.rdt?dmy(x.rdt):'-',D(x.dmg),x.rep||'-',x.auto,x.ovr?x.fin:'',dpResp(x)]}
+function dpVals(x,i,now){const D=v=>v||'-',age=now-x.reg;return[i+1,x.z,D(x.di),x.ci,x.dv,D(x.sb),D(x.ss),D(x.je),D(x.jm),D(x.sd),D(x.sm),D(x.xn),D(x.xm),dpEnt(x.reg),dpDiff(age),AGL[dpAgeIx(x)],x.typ,x.no,D(x.nm),D(x.mb),D(x.ct),D(x.rm),D(x.ad),dpBey(x)?'PENDING_BEYOND':'PENDING_WITHIN',D(x.ws),D(x.pn),x.idt?dmy(x.idt):'-',x.rdt?dmy(x.rdt):'-',D(x.dmg),x.rep||'-',x.auto,x.ovr?x.fin:'',dpResp(x),x.kv||'NOT AVAILABLE']}
 
 /* ---------- summary model ---------- */
 const DPBY={v:['Division wise',['ZONE','CIRCLE','DIVISION']],z:['Zone wise',['ZONE']],c:['Circle wise',['ZONE','CIRCLE']],d:['District wise',['ZONE','DISTRICT']],w:['Workshop wise',['ZONE','WORKSHOP']],wd:['Workshop division wise',['WORKSHOP DIVISION']]};
 const dpE=()=>({n:[0,0,0,0,0,0],a:[0,0,0,0],w:[0,0],wi:[0,0,0,0,0],bi:[0,0,0,0],kt:Array(10).fill(0),kr:Array(10).fill(0),kn:Array(10).fill(0)}),dpAdd=(t,e)=>{for(const k of['n','a','w','wi','bi','kt','kr','kn'])e[k].forEach((v,i)=>t[k][i]+=v)};
 const dpSc=(z,c)=>(!DP.wd||zn(z)===DP.wd)&&(!DP.zone||z===DP.zone)&&(!DP.ci||c==null||c===DP.ci);
 function dpSumModel(R,RA){const by=DP.by,names=DPBY[by][1],rows=[],M0={note:''};
- const put=(e,x)=>{const i=DPCAT.indexOf(x.fin);if(i<0)return;e.n[i]++;{const ki=x.kvi==null?9:x.kvi;e.kt[ki]++;(i===0?e.kn:e.kr)[ki]++}e.w[dpBey(x)?1:0]++;const h=(Date.now()-x.reg)/H;if(i===0)e.a[dpAgeIx(x)]++;if(dpBey(x))e.bi[h<48?0:dpRIx(BIR,h)]++;else e.wi[dpRIx(WIR,h)]++};
+ const put=(e,x)=>{const i=DPCAT.indexOf(x.fin);if(i<0)return;e.n[i]++;{const ki=x.kvi==null?9:x.kvi;e.kt[ki]++;(dpHasPR(x)?e.kr:e.kn)[ki]++}e.w[dpBey(x)?1:0]++;const h=(Date.now()-x.reg)/H;if(i===0)e.a[dpAgeIx(x)]++;if(dpBey(x))e.bi[h<48?0:dpRIx(BIR,h)]++;else e.wi[dpRIx(WIR,h)]++};
  const zo=z=>{const i=MASTER.findIndex(a=>a[0]===z);return i<0?1e6:i},zsort=a=>a.sort((p,q)=>zo(p)-zo(q)||p.localeCompare(q,undefined,{numeric:true}));
  if(by==='v'){const Z=new Map();const get=(z,c,d)=>{let a=Z.get(z);if(!a)Z.set(z,a=new Map());let b=a.get(c);if(!b)a.set(c,b=new Map());let e=b.get(d);if(!e)b.set(d,e=dpE());return e};
   for(const[z,c,d]of MASTER)if(dpSc(z,c))get(z,c,d);for(const x of R)put(get(x.z,x.ci,x.dv),x);
@@ -947,7 +959,7 @@ function dpCapHTML(M,pr){const hd=dpCapHead(M);let h='<table class="dps"><thead>
    if(j===0)h+=r.k==='r'?r.lab.map(l=>'<td class="dpl" rowspan="3">'+esc(l)+'</td>').join(''):'<td class="dpl dptl" colspan="'+M.nl+'" rowspan="3">'+esc(r.lab[0])+'</td>';
    h+='<td class="dpl" style="font-size:13px;font-weight:'+(j?600:800)+'">'+DPKT[j][1]+'</td>';
    h+=dpCapVals(r.e,M,j).map(x=>{const v=x[0];if(!v||pr)return'<td class="dpn'+(v?'':' z')+'">'+v+'</td>';return'<td class="dpn dpkc" data-f="'+esc(JSON.stringify(r.flt))+'"'+(x[1]>=0?' data-kv="'+x[1]+'"':'')+(DPKT[j][2]!=null?' data-pr="'+DPKT[j][2]+'"':'')+'>'+v+'</td>'}).join('')+'</tr>'}}
- return h+'</tbody></table><div class="dpinfo" style="padding:4px 0">Capacity source: complaint remarks first, then PR / TF Tracker data, then the capacity set by you. PR RECEIVED = every category except PR NOT RECEIVED. Click CAPACITY NOT AVAILABLE to call / message and set the capacity.</div>'}
+ return h+'</tbody></table><div class="dpinfo" style="padding:4px 0">Capacity source: complaint remarks first, then PR / TF Tracker data, then the capacity set by you. PR RECEIVED = a PR number exists (own PR, or the PR of the original complaint for repeated cases) or the complaint is at a later stage; everything else is PR NOT RECEIVED. A repeated complaint takes the capacity of its original complaint. Click CAPACITY NOT AVAILABLE to call / message and set the capacity.</div>'}
 const DPTT={k:'DT COMPLAINTS PENDING CAPACITYWISE',m:'DT PENDENCY SUMMARY',a:'',b:''};
 const dpTb=(k,pr)=>pr?'':'<div class="dptb"><b>'+DPTT[k]+'</b><span><button class="dpb" data-ex="'+k+'">⬇ Excel</button><button class="dpb" data-pp="'+k+'">🖨 Print / PDF</button></span></div>';
 const dpSumHTML=(M,pr)=>dpTb('m',pr)+dpTblHTML(M,pr,'m')+(M.note?'<div class="dpinfo" style="padding:4px 0">'+esc(M.note)+'</div>':'')+dpTb('k',pr)+(pr?'<h4 class="dph">'+DPT.k.t+'</h4>':'')+dpCapHTML(M,pr)+dpTb('a',pr)+dpTblHTML(M,pr,'a')+dpTb('b',pr)+dpTblHTML(M,pr,'b');
@@ -957,12 +969,13 @@ const dpColIx=()=>DPH.map((_,i)=>i).filter(i=>DP.view!=='c'||!DPHIDE.has(i));
 function dpSheetHTML(L,pr){const now=Date.now(),cols=dpColIx(),cp=DP.view==='c',tel=n=>{n=String(n).replace(/\D/g,'').slice(-10);return n.length===10?n:''};
  let h='<table class="dpt'+(cp?' dpcp':'')+'"><thead><tr>'+cols.map(i=>'<th'+(i>=26?' class="dsm"':'')+(pr?'':' data-s="'+i+'"')+'>'+esc(DPH[i])+(!pr&&DP.sort.i===i?(DP.sort.d>0?' ▲':' ▼'):'')+'</th>').join('')+'</tr></thead><tbody>';
  L.forEach((x,r)=>{const v=dpVals(x,r,now);h+='<tr>'+cols.map(i=>{const c=v[i];
+   if(i===33)return pr?'<td>'+esc(c)+'</td>':'<td>'+dpKvSel(x)+'</td>';
    if(i===31)return pr?'<td>'+esc(c)+'</td>':'<td><select class="dpsel" data-k="'+esc(x.key)+'"><option value="">-</option>'+DPCAT.map(k=>'<option'+(x.ovr&&x.fin===k?' selected':'')+'>'+k+'</option>').join('')+'</select></td>';
    if(!pr&&(i===8||i===10||i===12||i===19)){const n=tel(c);if(n)return'<td><a class="dpcall dpcl"'+(x.fin===DPCAT[0]||x.fin===DPCAT[3]?' data-r="1"':'')+(x.kvi===9?' data-kv="1"':'')+' data-k="'+esc(x.key)+'" data-w="'+(i===8?'JE':i===10?'SDO':i===12?'XEN':'Consumer')+'" href="tel:+91'+n+'" title="Call">📞 '+n+'</a></td>'}
    if(i===25&&!pr)return'<td><input class="dppr'+(x.pov?' dpov':'')+'" data-k="'+esc(x.key)+'" value="'+esc(c==='-'?'':c)+'" placeholder="PR no" title="Workshop: enter PR number here"></td>';
    const sm=i>=26?' dsm':'';
    if(i===30&&!pr&&DPCALLC.includes(DPCAT.indexOf(x.fin)))return'<td class="dpw dpc dsm"><a href="#" class="dprm" data-k="'+esc(x.key)+'" data-c="'+DPCAT.indexOf(x.fin)+'" title="Open call screen">📞 '+esc(c)+'</a></td>';
-   return'<td'+(i===32||DPWIDE.has(i)?' class="dpw'+(i===30?' dpc':'')+sm+'"':i===18&&cp?' class="dpw2"':i===23&&c==='PENDING_BEYOND'?' class="dpb2"':sm?' class="dsm"':'')+'>'+esc(c)+'</td>'}).join('')+'</tr>'});
+   return'<td'+(i===32||DPWIDE.has(i)?' class="dpw'+(i===30?' dpc':'')+sm+'"':i===18&&cp?' class="dpw2"':i===23&&c==='PENDING_BEYOND'?' class="dpb2"':sm?' class="dsm"':'')+'>'+(i>=1&&i<=6?'<b>'+esc(c)+'</b>':esc(c))+'</td>'}).join('')+'</tr>'});
  return h+'</tbody></table>'}
 
 /* ---------- drawing ---------- */
@@ -1064,7 +1077,7 @@ $('#dpd').addEventListener('click',e=>{const t=e.target;
  if(t.id==='dplx'){dpListExcel(dpList(true),DP.flt);return}if(t.id==='dplp'){dpListPrint(dpList(true),DP.flt);return}
  const rb=t.closest('.dprb');if(rb){dpRespOpen(rb.dataset.k,'JE');return}
  const ex=t.closest('[data-ex]');if(ex){dpExcel(ex.dataset.ex);return}const pp=t.closest('[data-pp]');if(pp){dpPrint(pp.dataset.pp);return}
- const tk=t.closest('td.dpkc[data-f]');if(tk){const f=JSON.parse(tk.dataset.f);if(tk.dataset.kv!=null)f.kv=+tk.dataset.kv;if(tk.dataset.pr!=null)f.pr=+tk.dataset.pr;if(f.kv===9||MOB()){openCall(f);return}DP.flt=f;DP.tab='l';DP.sort={i:13,d:1};dpDraw();$('#dpb').scrollTop=0;return}
+ const tk=t.closest('td.dpkc[data-f]');if(tk){const f=JSON.parse(tk.dataset.f);if(tk.dataset.kv!=null)f.kv=+tk.dataset.kv;if(tk.dataset.pr!=null)f.pr=+tk.dataset.pr;if((f.kv===9&&f.pr!==1)||MOB()){openCall(f);return}DP.flt=f;DP.tab='l';DP.sort={i:13,d:1};dpDraw();$('#dpb').scrollTop=0;return}
  const td=t.closest('td.dpn[data-f]');if(td){const f=JSON.parse(td.dataset.f);f.cat=+td.dataset.c;if(td.dataset.a!=null)f.ag=+td.dataset.a;if(td.dataset.w!=null)f.wb=+td.dataset.w;if(td.dataset.h)f.h=td.dataset.h.split(',').map(v=>v===''?null:+v);if(DPCALLC.includes(f.cat)||MOB()){openCall(f);return}DP.flt=f;DP.tab='l';DP.sort={i:13,d:1};dpDraw();$('#dpb').scrollTop=0;return}
  const kc=t.closest('[data-kc]');if(kc){const c=+kc.dataset.kc;if(DPCALLC.includes(c)||MOB()){openCall({cat:c});return}DP.flt={cat:c};DP.tab='l';dpDraw();return}
  const kw=t.closest('[data-kw]');if(kw){if(MOB()){openCall({wb:+kw.dataset.kw});return}DP.flt={wb:+kw.dataset.kw};DP.tab='l';dpDraw();return}
@@ -1136,6 +1149,7 @@ const dpBack=()=>{if(!DPCALL||Date.now()-DPCALL.t<2500||$('#dpr').open)return;co
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(dpBack,400)});addEventListener('focus',()=>setTimeout(dpBack,400));
 $('#dpcback').onclick=()=>$('#dpc').close();$('#dpclx').onclick=()=>dpListExcel(dpCallList(),DPCF);$('#dpclp').onclick=()=>dpListPrint(dpCallList(),DPCF);$('#dpcsh').onclick=()=>{DP.flt=DPCF;DP.tab='l';$('#dpc').close();dpDraw()};
 $('#dpc').addEventListener('click',e=>{const b=e.target.closest('.dprb');if(b)dpRespOpen(b.dataset.k,'JE')});
+const dpKvSel=x=>'<select class="dpkv" data-k="'+esc(x.key)+'"><option value="">'+(x.kvi===9?'NOT AVAILABLE - select':'-')+'</option>'+KVL.map(v=>'<option'+(x.kv===String(v)?' selected':'')+'>'+v+'</option>').join('')+(x.kvi===8?'<option selected>'+esc(x.kv)+'</option>':'')+'</select>';
 function dpKvSet(k,v){const o=LS.get('dt_dp_cap',{});v=String(v||'').trim();if(v&&!(+v>0))return toast('Enter a valid capacity in KVA');if(v)o[k]=String(+v);else delete o[k];LS.set('dt_dp_cap',o);toast(v?'Capacity saved: '+(+v)+' KVA':'Capacity cleared');if($('#dpc').open)dpCallDraw();if($('#dpd').open)dpDraw(true)}
 function dpKvAsk(k){const x=dpFilt().find(y=>y.key===k);if(!x||x.kvi!==9)return;$('#dpkt').textContent='Capacity - '+x.no;$('#dpks').textContent=[x.ci,x.dv,x.ss].filter(Boolean).join(' › ')+' · '+(x.rm||'');
  $('#dpko').innerHTML=KVL.map(v=>'<label><input type="radio" name="dpkr" value="'+v+'"> '+v+' KVA</label>').join('');$('#dpkx').value='';$('#dpk').dataset.k=k;$('#dpk').showModal()}
