@@ -405,7 +405,7 @@ const SB=!!(SB_URL&&SB_KEY);
 function sbBase(u){u=u.trim();const d=u.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);if(d)return'https://'+d[1]+'.supabase.co';const m=u.match(/[a-z0-9-]+\.supabase\.co/i);return m?'https://'+m[0]:u.replace(/\/+$/,'')}
 const DEF_URL='https://script.google.com/macros/s/AKfycbwoGiqvZDDXjOHXt5xTsj-V-WST3ebSThRQt4y_Fk4nEyWtUiqlKR6vvw7maHer4qy1/exec';
 const SY={url:SB?sbBase(SB_URL):DEF_URL,ts:LS.get(SB?'dt_ts_sb':'dt_ts',{}),q:{},timer:null,busy:false,iv:null},_set=LS.set,SK=k=>/^dt_(days$|r_|pr$|o_|pd_|po_|x_|cap$|fix$|mpr$|tf$|dp_x$|tfsrc$|pw$)/.test(k);
-const VER='v11-dtpend',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const VER='v12-dtpend',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 function mark(k){if(SK(k)&&SY.url){SY.ts[k]=Date.now();_set(SB?'dt_ts_sb':'dt_ts',SY.ts);SY.q[k]=1;clearTimeout(SY.timer);SY.timer=setTimeout(push,1200);ind('Saving…')}}
 LS.set=(k,v)=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;const ok=_set(k,v);mark(k);return ok};
 LS.del=k=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;try{localStorage.removeItem(k)}catch(e){}mark(k)};
@@ -767,7 +767,7 @@ const WIL=['0-8 Hr','8-12 Hr','12-18 Hr','18-24 Hr','24-48 Hr'],WIR=[[0,8],[8,12
 const BIL=['2 to 3 Days','3 to 5 Days','5 to 7 Days','7 Days & More'],BIR=[[48,72],[72,120],[120,168],[168,null]];
 const dpRIx=(R,h)=>{for(let i=0;i<R.length;i++)if(h>=R[i][0]&&(R[i][1]==null||h<R[i][1]))return i;return R.length-1};
 const DPCALLC=[0,2,3,5];
-const dpBey=x=>Date.now()-x.reg>=48*H;
+const dpBey=x=>x.beyond>0||(x.beyond<0&&Date.now()-x.reg>=48*H);
 const MOB=()=>matchMedia('(max-width:760px)').matches;
 
 /* ---------- TF Tracker data (phase 1: upload, phase 2: optional automatic read-only fetch) ---------- */
@@ -776,7 +776,7 @@ const TFL={p:'PR NO',wk:'WORKSHOP',dv:'DIVISION',ss:'SUBSTATION',fd:'FEEDER',pd:
 const TFD=['pdt','id','rd','rt','dtd'];
 var TFT=0;
 /* the ONLY place the TF Tracker rows are read */
-var TFMEM=null;
+var TFMEM=null,DPSNAP=false;
 function getTF(){if(TFC)return TFC;const v=LS.get('dt_tf',null);TFT=(v&&v.t)||0;if(TFMEM&&TFMEM.t>=TFT){TFT=TFMEM.t;return TFC=TFMEM.rows}return TFC=(v&&Array.isArray(v.rows))?v.rows:[]}
 function tfRowFrom(get){const o={},od=DF;DF='dm';try{for(const f in TFW){const v=get(f);o[f]=TFD.includes(f)?(pdate(v)||0):clean(v==null?'':v)}}finally{DF=od}o.p=o.p.replace(/\.0+$/,'');return o}
 function tfMerge(nw,auto){const old=(auto&&TFMEM)?TFMEM:LS.get('dt_tf',null),m=new Map(),seen=new Set();for(const r of(old&&old.rows)||[])m.set(full(r.p),r);let ch=0,add=0,ex=0;
@@ -837,7 +837,10 @@ function dpCap(cp,rm){let m=String(cp||'').match(/\d+(?:\.\d+)?/);if(m)return St
 function dpVil(ad){const a=String(ad||'').toUpperCase();let m=a.match(/\b(?:GRAM|GAON|VILL(?:AGE)?|MOUZA|MAUZA)\b\.?\s*[:\-]?\s*([A-Z]{3,})/),v=m?m[1]:'';if(!v){const t=a.replace(/^[^A-Z]+/,'').match(/^[A-Z]{4,}/);v=t?t[0]:''}return ADSTOP.has(v.toLowerCase())?'':v}
 function dpCat(x){if(x.rep)return DPCAT[5];if(DPNOTDMG.test(x.cm))return DPCAT[4];if(x.rdt)return DPCAT[3];if(x.found&&x.idt)return DPCAT[2];if(x.found)return DPCAT[1];return DPCAT[0]}
 function dpBuild(){if(DPC)return DPC;
- const m=new Map();for(const dy of S.days.slice().sort()){const r=LS.get('dt_r_'+dy,null);if(!r)continue;for(const c of uniq1912(r.rows||[]))m.set(idOf(c),c)}
+ const m=new Map(),RC=[];for(const dy of S.days.slice().sort()){const r=LS.get('dt_r_'+dy,null);if(r)RC.push(r)}
+ /* newest upload is a pending-only snapshot (no closed rows): it is the complete list of what is pending now, older days must not add stale pending complaints */
+ const lastR=RC[RC.length-1],snap=lastR&&(lastR.rows||[]).length>=30&&!(lastR.rows||[]).some(isCl);DPSNAP=!!snap;
+ for(const r of(snap?[lastR]:RC))for(const c of uniq1912(r.rows||[]))m.set(idOf(c),c)
  const P=[...m.values()].filter(c=>c.reg&&!isCl(c)).sort((a,b)=>a.reg-b.reg);
  const prm=new Map();for(const r of(S.pr&&S.pr.rows)||[])for(const k of cands(r.k)){const o=prm.get(k);if(!o||(r.d||0)>=(o.d||0))prm.set(k,r)}
  const tp=new Map(),tk=new Map();for(const r of getTF()){if(r.p)tp.set(full(r.p),r);for(const k of cands(r.k)){const o=tk.get(k);if(!o||(r.pdt||0)>=(o.pdt||0))tk.set(k,r)}}
@@ -876,7 +879,7 @@ const DPBY={v:['Division wise',['ZONE','CIRCLE','DIVISION']],z:['Zone wise',['ZO
 const dpE=()=>({n:[0,0,0,0,0,0],a:[0,0,0,0],w:[0,0],wi:[0,0,0,0,0],bi:[0,0,0,0]}),dpAdd=(t,e)=>{for(const k of['n','a','w','wi','bi'])e[k].forEach((v,i)=>t[k][i]+=v)};
 const dpSc=(z,c)=>(!DP.wd||zn(z)===DP.wd)&&(!DP.zone||z===DP.zone)&&(!DP.ci||c==null||c===DP.ci);
 function dpSumModel(R,RA){const by=DP.by,names=DPBY[by][1],rows=[],M0={note:''};
- const put=(e,x)=>{const i=DPCAT.indexOf(x.fin);if(i<0)return;e.n[i]++;e.w[dpBey(x)?1:0]++;const h=(Date.now()-x.reg)/H;if(i===0)e.a[dpAgeIx(x)]++;if(dpBey(x))e.bi[dpRIx(BIR,h)]++;else e.wi[dpRIx(WIR,h)]++};
+ const put=(e,x)=>{const i=DPCAT.indexOf(x.fin);if(i<0)return;e.n[i]++;e.w[dpBey(x)?1:0]++;const h=(Date.now()-x.reg)/H;if(i===0)e.a[dpAgeIx(x)]++;if(dpBey(x))e.bi[h<48?0:dpRIx(BIR,h)]++;else e.wi[dpRIx(WIR,h)]++};
  const zo=z=>{const i=MASTER.findIndex(a=>a[0]===z);return i<0?1e6:i},zsort=a=>a.sort((p,q)=>zo(p)-zo(q)||p.localeCompare(q,undefined,{numeric:true}));
  if(by==='v'){const Z=new Map();const get=(z,c,d)=>{let a=Z.get(z);if(!a)Z.set(z,a=new Map());let b=a.get(c);if(!b)a.set(c,b=new Map());let e=b.get(d);if(!e)b.set(d,e=dpE());return e};
   for(const[z,c,d]of MASTER)if(dpSc(z,c))get(z,c,d);for(const x of R)put(get(x.z,x.ci,x.dv),x);
@@ -901,7 +904,7 @@ const dpTot=e=>e.n.reduce((a,b)=>a+b,0),sum=a=>a.reduce((p,q)=>p+q,0);
 const DPT={
  m:{t:'',heads:()=>[...DPCAT.map(c=>[c,'p2']),['WITHIN TIME','p4'],['BEYOND TIME','p4'],['GRAND TOTAL','p3']],vals:e=>[...e.n.map((n,i)=>[n,i]),[e.w[0],-1,null,0],[e.w[1],-1,null,1],[dpTot(e),-1]]},
  a:{t:'PR NOT RECEIVED - ageing (within time + beyond time)',heads:()=>[['PR NOT RECEIVED - TOTAL','p2'],...AGL.map(a=>[a,'p4'])],vals:e=>[[e.n[0],0],...e.a.map((n,j)=>[n,0,j])]},
- b:{t:'PENDING DT COMPLAINTS ageing - within time (up to 48 hrs) and beyond time (48 hrs & more), all categories',heads:()=>[['WITHIN TIME - TOTAL','p2'],...WIL.map(a=>[a,'p4']),['BEYOND TIME - TOTAL','p3'],...BIL.map(a=>[a,'p4'])],
+ b:{t:'PENDING DT COMPLAINTS ageing - within time and beyond time (as per STS), all categories',heads:()=>[['WITHIN TIME - TOTAL','p2'],...WIL.map(a=>[a,'p4']),['BEYOND TIME - TOTAL','p3'],...BIL.map(a=>[a,'p4'])],
   vals:e=>[[sum(e.wi),-1,null,0],...e.wi.map((n,j)=>[n,-1,null,0,WIR[j]]),[sum(e.bi),-1,null,1],...e.bi.map((n,j)=>[n,-1,null,1,BIR[j]])]}};
 function dpSumHead(M,k){return[...M.names,...DPT[k||'m'].heads().map(h=>h[0])]}
 function dpSumFlat(M,r,k){const v=[];if(r.k==='r')v.push(...r.lab);else{v.push(r.lab[0]);for(let i=1;i<M.nl;i++)v.push('')}DPT[k||'m'].vals(r.e).forEach(x=>v.push(x[0]));return v}
@@ -927,7 +930,7 @@ function dpSheetHTML(L,pr){const now=Date.now(),cols=dpColIx(),cp=DP.view==='c',
  return h+'</tbody></table>'}
 
 /* ---------- drawing ---------- */
-const dpKpi=R=>{const n=DPCAT.map(c=>R.filter(x=>x.fin===c).length),w=[R.filter(x=>!dpBey(x)).length,R.filter(x=>dpBey(x)).length];return'<div class="dpk"><div data-kc="-1"><span>TOTAL PENDING DT</span><b>'+R.length+'</b></div>'+DPCAT.map((c,i)=>'<div data-kc="'+i+'"><span>'+c+'</span><b>'+n[i]+'</b></div>').join('')+'<div data-kw="0"><span>WITHIN TIME (UP TO 48 HRS)</span><b>'+w[0]+'</b></div><div data-kw="1"><span>BEYOND TIME (48 HRS &amp; MORE)</span><b>'+w[1]+'</b></div></div>'};
+const dpKpi=R=>{const n=DPCAT.map(c=>R.filter(x=>x.fin===c).length),w=[R.filter(x=>!dpBey(x)).length,R.filter(x=>dpBey(x)).length];return'<div class="dpk"><div data-kc="-1"><span>TOTAL PENDING DT</span><b>'+R.length+'</b></div>'+DPCAT.map((c,i)=>'<div data-kc="'+i+'"><span>'+c+'</span><b>'+n[i]+'</b></div>').join('')+'<div data-kw="0"><span>WITHIN TIME (STS)</span><b>'+w[0]+'</b></div><div data-kw="1"><span>BEYOND TIME (STS)</span><b>'+w[1]+'</b></div></div>'};
 const numSort=(a,b)=>a.localeCompare(b,undefined,{numeric:true});
 function dpAuto(){const B=dpBuild();DP.by=DP.ci?'v':DP.zone?'c':DP.wd?(new Set([...MASTER.filter(a=>zn(a[0])===DP.wd).map(a=>a[0]),...B.filter(x=>x.wd===DP.wd).map(x=>x.z)]).size>1?'z':'c'):'z'}
 function dpWs(){const B=dpBuild(),fill=(id,first,vals,cur)=>{const e=$(id);e.innerHTML='<option value="">'+first+'</option>'+vals.map(v=>'<option>'+esc(v)+'</option>').join('');e.value=vals.includes(cur)?cur:'';return e.value};
