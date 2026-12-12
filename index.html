@@ -218,11 +218,11 @@ const wkn=v=>String(v==null?'':v).replace(/\bE\.?W\.?C\.?\b/gi,' ').replace(/\s+
 const clean=v=>String(v==null?'':v).replace(/(&#x?[0-9A-Fa-f]+;|_x000D_|xA;)/g,' ').replace(/\s+/g,' ').trim();
 const TFBD=/TF\s*BD|T\/F\s*B\/?D|JAL\s*(GA?YA|GA?YI|GA?YE|GAI|GAE)/i;
 var PRMC=null,PRMS=null,PRMT=null;
-function PRMAP(){const tf=(typeof getTF==='function')?getTF():[];if(PRMC&&PRMS===S.pr&&PRMT===tf)return PRMC;const m={...((S.pr&&S.pr.m)||{})};
- for(const r of tf){if(!r.p||!r.k)continue;const open=!r.id&&!r.rd,dd=r.pdt?d0(r.pdt):0;for(const c of cands(r.k)){if(!m[c])m[c]=[r.p,dd,open?1:0,open?r.pdt:0]}}
+function PRMAP(){if(window.NOX)return(S.pr&&S.pr.m)||{};let tf=[];try{tf=getTF()||[]}catch(e){}if(PRMC&&PRMS===S.pr&&PRMT===tf)return PRMC;const m={...((S.pr&&S.pr.m)||{})};
+ for(const r of tf){try{if(!r||!r.p||!r.k)continue;const open=!r.id&&!r.rd,pd=+r.pdt||0,dd=pd?d0(pd):0;for(const c of(cands(String(r.k))||[])){if(!m[c])m[c]=[r.p,dd,open?1:0,open?pd:0]}}catch(e){}}
  PRMS=S.pr;PRMT=tf;return PRMC=m}
 var DPXC=null,DPXK='';
-function DPX(){try{const ov=localStorage.getItem('dt_dp_x')||'',B=dpBuild();if(DPXC&&DPXC.b===B&&DPXK===ov)return DPXC.m;const o=LS.get('dt_dp_x',{}),m=new Map();for(const x of B){const f=o[x.key],p=String(o['pr|'+x.key]||'').trim();m.set(x.key,f&&DPCAT.includes(f)?f:p?dpCat({...x,pn:p,found:true,pov:1}):x.auto)}DPXC={b:B,m};DPXK=ov;return m}catch(e){return new Map()}}
+function DPX(){if(window.NOX)return new Map();try{const ov=localStorage.getItem('dt_dp_x')||'',B=dpBuild();if(DPXC&&DPXC.b===B&&DPXK===ov)return DPXC.m;const o=LS.get('dt_dp_x',{}),m=new Map();for(const x of B){const f=o[x.key],p=String(o['pr|'+x.key]||'').trim();m.set(x.key,f&&DPCAT.includes(f)?f:p?dpCat({...x,pn:p,found:true,pov:1}):x.auto)}DPXC={b:B,m};DPXK=ov;return m}catch(e){return new Map()}}
 function withNS(rec){const m=PRMAP(),have=new Set(rec.rows.map(idOf));return rec.rows.concat((rec.ns||[]).concat(rec.ot||[]).filter(c=>c.k&&m[c.k]&&!have.has(c.k)).map(c=>({...c,nsf:1})))}
 const ZD={VARANASI:['VARANASI','CHANDAULI','GHAZIPUR','JAUNPUR'],AZAMGARH:['AZAMGARH','MAU','BALLIA'],PRAYAGRAJ:['PRAYAGRAJ','ALLAHABAD','KAUSHAMBI','PRATAPGARH','FATEHPUR'],MIRZAPUR:['MIRZAPUR','SONBHADRA','BHADOHI'],GORAKHPUR:['GORAKHPUR','DEORIA','KUSHINAGAR','MAHARAJGANJ'],BASTI:['BASTI','SIDDHARTHNAGAR','SIDDHARTH NAGAR','SANTKABIRNAGAR','SANT KABIR NAGAR','KHALILABAD']};
 function distFrom(vals){for(const v of vals){const t=' '+String(v==null?'':v).toUpperCase().replace(/[^A-Z]+/g,' ')+' ';for(const z in ZD)for(const d of ZD[z])if(t.includes(' '+d+' '))return d}return''}
@@ -305,7 +305,9 @@ function applyO(A){const O=LS.get(okey(),{});for(const z in A)for(const d in A[z
 function kpl(t,m){return[['Previous days pending',t.prev,'C'],['Registered',t.reg,'D'],['Total',t.prev+t.reg,'E'],['Closed within time',t.cw,'F','g'],['Closed beyond time',t.cb,'G'],['Pending within time',t.pw,'H'],['Pending beyond time',t.pb,'I','r'],['PR generated',t.prg,'J'],['PR pending',t.prp,'K'],['No. T/F damage',t.tf,'L'],['Not in 10pm report',t.n10,'M'],['Transformers damaged',t.prg,'J'],['Prs created',t.tf,'L'],['Prs open',t.opr],['Workshop PR pending',m.pend,0,'','pend'],['Workshop PR pending over 24hrs',m.o24,0,'','o24'],['Complaints received 48hrs',m.r48],['Pending ageing report total',m.pend],['Repaired derived',m.rd,0,'','rd'],['Repairing capacity',m.rc,0,'','rc']]}
 const row=(a,f)=>'<tr'+(f||'')+'>'+a.map((v,i)=>'<td>'+(i?v:esc(v))+'</td>').join('')+'</tr>';
 let LAST=null;var WLC=null,NSC=null,WC1=null,DPC=null,TFC=null;
-function render(){WLC=NSC=null;const out=$('#out');
+function render(){try{render0()}catch(e){if(!window.NOX){window.NOX=1;PRMC=null;DPXC=null;try{render0();toast('Report shown without TF Tracker merge: '+e.message);return}catch(e2){e=e2}}
+ const o=$('#out');if(o)o.innerHTML='<div class="card"><h2>Report error</h2><div style="font-size:13px">Please send a screenshot of this message.</div><pre style="white-space:pre-wrap;font-size:12px">'+esc(String(e&&e.message)+'\n'+String(e&&e.stack||'').split('\n').slice(0,6).join('\n'))+'</pre></div>'}}
+function render0(){WLC=NSC=null;const out=$('#out');
  {const ad=allDays();if(ad.join()!==S.days.join()){S.days=ad;LS.set('dt_days',ad)}}
  const VDS=vDays();$('#day').innerHTML=VDS.length?VDS.slice().reverse().map(d=>'<option value="'+d+'"'+(d===S.day?' selected':'')+'>'+fd(d)+'</option>').join(''):'<option>No days</option>';
  if(!S.day||!VDS.includes(S.day))S.day=S.days[S.days.length-1]||null;
@@ -421,7 +423,7 @@ const SB=!!(SB_URL&&SB_KEY);
 function sbBase(u){u=u.trim();const d=u.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);if(d)return'https://'+d[1]+'.supabase.co';const m=u.match(/[a-z0-9-]+\.supabase\.co/i);return m?'https://'+m[0]:u.replace(/\/+$/,'')}
 const DEF_URL='https://script.google.com/macros/s/AKfycbwoGiqvZDDXjOHXt5xTsj-V-WST3ebSThRQt4y_Fk4nEyWtUiqlKR6vvw7maHer4qy1/exec';
 const SY={url:SB?sbBase(SB_URL):DEF_URL,ts:LS.get(SB?'dt_ts_sb':'dt_ts',{}),q:{},timer:null,busy:false,iv:null},_set=LS.set,SK=k=>/^dt_(days$|r_|pr$|o_|pd_|po_|x_|cap$|fix$|mpr$|tf$|dp_x$|dp_cap$|tfsrc$|pw$)/.test(k);
-const VER='v20-dtpend',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const VER='v21-dtpend',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 function mark(k){if(SK(k)&&SY.url){SY.ts[k]=Date.now();_set(SB?'dt_ts_sb':'dt_ts',SY.ts);SY.q[k]=1;clearTimeout(SY.timer);SY.timer=setTimeout(push,1200);ind('Saving…')}}
 LS.set=(k,v)=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;const ok=_set(k,v);mark(k);return ok};
 LS.del=k=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;try{localStorage.removeItem(k)}catch(e){}mark(k)};
