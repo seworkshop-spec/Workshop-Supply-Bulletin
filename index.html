@@ -298,6 +298,22 @@ html[data-3d="1"] #bnav{box-shadow:0 -8px 16px -8px rgba(0,0,0,.35)}
 .pgw>thead>tr>td,.pgw>tfoot>tr>td{border:0!important;padding:0!important;background:none!important}.pgs{height:10mm}
 .pgw>tbody>tr>td.pgb{border:0!important;padding:0 10mm!important;font-size:inherit;background:none!important}}
 
+.dpmh,#mfoot{display:none}
+@media(max-width:700px){
+header h1{white-space:nowrap;font-size:15px}header h1 small#sub,#syb{display:none!important}
+#mfoot{display:block;font-size:10px;color:var(--m-mu);text-align:center;padding:10px 10px 80px;line-height:1.4}
+main .pills{gap:4px;margin-bottom:8px}main .pills button{font-size:10px!important;padding:3px 9px!important;font-weight:600!important}
+main .kp{grid-template-columns:repeat(3,1fr)!important;gap:5px!important}main .k{padding:5px 6px!important;min-height:0}main .k span{font-size:8.5px!important;line-height:1.15!important}main .k b{font-size:19px!important}main .k input,main .k .inp{font-size:14px!important;padding:3px 5px!important}
+main .card h2>span:has(#rst){display:none}
+#dpd .dpmh{display:block;margin:4px 0 4px!important}
+#dpd .dpk{grid-template-columns:repeat(6,1fr)!important;gap:4px!important;margin:2px 0 8px!important}
+#dpd .dpk div{padding:4px 3px!important}#dpd .dpk span{font-size:7.5px!important;line-height:1.1}#dpd .dpk b{font-size:15px!important}
+#dpd .dpnote{display:none}
+#dpd h4.dph,#dpd .dptb b{font-size:11.5px!important}
+#dpd .dptb button,#dpd .dptb .dpb{font-size:10px!important;padding:3px 8px!important}
+#dpd .dps td.dpl,#dpd .dps th.p1{font-size:10.5px!important}
+}
+
 #dpws,.dphd #dpsv,.dphd #dpup{display:none!important}
 .k.in input[readonly]{opacity:.85;background:transparent;cursor:not-allowed}
 </style><script>
@@ -1179,7 +1195,7 @@ function dpSumModel(R,RA){const by=DP.by,names=DPBY[by][1],rows=[],M0={note:''};
  const zo=z=>{const i=MASTER.findIndex(a=>a[0]===z);return i<0?1e6:i},zsort=a=>a.sort((p,q)=>zo(p)-zo(q)||p.localeCompare(q,undefined,{numeric:true}));
  if(by==='v'){const Z=new Map();const get=(z,c,d)=>{let a=Z.get(z);if(!a)Z.set(z,a=new Map());let b=a.get(c);if(!b)a.set(c,b=new Map());let e=b.get(d);if(!e)b.set(d,e=dpE());return e};
   for(const[z,c,d]of MASTER)if(dpSc(z,c))get(z,c,d);for(const x of R)put(get(x.z,x.ci,x.dv),x);
-  const G=dpE();for(const[z,cm]of Z){const ZT=dpE();for(const[c,dm]of cm){const CT=dpE();for(const[d,e]of dm){rows.push({k:'r',lab:[z,c,d],flt:{z,c,dv:d},e});dpAdd(CT,e)}rows.push({k:'ct',lab:[c+' Total'],flt:{z,c},e:CT});dpAdd(ZT,CT)}rows.push({k:'zt',lab:[z+' Total'],flt:{z},e:ZT});dpAdd(G,ZT)}
+  const G=dpE();for(const[z,cm]of Z){const ZT=dpE();for(const[c,dm]of cm){const CT=dpE();for(const[d,e]of dm){rows.push({k:'r',lab:[z,c,d],flt:{z,c,dv:d},e});dpAdd(CT,e)}rows.push({k:'ct',lab:[c+' Total'],flt:{z,c},e:CT});dpAdd(ZT,CT)}rows.push({k:'zt',lab:[z+' Zone Total'],flt:{z},e:ZT});dpAdd(G,ZT)}
   rows.push({k:'g',lab:['GRAND TOTAL'],flt:{},e:G})}
  else if(by==='z'||by==='wd'){const g=new Map(),get=(lab,flt)=>{let o=g.get(lab);if(!o)g.set(lab,o={k:'r',lab:[lab],flt,e:dpE()});return o.e};
   if(by==='z'){for(const z of zsort([...new Set(MASTER.map(a=>a[0]))]))if(dpSc(z))get(z,{z});for(const x of R)put(get(x.z,{z:x.z}),x)}
@@ -1188,11 +1204,11 @@ function dpSumModel(R,RA){const by=DP.by,names=DPBY[by][1],rows=[],M0={note:''};
  else{const Zm=new Map(),get=(z,lab,flt)=>{let a=Zm.get(z);if(!a)Zm.set(z,a=new Map());const k=lab.join('\u0001');let o=a.get(k);if(!o)a.set(k,o={k:'r',lab,flt,e:dpE()});return o.e};
   if(by==='c')for(const[z,c]of new Map(MASTER.filter(a=>dpSc(a[0],a[1])).map(a=>[a[0]+'|'+a[1],a])).values())get(z,[z,c],{z,c});
   for(const x of R)put(by==='c'?get(x.z,[x.z,x.ci],{z:x.z,c:x.ci}):by==='d'?get(x.z,[x.z,x.di||'NOT GIVEN'],{z:x.z,di:x.di||'NOT GIVEN'}):get(x.z,[x.z,x.ws||'NOT ASSIGNED (no PR)'],{z:x.z,ws:x.ws||'__none'}),x);
-  const G=dpE();for(const z of zsort([...Zm.keys()])){let L=[...Zm.get(z).values()];if(by!=='c')L.sort((a,b)=>a.lab.join(' ').localeCompare(b.lab.join(' ')));const ZT=dpE();for(const o of L){rows.push(o);dpAdd(ZT,o.e)}rows.push({k:'zt',lab:[z+' Total'],flt:{z},e:ZT});dpAdd(G,ZT)}
+  const G=dpE();for(const z of zsort([...Zm.keys()])){let L=[...Zm.get(z).values()];if(by!=='c')L.sort((a,b)=>a.lab.join(' ').localeCompare(b.lab.join(' ')));const ZT=dpE();for(const o of L){rows.push(o);dpAdd(ZT,o.e)}rows.push({k:'zt',lab:[z+' Zone Total'],flt:{z},e:ZT});dpAdd(G,ZT)}
   rows.push({k:'g',lab:['GRAND TOTAL'],flt:{},e:G})}
  if(RA){const ZA=new Map(),GA=dpE();for(const x of RA){let e=ZA.get(x.z);if(!e)ZA.set(x.z,e=dpE());put(e,x);put(GA,x)}
   const sc=!!(DP.wd||DP.zone||DP.ci);let changed=false;
-  for(const r of rows){if(r.k==='zt'){const z=r.flt.z,e=ZA.get(z)||dpE();if(JSON.stringify(e)!==JSON.stringify(r.e))changed=true;r.e=e;r.lab=[z+' Total'+(sc?' (whole zone)':'')]}else if(r.k==='g'&&sc){r.e=GA;r.lab=['PUVVNL GRAND TOTAL'];changed=true}}
+  for(const r of rows){if(r.k==='zt'){const z=r.flt.z,e=ZA.get(z)||dpE();if(JSON.stringify(e)!==JSON.stringify(r.e))changed=true;r.e=e;r.lab=[z+' Zone Total']}else if(r.k==='g'&&sc){r.e=GA;r.lab=['PUVVNL GRAND TOTAL'];changed=true}}
   M0.note=sc?'Zone total = complete zone figure and Grand total = complete PUVVNL figure (not only the selected filter). Ageing / within-beyond / date filters still apply.':''}
  return{names,rows,nl:names.length,note:M0.note,ko:rows.some(r=>r.e.kt[8]>0)}}
 const dpTot=e=>e.n.reduce((a,b)=>a+b,0),sum=a=>a.reduce((p,q)=>p+q,0);
@@ -1208,22 +1224,22 @@ const DPT={
   vals:e=>[[sum(e.wi),-1,null,0],...e.wi.map((n,j)=>[n,-1,null,0,WIR[j]]),[sum(e.bi),-1,null,1],...e.bi.map((n,j)=>[n,-1,null,1,BIR[j]])]}};
 function dpSumHead(M,k){return[...M.names,...(k==='k'?['TYPE']:[]),...DPT[k||'m'].heads(M).map(h=>h[0])]}
 function dpSumFlat(M,r,k,j){j=j||0;const v=[];if(r.k==='r')v.push(...r.lab);else{v.push(j?'':r.lab[0]);for(let i=1;i<M.nl;i++)v.push('')}if(k==='k')v.push(DPKT[j][1]);DPT[k||'m'].vals(r.e,M,j).forEach(x=>v.push(x[0]));return v}
-function dpTblHTML(M,pr,k){const T=DPT[k],hz=!pr&&(MOB()||document.body.classList.contains('forcemob'))&&DP.zone&&M.names.length>1&&M.names[0]==='ZONE',NN=hz?M.names.slice(1):M.names,NL=M.nl-(hz?1:0);let h=(T.t?'<h4 class="dph">'+T.t+'</h4>':'')+'<table class="dps"><thead><tr>'+NN.map(n=>'<th class="p1">'+n+'</th>').join('')+T.heads().map(a=>'<th class="'+a[1]+'">'+esc(a[0])+'</th>').join('')+'</tr></thead><tbody>';
+function dpTblHTML(M,pr,k){const T=DPT[k],hz=!pr&&(MOB()||document.body.classList.contains('forcemob'))&&M.names.length>1&&M.names[0]==='ZONE',NN=hz?M.names.slice(1):M.names,NL=M.nl-(hz?1:0);let h=(T.t?'<h4 class="dph">'+T.t+'</h4>':'')+'<table class="dps"><thead><tr>'+NN.map(n=>'<th class="p1">'+n+'</th>').join('')+T.heads().map(a=>'<th class="'+a[1]+'">'+esc(a[0])+'</th>').join('')+'</tr></thead><tbody>';
  const cell=(x,flt)=>{const v=x[0];return v&&!pr?'<td class="dpn" data-f="'+esc(JSON.stringify(flt))+'" data-c="'+x[1]+'"'+(x[2]!=null?' data-a="'+x[2]+'"':'')+(x[3]!=null?' data-w="'+x[3]+'"':'')+(x[4]?' data-h="'+x[4].join(',')+'"':'')+'>'+v+'</td>':'<td class="dpn'+(v?'':' z')+'">'+v+'</td>'};
  for(const r of M.rows){const cl=r.k==='ct'?'dct':r.k==='zt'?'dzt':r.k==='g'?'dgt':'';h+='<tr'+(cl?' class="'+cl+'"':'')+'>';
   if(r.k==='r')h+=(hz?r.lab.slice(1):r.lab).map(l=>'<td class="dpl">'+esc(l)+'</td>').join('');else h+='<td class="dpl dptl" colspan="'+NL+'">'+esc(r.lab[0])+'</td>';
   h+=T.vals(r.e).map(x=>cell(x,r.flt)).join('')+'</tr>'}
  return h+'</tbody></table>'}
-function dpCapHTML(M,pr){const hd=dpCapHead(M),hz=!pr&&(MOB()||document.body.classList.contains('forcemob'))&&DP.zone&&M.names.length>1&&M.names[0]==='ZONE',NN=hz?M.names.slice(1):M.names,NL=M.nl-(hz?1:0);let h='<table class="dps"><thead><tr>'+NN.map(n=>'<th class="p1">'+n+'</th>').join('')+'<th class="p1">TYPE</th>'+hd.map((a,i)=>'<th class="'+(i>=hd.length-2?'p3':'p4')+'">'+esc(a)+'</th>').join('')+'</tr></thead><tbody>';
+function dpCapHTML(M,pr){const hd=dpCapHead(M),hz=!pr&&(MOB()||document.body.classList.contains('forcemob'))&&M.names.length>1&&M.names[0]==='ZONE',mbx=!pr&&(MOB()||document.body.classList.contains('forcemob')),NN=hz?M.names.slice(1):M.names,NL=M.nl-(hz?1:0);let h='<table class="dps"><thead><tr>'+NN.map(n=>'<th class="p1">'+n+'</th>').join('')+'<th class="p1">TYPE</th>'+hd.map((a,i)=>'<th class="'+(i>=hd.length-2?'p3':'p4')+'">'+esc(mbx&&a==='CAPACITY NOT AVAILABLE'?'NA':a)+'</th>').join('')+'</tr></thead><tbody>';
  for(const r of M.rows){const cl=r.k==='ct'?'dct':r.k==='zt'?'dzt':r.k==='g'?'dgt':'';
   for(let j=0;j<3;j++){h+='<tr'+(cl?' class="'+cl+'"':'')+'>';
    if(j===0)h+=r.k==='r'?(hz?r.lab.slice(1):r.lab).map(l=>'<td class="dpl" rowspan="3">'+esc(l)+'</td>').join(''):'<td class="dpl dptl" colspan="'+NL+'" rowspan="3">'+esc(r.lab[0])+'</td>';
    h+='<td class="dpl" style="font-size:13px;font-weight:'+(j?600:800)+'">'+DPKT[j][1]+'</td>';
    h+=dpCapVals(r.e,M,j).map(x=>{const v=x[0];if(!v||pr)return'<td class="dpn'+(v?'':' z')+'">'+v+'</td>';return'<td class="dpn dpkc" data-f="'+esc(JSON.stringify(r.flt))+'"'+(x[1]>=0?' data-kv="'+x[1]+'"':'')+(DPKT[j][2]!=null?' data-pr="'+DPKT[j][2]+'"':'')+'>'+v+'</td>'}).join('')+'</tr>'}}
- return h+'</tbody></table><div class="dpinfo" style="padding:4px 0">Capacity source: complaint remarks first, then PR / TF Tracker data, then the capacity set by you. PR RECEIVED = a PR number exists (own PR, or the PR of the original complaint for repeated cases) or the complaint is at a later stage; everything else is PR NOT RECEIVED. A repeated complaint takes the capacity of its original complaint. Click CAPACITY NOT AVAILABLE to call / message and set the capacity.</div>'}
+ return h+'</tbody></table><div class="dpinfo dpnote" style="padding:4px 0">Capacity source: complaint remarks first, then PR / TF Tracker data, then the capacity set by you. PR RECEIVED = a PR number exists (own PR, or the PR of the original complaint for repeated cases) or the complaint is at a later stage; everything else is PR NOT RECEIVED. A repeated complaint takes the capacity of its original complaint. Click CAPACITY NOT AVAILABLE to call / message and set the capacity.</div>'}
 const DPTT={k:'DT COMPLAINTS PENDING CAPACITYWISE',m:'DT PENDENCY SUMMARY',a:'',b:''};
 const dpTb=(k,pr)=>pr?'':'<div class="dptb"><b>'+DPTT[k]+'</b><span><button class="dpb" data-ex="'+k+'">⬇ Excel</button><button class="dpb" data-pp="'+k+'">🖨 Print / PDF</button></span></div>';
-const dpSumHTML=(M,pr)=>dpTb('m',pr)+dpTblHTML(M,pr,'m')+(M.note?'<div class="dpinfo" style="padding:4px 0">'+esc(M.note)+'</div>':'')+dpTb('k',pr)+(pr?'<h4 class="dph">'+DPT.k.t+'</h4>':'')+dpCapHTML(M,pr)+dpTb('a',pr)+dpTblHTML(M,pr,'a')+dpTb('b',pr)+dpTblHTML(M,pr,'b');
+const dpSumHTML=(M,pr)=>dpTb('m',pr)+dpTblHTML(M,pr,'m')+(M.note?'<div class="dpinfo dpnote" style="padding:4px 0">'+esc(M.note)+'</div>':'')+dpTb('k',pr)+(pr?'<h4 class="dph">'+DPT.k.t+'</h4>':'')+dpCapHTML(M,pr)+dpTb('a',pr)+dpTblHTML(M,pr,'a')+dpTb('b',pr)+dpTblHTML(M,pr,'b');
 
 /* ---------- pending sheet html ---------- */
 const dpColIx=()=>DPH.map((_,i)=>i).filter(i=>DP.view!=='c'||!DPHIDE.has(i));
@@ -1240,7 +1256,7 @@ function dpSheetHTML(L,pr){const now=Date.now(),cols=dpColIx(),cp=DP.view==='c',
  return h+'</tbody></table>'}
 
 /* ---------- drawing ---------- */
-const dpKpi=R=>{const n=DPCAT.map(c=>R.filter(x=>x.fin===c).length),w=[R.filter(x=>!dpBey(x)).length,R.filter(x=>dpBey(x)).length];return'<div class="dpk"><div data-kc="-1"><span>TOTAL PENDING DT</span><b>'+R.length+'</b></div>'+DPCAT.map((c,i)=>'<div data-kc="'+i+'"><span>'+c+'</span><b>'+n[i]+'</b></div>').join('')+'<div data-kw="0"><span>WITHIN TIME (STS)</span><b>'+w[0]+'</b></div><div data-kw="1"><span>BEYOND TIME (STS)</span><b>'+w[1]+'</b></div></div>'};
+const dpKpi=R=>{const n=DPCAT.map(c=>R.filter(x=>x.fin===c).length),w=[R.filter(x=>!dpBey(x)).length,R.filter(x=>dpBey(x)).length];return'<h4 class="dph dpmh">DT PENDENCY</h4><div class="dpk"><div data-kc="-1"><span>TOTAL PENDING DT</span><b>'+R.length+'</b></div>'+DPCAT.map((c,i)=>'<div data-kc="'+i+'"><span>'+c+'</span><b>'+n[i]+'</b></div>').join('')+'<div data-kw="0"><span>WITHIN TIME (STS)</span><b>'+w[0]+'</b></div><div data-kw="1"><span>BEYOND TIME (STS)</span><b>'+w[1]+'</b></div></div>'};
 const numSort=(a,b)=>a.localeCompare(b,undefined,{numeric:true});
 function dpAuto(){const B=dpBuild();DP.by=DP.dv||DP.ci?'v':DP.zone?'c':DP.wd?(new Set([...MASTER.filter(a=>zn(a[0])===DP.wd).map(a=>a[0]),...B.filter(x=>x.wd===DP.wd).map(x=>x.z)]).size>1?'z':'c'):'wd'}
 function dpWs(){const B=dpBuild(),fill=(id,first,vals,cur)=>{const e=$(id);e.innerHTML='<option value="">'+first+'</option>'+vals.map(v=>'<option>'+esc(v)+'</option>').join('');e.value=vals.includes(cur)?cur:'';return e.value};
@@ -1544,7 +1560,7 @@ const small=Math.min(screen.width,screen.height)<=700;
 const isDM=()=>{try{return localStorage.getItem('dt_dm')==='1'}catch(e){return false}};
 function applyVM(){const m=document.querySelector('meta[name=viewport]');if(m)m.content=(small&&isDM())?'width=1280, initial-scale=0.3, viewport-fit=cover':'width=device-width, initial-scale=1, viewport-fit=cover'}
 function toggleVM(){try{localStorage.setItem('dt_dm',isDM()?'0':'1')}catch(e){}applyVM();
-toast(isDM()?'Desktop view ON. Pinch to zoom. Use the same option to go back.':'Mobile view ON')}
+toast(isDM()?'Desktop view ON':'Mobile view ON');setTimeout(()=>location.reload(),250)}
 applyVM();
 (function forceMob(){try{const sw=Math.min(screen.width,screen.height);if(!(small&&!isDM()&&window.innerWidth>900&&sw>0))return;
  for(const sh of document.styleSheets){let rs;try{rs=sh.cssRules}catch(e){continue}for(const r of rs){if(r.type===CSSRule.MEDIA_RULE&&/max-width/.test(r.media.mediaText)){const t=r.media.mediaText.replace(/\(max-width:\s*\d+px\)/g,'(min-width:0px)');try{(window.__mq=window.__mq||[]).push([r,r.media.mediaText]);r.media.mediaText=t}catch(e){}}}}
@@ -1571,7 +1587,7 @@ mk('sbar','nav');mk('bnav','nav');
 const dr=mk('drw');
 function drawer(){const items=[['cht','chart','Charts'],['vw','list','View / edit data'],['set','gear','Settings']].filter(x=>NAV.find(n=>n[0]===x[0])[3]());
  dr.innerHTML='<div class="hd"><button id="drx" class="it" style="width:auto;border:0;padding:6px">'+ic('x',24)+'</button>Workshop Bulletin</div>'+items.map(x=>'<button class="it" data-d="'+x[0]+'">'+ic(x[1],22)+x[2]+'</button>').join('')
- +(can('exp')?'<button class="it" data-d="xl">'+ic('down',22)+'Download Excel</button><button class="it" data-d="pr">'+ic('print',22)+'Print / PDF</button>':'')
+ 
  +'<button class="it" data-d="th">'+ic('pal',22)+'Theme</button>'+(small?'<button class="it" data-d="vm">'+ic('phone',22)+(isDM()?'Switch to mobile view':'Switch to desktop view')+'</button>':'')+(!$('#bi').hidden?'<button class="it" data-d="in">'+ic('phone',22)+'Install app</button>':'')
  +(window.V27.me?'<button class="it" data-d="out">'+ic('out',22)+'Log out</button>':'')+'<div style="margin-top:14px;background:var(--m-zt);border-radius:10px;padding:10px;font-weight:800;color:var(--m-tt)">SE Workshop PUVVNL'+(window.V27.me?'<div style="font-weight:400;font-size:12px;color:var(--m-mu)">'+esc(window.V27.me.n)+' · '+esc(window.V27.me.role)+'</div>':'')+'</div>';dr.classList.add('on')}
 dr.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='drx'){dr.classList.remove('on');return}const d=b.dataset.d;if(!d)return;dr.classList.remove('on');
@@ -1636,10 +1652,14 @@ window.print=function(){const m=document.querySelector('meta[name=viewport]'),ol
 /* print wrapper: repeating top / bottom spacers give page margins while the page margin itself is 0 (no browser header / footer) */
 window.pgWrap=h=>'<table class="pgw"><thead><tr><td><div class="pgs"></div></td></tr></thead><tbody><tr><td class="pgb">'+h+'</td></tr></tbody><tfoot><tr><td><div class="pgs"></div></td></tr></tfoot></table>';
 /* phone: shrink wide tables to fit the screen width (zoom in with fingers to read) */
-(function(){try{const mob=()=>innerWidth<=760||document.body.classList.contains('forcemob');let tm=0;
+(function(){try{const mob=()=>innerWidth<=760||small||document.body.classList.contains('forcemob');let tm=0;
 const sc=t=>{for(let e=t.parentElement;e&&e!==document.body;e=e.parentElement){const o=getComputedStyle(e).overflowX;if(o==='auto'||o==='scroll')return e}return null};
 function fit(){if(!mob())return;document.querySelectorAll('table').forEach(t=>{if(t.closest('#pa')||!t.offsetParent)return;t.style.zoom='';const c=sc(t);if(!c)return;const cw=c.clientWidth,tw=t.scrollWidth;if(cw>0&&tw>cw+2){const z=cw/tw;if(z>=.4)t.style.zoom=String(Math.floor(z*100)/100)}})}
 new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(fit,250)}).observe(document.body,{childList:true,subtree:true});addEventListener('resize',()=>{clearTimeout(tm);tm=setTimeout(fit,250)});setTimeout(fit,800)}catch(e){console.error('fit',e)}})();
+
+/* sync / version line moves from the top bar to the bottom of the page (phone) */
+(function(){try{const mf=document.createElement('div');mf.id='mfoot';const m=document.querySelector('main');(m&&m.after?m.after(mf):document.body.appendChild(mf));
+const up=()=>{const a=document.querySelector('#sub'),b=document.querySelector('#syb');mf.textContent=[a&&a.textContent,b&&b.textContent].filter(Boolean).join(' · ')};up();setInterval(up,2000)}catch(e){}})();
 
 </script>
 <script>
