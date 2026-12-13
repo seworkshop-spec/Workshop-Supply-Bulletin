@@ -319,6 +319,7 @@ main .kp{grid-template-columns:repeat(3,1fr)!important;gap:5px!important}main .k
 header h1 small#sub,#syb{display:none!important}
 #mfoot{display:block!important;font-size:11px;color:var(--m-mu);text-align:center;padding:14px 10px 24px;line-height:1.4}
 @media(max-width:700px){#mfoot{padding-bottom:80px}}
+@media print{#mfoot,#sbar,#bnav,#drw{display:none!important}}
 
 #dpws,.dphd #dpsv,.dphd #dpup{display:none!important}
 .k.in input[readonly]{opacity:.85;background:transparent;cursor:not-allowed}
@@ -669,8 +670,8 @@ const SB_KEY='sb_publishable_AkQZvj_nFO4NJbqZDy09SA_2PEm2KwJ';   // anon / publi
 const SB=!!(SB_URL&&SB_KEY);
 function sbBase(u){u=u.trim();const d=u.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);if(d)return'https://'+d[1]+'.supabase.co';const m=u.match(/[a-z0-9-]+\.supabase\.co/i);return m?'https://'+m[0]:u.replace(/\/+$/,'')}
 const DEF_URL='https://script.google.com/macros/s/AKfycbwoGiqvZDDXjOHXt5xTsj-V-WST3ebSThRQt4y_Fk4nEyWtUiqlKR6vvw7maHer4qy1/exec';
-const SY={url:SB?sbBase(SB_URL):DEF_URL,ts:LS.get(SB?'dt_ts_sb':'dt_ts',{}),q:{},timer:null,busy:false,iv:null},_set=LS.set,SK=k=>/^dt_(days$|r_|pr$|o_|pd_|po_|x_|cap$|fix$|mpr$|tf$|dp_x$|dp_cap$|tfsrc$|pw$|users$|purged$)/.test(k);
-const VER='v28-mobile',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const SY={url:SB?sbBase(SB_URL):DEF_URL,ts:LS.get(SB?'dt_ts_sb':'dt_ts',{}),q:{},timer:null,busy:false,iv:null},_set=LS.set,SK=k=>/^dt_(days$|r_|pr$|o_|pd_|po_|x_|cap$|fix$|mpr$|tf$|dp_x$|dp_cap$|tfsrc$|pw$|users$|purged$|fb)/.test(k);
+const VER='v29-tracking',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 function mark(k){if(SK(k)&&SY.url){SY.ts[k]=Date.now();_set(SB?'dt_ts_sb':'dt_ts',SY.ts);SY.q[k]=1;clearTimeout(SY.timer);SY.timer=setTimeout(push,1200);ind('Saving…')}}
 LS.set=(k,v)=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;const ok=_set(k,v);mark(k);return ok};
 LS.del=k=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;try{localStorage.removeItem(k)}catch(e){}mark(k)};
@@ -1464,7 +1465,7 @@ $('#dprok').onclick=dpRespSave;$('#dprcx').onclick=()=>$('#dpr').close();
 (function(){
 const $=s=>document.querySelector(s);
 const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const RT=[['rep','View report'],['pen','DT pendency'],['edt','Edit report cells'],['upl','Upload data'],['exp','Excel / print'],['del','Delete day report'],['usr','Manage users'],['tfs','TF servers']];
+const RT=[['rep','View report'],['pen','DT pendency'],['edt','Edit report cells'],['upl','Upload data'],['exp','Excel / print'],['del','Delete day report'],['usr','Manage users'],['tfs','TF servers'],['fbk','DT replacement tracking: view'],['fbe','DT replacement tracking: record responses']];
 const ALL=RT.map(r=>r[0]);
 const V=window.V27={me:null,on:false,can:k=>{if(!V.on||!V.me)return true;return V.me.role==='Master admin'||V.me.r.includes(k)}};
 const rd=()=>LS.get('dt_users',{on:false,u:[]}),wr=o=>LS.set('dt_users',o);
@@ -1550,7 +1551,7 @@ V.recheck=check;check();
 /* ---- v27 shell: sidebar, bottom nav, upload menu, settings ---- */
 (function(){try{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const P={report:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>',pend:'<path d="M6 4h12M6 20h12M7 4v3a5 5 0 0 0 2 4l3 1-3 1a5 5 0 0 0-2 4v3M17 4v3a5 5 0 0 1-2 4l-3 1 3 1a5 5 0 0 1 2 4v3"/>',nosup:'<path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0zM12 16v5M4 4l16 16"/>',warn:'<path d="M12 4 3 20h18zM12 10v5M12 18v.01"/>',chart:'<path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7"/>',upload:'<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',list:'<path d="M5 6h14M5 12h14M5 18h14"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',down:'<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>',print:'<path d="M7 9V4h10v5M7 17H5v-6h14v6h-2M7 14h10v6H7z"/>',out:'<path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/>',server:'<rect x="4" y="4" width="16" height="6" rx="1"/><rect x="4" y="14" width="16" height="6" rx="1"/><path d="M8 7v.01M8 17v.01"/>',shield:'<path d="M12 3 5 6v6c0 4 3 7 7 9 4-2 7-5 7-9V6z"/>',pal:'<path d="M12 3a9 9 0 1 0 0 18c1 0 2-1 1-2-1-2 1-3 3-3h2a3 3 0 0 0 3-3C21 7 17 3 12 3z"/>',phone:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',bolt:'<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>',chev:'<path d="m9 6 6 6-6 6"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',file:'<path d="M7 3h7l4 4v14H7zM14 3v4h4M9 13h6M9 17h6"/>'};
+const P={report:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>',pend:'<path d="M6 4h12M6 20h12M7 4v3a5 5 0 0 0 2 4l3 1-3 1a5 5 0 0 0-2 4v3M17 4v3a5 5 0 0 1-2 4l-3 1 3 1a5 5 0 0 1 2 4v3"/>',nosup:'<path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0zM12 16v5M4 4l16 16"/>',warn:'<path d="M12 4 3 20h18zM12 10v5M12 18v.01"/>',chart:'<path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7"/>',upload:'<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',list:'<path d="M5 6h14M5 12h14M5 18h14"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',down:'<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>',print:'<path d="M7 9V4h10v5M7 17H5v-6h14v6h-2M7 14h10v6H7z"/>',out:'<path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/>',server:'<rect x="4" y="4" width="16" height="6" rx="1"/><rect x="4" y="14" width="16" height="6" rx="1"/><path d="M8 7v.01M8 17v.01"/>',shield:'<path d="M12 3 5 6v6c0 4 3 7 7 9 4-2 7-5 7-9V6z"/>',pal:'<path d="M12 3a9 9 0 1 0 0 18c1 0 2-1 1-2-1-2 1-3 3-3h2a3 3 0 0 0 3-3C21 7 17 3 12 3z"/>',phone:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',bolt:'<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>',chev:'<path d="m9 6 6 6-6 6"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',file:'<path d="M7 3h7l4 4v14H7zM14 3v4h4M9 13h6M9 17h6"/>',trk:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>'};
 const ic=(n,s)=>'<svg viewBox="0 0 24 24" width="'+(s||20)+'" height="'+(s||20)+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+P[n]+'</svg>';
 window.V27I=ic;
 document.body.classList.add('v27');
@@ -1575,9 +1576,9 @@ try{if(localStorage.getItem('dt_sbc')==='1')document.body.classList.add('sbc')}c
 const can=k=>window.V27.can(k),isAuth=()=>!!(window.V27.me);
 const closeAll=()=>{$$('dialog[open]').forEach(d=>d.close());const t=$('#tp');if(t)t.style.display='none';$('#drw').classList.remove('on')};
 let cur='rep';
-const ACT={rep:()=>{closeAll();scrollTo(0,0)},pen:()=>{closeAll();$('#bdp').click()},ns:()=>{closeAll();$('#bn').click()},wr:()=>{closeAll();$('#bw').click()},cht:()=>{closeAll();window.V27C&&V27C.open()},upl:()=>{closeAll();$('#upm').showModal()},vw:()=>{closeAll();$('#bv').click()},set:()=>{closeAll();openSet()}};
-const NAV=[['rep','report','DT complaint report',()=>can('rep')],['pen','pend','DT pendency',()=>can('pen')],['ns','nosup','DT in no supply',()=>true],['wr','warn','Wrong complaints',()=>true],['cht','chart','Charts & one pager',()=>can('rep')||can('pen')],['upl','upload','Upload data',()=>can('upl')],['vw','list','View / edit data',()=>can('edt')],['set','gear','Settings',()=>true]];
-const BOT=['rep','wr','ns','upl','pen'],BL={rep:'Report',wr:'Wrong',ns:'No supply',upl:'Upload',pen:'Pendency'};
+const ACT={rep:()=>{closeAll();scrollTo(0,0)},pen:()=>{closeAll();$('#bdp').click()},ns:()=>{closeAll();$('#bn').click()},wr:()=>{closeAll();$('#bw').click()},cht:()=>{closeAll();window.V27C&&V27C.open()},upl:()=>{closeAll();$('#upm').showModal()},vw:()=>{closeAll();$('#bv').click()},set:()=>{closeAll();openSet()},fbk:()=>{closeAll();window.FB&&FB.open()}};
+const NAV=[['rep','report','DT complaint report',()=>can('rep')],['pen','pend','DT pendency',()=>can('pen')],['ns','nosup','DT in no supply',()=>true],['wr','warn','Wrong complaints',()=>true],['fbk','trk','DT replacement tracking',()=>can('fbk')],['cht','chart','Charts & one pager',()=>can('rep')||can('pen')],['upl','upload','Upload data',()=>can('upl')],['vw','list','View / edit data',()=>can('edt')],['set','gear','Settings',()=>true]];
+const BOT=['rep','wr','ns','fbk','upl','pen'],BL={rep:'Report',wr:'Wrong',ns:'No supply',fbk:'Tracking',upl:'Upload',pen:'Pendency'};
 function paint(){
  const sb=$('#sbar'),me=window.V27.me;
  sb.innerHTML='<div class="lg"><div class="lgi">'+ic('bolt',20)+'</div><div class="lgt">Workshop<br>Bulletin</div><button class="col" id="sbc" title="Hide / show menu">'+(document.body.classList.contains('sbc')?'›':'‹')+'</button></div>'
@@ -1587,11 +1588,11 @@ function paint(){
  const hm=$('#hmb');if(hm)hm.innerHTML=ic('list',22);const bc=$('#bch');if(bc)bc.innerHTML=ic('chart',18);
  $('#bx').style.display=can('exp')?'':'none';$('#bp').style.display=can('exp')?'':'none';$('#bch').style.display=(can('rep')||can('pen'))?'':'none'}
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function nav(n){if(n==='out'){window.V27.logout&&V27.logout();return}if(ACT[n]){ACT[n]();cur=['pen','cht','set','upl','ns','wr','vw'].includes(n)?n:'rep';paint()}}
+function nav(n){if(n==='out'){window.V27.logout&&V27.logout();return}if(ACT[n]){ACT[n]();cur=['pen','cht','set','upl','ns','wr','vw','fbk'].includes(n)?n:'rep';paint()}}
 function mk(id,tag){const e=document.createElement(tag||'div');e.id=id;document.body.appendChild(e);return e}
 mk('sbar','nav');mk('bnav','nav');
 const dr=mk('drw');
-function drawer(){const items=[['cht','chart','Charts'],['vw','list','View / edit data'],['set','gear','Settings']].filter(x=>NAV.find(n=>n[0]===x[0])[3]());
+function drawer(){const items=[['fbk','trk','DT replacement tracking'],['cht','chart','Charts'],['vw','list','View / edit data'],['set','gear','Settings']].filter(x=>NAV.find(n=>n[0]===x[0])[3]());
  dr.innerHTML='<div class="hd"><button id="drx" class="it" style="width:auto;border:0;padding:6px">'+ic('x',24)+'</button>Workshop Bulletin</div>'+items.map(x=>'<button class="it" data-d="'+x[0]+'">'+ic(x[1],22)+x[2]+'</button>').join('')
  
  +'<button class="it" data-d="th">'+ic('pal',22)+'Theme</button>'+(small?'<button class="it" data-d="vm">'+ic('phone',22)+(isDM()?'Switch to mobile view':'Switch to desktop view')+'</button>':'')+(!$('#bi').hidden?'<button class="it" data-d="in">'+ic('phone',22)+'Install app</button>':'')
@@ -1829,6 +1830,254 @@ d.addEventListener('click',e=>{if(e.target.id==='chx')d.close();else if(e.target
  else if(e.target.id==='chxl'){build();if(typeof XLSX==='undefined')return toast('Excel library not loaded');const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(last.aoa),'Chart data');XLSX.writeFile(wb,'Chart_'+(last.title.replace(/[^A-Za-z0-9]+/g,'_').slice(0,40))+'.xlsx')}});
 ['chk','cha','chf','cht','chw','chc','chp'].forEach(i=>$('#'+i).addEventListener('change',build));
 }catch(e){console.error('v27 charts',e)}})();
+
+</script>
+<script>
+/* ---- v29 DT replacement tracking + 1912 feedback (Level 1 works inside the app; Level 2 optional via Supabase) ---- */
+(function(){try{
+const $=s=>document.querySelector(s),I=window.V27I;
+const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const DY=864e5,TODAY=()=>d0(Date.now());
+const RESP={1:'Supply restored, DT replaced and working',2:'Supply restored, DT NOT replaced yet (temporary arrangement)',3:'Supply NOT restored',4:'DT replaced but problem again (wrong replacement)',5:'No problem now, not a DT fault',6:'Not reachable / wrong number'};
+const RSH={1:'1 Replaced & OK',2:'2 Not replaced yet',3:'3 No supply',4:'4 Replaced, problem again',5:'5 Not a DT fault',6:'6 Not reachable'};
+const STL={AUTO:'Satisfied - DT replaced (auto)',SAT:'Satisfied (consumer)',NDT:'Closed - not a DT fault',RAS:'Repaired at site',NREQ:'Not required',NS:'Not satisfied - open',NRCH:'Not reachable - open',FP:'Feedback pending',ND:'Feedback not due yet'};
+const SGL={REP:'DT REPLACED',INS:'DT ISSUED, NOT INSTALLED',PRN:'PR RAISED, DT NOT ISSUED',NOP:'NO PR YET',RAS:'REPAIRED AT SITE (remark)'};
+const RAS=/(NOT\s*(DAMAG|BURN|FAULT)|NO\s*DEFECT|NOT\s*(A\s*)?(DT|TF|TRANSFORMER)\s*(FAULT|PROBLEM)|REPAIR|AT\s*SITE|FUSE|JUMPER|LOOSE|CHANGE\s*OVER)/i;
+const CF0={ma:3,lang:'hi',l2:0,l3:0};
+const cfg=()=>({...CF0,...LS.get('dt_fbc',{})});
+const who=()=>(window.V27&&V27.me&&V27.me.n)||'User';
+const lim=()=>{const m=window.V27&&V27.me;return m&&m.role!=='Master admin'&&m.area&&m.area!=='PUVVNL'?m.area:''};
+const p2=n=>String(n).padStart(2,'0'),dmy1=t=>t?dmy(t):'';
+const mkey=t=>'dt_fb_'+ds(t).slice(0,7);
+const tel=n=>{n=String(n||'').replace(/\D/g,'').slice(-10);return/^[6-9]\d{9}$/.test(n)&&!/^(\d)\1{9}$/.test(n)?n:''};
+const pct=(a,b)=>b?Math.round(a*1000/b)/10:0;
+/* ---------- build ---------- */
+let CD=null;
+function build(){
+ const M=new Map(),FJ=new Map(),FS=new Map(),FX=new Map(),nz=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+ for(const dy of(S.days||[]).slice().sort()){const r=LS.get('dt_r_'+dy,null);if(!r)continue;
+  for(const g of[r.rows,r.ns,r.ot])for(const c of g||[]){if(c.je||c.jm)FJ.set(nz(c.dv)+'|'+nz(c.ss),[c.je||'',c.jm||'']);if(c.sd||c.sm)FS.set(nz(c.dv)+'|'+nz(c.sb),[c.sd||'',c.sm||'']);if(c.xn||c.xm)FX.set(nz(c.dv),[c.xn||'',c.xm||''])}
+  for(const c of uniq1912(r.rows||[])){const id=idOf(c),o=M.get(id);if(!o||isCl(c)||!isCl(o))M.set(id,c)}}
+ const Hh=hier(),hc=new Map(),mobs=new Map();
+ for(const c of M.values()){const mn=tel(c.mb),ss=nz(c.ss);if(mn&&ss){const k=mn+'|'+ss;if(!mobs.has(k))mobs.set(k,[]);mobs.get(k).push([c.reg,idOf(c)])}}
+ const A=[],now=Date.now(),td=TODAY(),CG=cfg(),RM=new Map();
+ const cl=[...M.values()].filter(isCl);
+ for(const c of cl){const mk=mkey(c.cl||c.ut||c.reg);if(!RM.has(mk))RM.set(mk,LS.get(mk,null)||{r:{}})}
+ for(const c of cl){
+  const id=idOf(c),clt=c.cl||c.ut||c.reg,cd=d0(clt),zk=String(c.z||'').trim().toUpperCase()||'ZONE NOT FOUND',hk=zk+'|'+c.c+'|'+(c.dv||'');let h=hc.get(hk);
+  if(!h){let r3=null;try{r3=circleOf({dv:c.dv,ss:c.ss,z:zk},Hh)}catch(e){}h=r3&&r3[2]?[r3[0],r3[1]]:[c.c||'CIRCLE NOT FOUND',c.dv||'DIVISION NOT FOUND'];hc.set(hk,h)}
+  const pf=prFor(c),t=pf.t||{},rdt=pf.rdt||0,idt=pf.idt||0;
+  let sg=rdt?'REP':idt?'INS':pf.pn?'PRN':RAS.test(c.cm||'')?'RAS':'NOP';
+  const ent=((RM.get(mkey(clt))||{r:{}}).r||{})[id]||{},hist=ent.h||[];let lv=null,na=0;for(const e of hist){if(e[0]===6)na++;else{lv=e;na=0}}
+  let st;
+  if(ent.nr)st='NREQ';else if(lv&&lv[0]===5)st='NDT';else if(lv&&lv[0]===1)st='SAT';
+  else if(lv&&lv[0]>=2&&lv[0]<=4&&(!rdt||lv[1]>rdt))st='NS';
+  else if(sg==='REP')st='AUTO';else if(sg==='RAS')st='RAS';
+  else if(lv)st='NS';else if(na>=CG.ma)st='NRCH';else st=cd+DY<=td?'FP':'ND';
+  const open=st==='NS'||st==='NRCH'||st==='FP'||st==='ND',mn=tel(c.mb),ss=nz(c.ss);
+  let rpt=0;if(mn&&ss)for(const e of mobs.get(mn+'|'+ss)||[])if(e[1]!==id&&e[0]>clt){rpt=1;break}
+  const jf=FJ.get(nz(c.dv)+'|'+nz(c.ss))||['',''],sf=FS.get(nz(c.dv)+'|'+nz(c.sb))||['',''],xf=FX.get(nz(c.dv))||['',''];
+  let nx='';
+  if(open){if(st==='NS'){const k=lv[0];nx=k===3?'URGENT: restore supply, call JE':k===4?'Verify replacement, raise PR if TF damaged':'Get DT replaced - follow up with '+(sg==='INS'?'JE for installation':sg==='PRN'?'workshop for issue':sg==='NOP'?'JE for PR':'JE')}
+   else if(st==='NRCH')nx='Not reachable '+na+' times - try JE / other number';else if(st==='FP')nx='Call consumer';else nx='Call on '+dmy(cd+DY)}
+  A.push({key:id,no:num1912(c),reg:c.reg,cl:clt,cd,due:cd+DY,age:Math.max(0,Math.round((td-cd)/DY)),z:zk,wd:zn(zk),ci:h[0],dv:h[1],ss:c.ss||t.ss||'',ws:(typeof wsOf==='function'&&wsOf(c))||wkn(t.wk||'')||'',
+   pn:pf.pn||'',pdt:pf.pdt||0,idt,rdt,sg,st,open,nm:c.nm||'',mn,ad:c.ad||'',rm:c.rm||'',cm:c.cm||'',cap:dpCap(String(t.cap||''),c.rm)||'',
+   je:c.je||t.je||jf[0],jm:c.jm||t.jm||jf[1],sd:c.sd||sf[0],sm:c.sm||sf[1],xn:c.xn||xf[0],xm:c.xm||xf[1],dn:t.dn||'',dm:t.dm||'',
+   lv,na,hist,nr:ent.nr||null,rpt,dtr:rdt?Math.max(0,Math.round((d0(rdt)-d0(c.reg))/DY)):null,nx});
+ }
+ return CD={L:A,t:now}}
+const data=()=>CD||build();
+const inv=()=>{CD=null};
+/* ---------- state / filters ---------- */
+const mo1=()=>{const d=new Date();return ds(new Date(d.getFullYear(),d.getMonth(),1).getTime())};
+const FB={f:mo1(),t:ds(Date.now()),z:'',ci:'',dv:'',ws:'',cap:'',stt:'',by:'wd',tab:'d',rep:'1',ct:'FP',drill:null,lim:60,lang:''};
+const tm=v=>v?new Date(v+'T00:00:00').getTime():0;
+function base(){const a=lim(),f=tm(FB.f),t=tm(FB.t)+DY-1;return data().L.filter(x=>(!a||x.wd===a)&&(!f||x.cl>=f)&&(!FB.t||x.cl<=t))}
+function filt(){return base().filter(x=>(!FB.z||x.z===FB.z)&&(!FB.ci||x.ci===FB.ci)&&(!FB.dv||x.dv===FB.dv)&&(!FB.ws||(x.ws||'WORKSHOP NOT FOUND')===FB.ws)&&(!FB.cap||x.cap===FB.cap)&&(!FB.stt||MET[FB.stt]&&MET[FB.stt](x)))}
+const MET={all:()=>1,rep:x=>x.st==='AUTO',open:x=>x.open,fp:x=>x.st==='FP',sat:x=>x.st==='AUTO'||x.st==='SAT',ns:x=>x.st==='NS',nr:x=>x.st==='NRCH',nd:x=>x.st==='ND',ras:x=>x.st==='RAS',ndt:x=>x.st==='NDT',
+ a0:x=>x.open&&x.age<=2,a1:x=>x.open&&x.age>=3&&x.age<=7,a2:x=>x.open&&x.age>=8&&x.age<=15,a3:x=>x.open&&x.age>=16&&x.age<=30,a4:x=>x.open&&x.age>30};
+const STO=[['','All status'],['open','Open (DT not replaced)'],['rep','DT replaced (auto satisfied)'],['sat','Satisfied (all ways)'],['fp','Feedback pending'],['nd','Feedback not due yet'],['ns','Not satisfied'],['nr','Not reachable'],['ras','Repaired at site'],['ndt','Not a DT fault']];
+function agg(L){const a={n:L.length,rep:0,open:0,fp:0,sat:0,ns:0,nr:0,ras:0,tr:0,dsum:0,dn:0,osum:0,rpt:0};
+ for(const x of L){if(x.st==='AUTO')a.rep++;if(x.open){a.open++;a.osum+=x.age}if(x.st==='FP')a.fp++;if(x.st==='AUTO'||x.st==='SAT')a.sat++;if(x.st==='NS')a.ns++;if(x.st==='NRCH')a.nr++;
+  if(x.st==='RAS'||x.st==='NDT'||x.st==='NREQ')a.ras++;if(x.dtr!=null&&x.st==='AUTO'){a.dsum+=x.dtr;a.dn++}if(x.rpt)a.rpt++}
+ a.rp=pct(a.rep,a.n);a.sp=pct(a.sat,a.n-a.ras);a.ad=a.dn?Math.round(a.dsum*10/a.dn)/10:0;a.ao=a.open?Math.round(a.osum*10/a.open)/10:0;return a}
+const DIM={z:['ZONE',x=>x.z],wd:['WORKSHOP DIVISION',x=>x.wd],ci:['CIRCLE',x=>x.ci],dv:['DIVISION',x=>x.dv],ws:['WORKSHOP',x=>x.ws||'WORKSHOP NOT FOUND']};
+const BYS={z:['Zone',['z']],wd:['Workshop division',['wd']],ci:['Circle',['z','ci']],dv:['Division',['z','ci','dv']],ws:['Workshop',['z','ws']]};
+const SH=['CLOSED','DT REPLACED','OPEN (DT NOT REPLACED)','FEEDBACK PENDING','SATISFIED','NOT SATISFIED','NOT REACHABLE','REPLACEMENT %','SATISFACTION %','AVG DAYS TO REPLACE'],SM=['all','rep','open','fp','sat','ns','nr'];
+function sumRows(L){const ks=BYS[FB.by][1],rows=[];const nm=ks.map(k=>DIM[k][0]);
+ const grp=(arr,i)=>{const m=new Map();for(const x of arr){const k=DIM[ks[i]][1](x);if(!m.has(k))m.set(k,[]);m.get(k).push(x)}return[...m.entries()].sort((a,b)=>String(a[0]).localeCompare(String(b[0]),undefined,{numeric:true}))};
+ const rec=(arr,i,pre)=>{for(const[k,v]of grp(arr,i)){if(i<ks.length-1)rec(v,i+1,pre.concat([k]));else rows.push({k:'',n:pre.concat([k]),L:v,a:agg(v)})}};
+ if(ks.length===1)rec(L,0,[]);else for(const[z,v]of grp(L,0)){const s0=rows.length;rec(v,1,[z]);rows.push({k:'zt',n:[z+' Zone Total'].concat(Array(ks.length-1).fill('')),L:v,a:agg(v)})}
+ if(!FB.z&&!lim())rows.push({k:'g',n:['PUVVNL Total'].concat(Array(ks.length-1).fill('')),L:L,a:agg(L)});else if(FB.z||lim())rows.push({k:'g',n:[(FB.z||lim())+' Total'].concat(Array(ks.length-1).fill('')),L:L,a:agg(L)});
+ return{nm,rows}}
+const aVals=a=>[a.n,a.rep,a.open,a.fp,a.sat,a.ns,a.nr,a.rp,a.sp,a.ad];
+/* ---------- html helpers ---------- */
+function tbl(head,rows,nl,o){o=o||{};let h='<table class="fbt"><thead><tr>'+head.map((x,i)=>'<th>'+E(x)+'</th>').join('')+'</tr></thead><tbody>';
+ rows.forEach((r,ri)=>{h+='<tr class="'+(r.k||'')+(r.bad?' bad':'')+'">'+r.map((v,i)=>{const num=i>=nl,cl=o.click&&num&&i-nl<7&&r.sr!=null&&v!==''&&+v>0;return'<td'+(num?' class="nm"':'')+'>'+(cl?'<a class="fbn" data-r="'+r.sr+'" data-m="'+SM[i-nl]+'">'+E(v)+'</a>':E(v==null?'':v))+'</td>'}).join('')+'</tr>'});
+ return h+'</tbody></table>'}
+const NOTE='Replacement % = DT replaced / closed. Satisfaction % = satisfied / closed (repaired at site, not DT fault and not required are left out). Avg days = registration to DT replacement.';
+/* ---------- svg charts (light colours, readable) ---------- */
+function hbar(items,fmt,mx){if(!items.length)return'<div class="mu">No data</div>';const W=620,lw=190,rh=24,H=items.length*rh+6;mx=mx||Math.max(1,...items.map(i=>i[1]));
+ return'<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;max-width:700px;height:auto">'+items.map((it,i)=>{const w=(W-lw-60)*it[1]/mx,y=i*rh+3;return'<text x="'+(lw-6)+'" y="'+(y+15)+'" text-anchor="end" font-size="12" fill="#3a2a1c" font-weight="600">'+E(String(it[0]).slice(0,30))+'</text><rect x="'+lw+'" y="'+y+'" width="'+Math.max(1,w)+'" height="17" rx="2" fill="'+(it[2]||'#7FB7E6')+'"/><text x="'+(lw+w+5)+'" y="'+(y+14)+'" font-size="12" font-weight="800" fill="#1F2A8A">'+E(fmt?fmt(it[1]):it[1])+'</text>'}).join('')+'</svg>'}
+function donut(parts){const T=parts.reduce((s,p)=>s+p[1],0);if(!T)return'<div class="mu">No responses yet</div>';let a=-Math.PI/2,s='<svg viewBox="0 0 400 150" style="width:100%;max-width:420px;height:auto"><g transform="translate(75,75)">';
+ for(const p of parts){if(!p[1])continue;const b=a+p[1]/T*2*Math.PI,l=b-a>Math.PI?1:0,R=68,r=38;
+  s+=parts.filter(q=>q[1]).length===1?'<circle r="53" fill="none" stroke="'+p[2]+'" stroke-width="30"/>':'<path d="M'+R*Math.cos(a)+' '+R*Math.sin(a)+'A'+R+' '+R+' 0 '+l+' 1 '+R*Math.cos(b)+' '+R*Math.sin(b)+'L'+r*Math.cos(b)+' '+r*Math.sin(b)+'A'+r+' '+r+' 0 '+l+' 0 '+r*Math.cos(a)+' '+r*Math.sin(a)+'Z" fill="'+p[2]+'"/>';a=b}
+ s+='<text y="5" text-anchor="middle" font-size="16" font-weight="800" fill="#3a2a1c">'+T+'</text></g>';let y=18;for(const p of parts){s+='<rect x="160" y="'+(y-10)+'" width="12" height="12" fill="'+p[2]+'"/><text x="177" y="'+y+'" font-size="11.5" fill="#3a2a1c">'+E(p[0])+': '+p[1]+'</text>';y+=19}return s+'</svg>'}
+function trend(L){const m=new Map();for(const x of L){const k=ds(x.cd);let e=m.get(k);if(!e)m.set(k,e=[0,0]);e[0]++;if(x.st==='AUTO')e[1]++}
+ const ks=[...m.keys()].sort().slice(-31);if(!ks.length)return'<div class="mu">No data</div>';const W=620,H=170,mx=Math.max(1,...ks.map(k=>m.get(k)[0])),bw=Math.min(26,(W-30)/ks.length);
+ let s='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;max-width:700px;height:auto">';ks.forEach((k,i)=>{const e=m.get(k),x=20+i*bw,h1=(H-40)*e[0]/mx,h2=(H-40)*e[1]/mx;s+='<rect x="'+x+'" y="'+(H-25-h1)+'" width="'+(bw*.7)+'" height="'+h1+'" fill="#F5C98F"/><rect x="'+x+'" y="'+(H-25-h2)+'" width="'+(bw*.7)+'" height="'+h2+'" fill="#7FC8A0"/>'+(ks.length<=16||i%3===0?'<text x="'+(x+bw*.35)+'" y="'+(H-10)+'" text-anchor="middle" font-size="9.5" fill="#3a2a1c">'+k.slice(8)+'</text>':'')});
+ return s+'<text x="20" y="12" font-size="11" fill="#3a2a1c">Closed (orange) / DT replaced (green) per closing date, max '+mx+'</text></svg>'}
+/* ---------- dashboard ---------- */
+function kpis(L){const a=agg(L);return[['Closed complaints',a.n,'#E8EEF9'],['DT replaced (auto satisfied)',a.rep,'#DDF3E6','rep'],['Feedback pending',a.fp,'#FFF0CC','fp'],['Open - DT not replaced',a.open,'#FDE2DC','open'],['Satisfied (all ways)',a.sat,'#DDF3E6','sat'],['Not satisfied',a.ns,'#FDE2DC','ns'],['Not reachable',a.nr,'#EEE','nr'],['Replacement rate',a.rp+'%','#E8EEF9'],['Satisfaction',a.sp+'%','#E8EEF9'],['Avg days to replace',a.ad,'#EFE6FA'],['Avg days open',a.ao,'#EFE6FA']]}
+const AG=[['0-2 days','a0'],['3-7 days','a1'],['8-15 days','a2'],['16-30 days','a3'],['Over 30 days','a4']],ACL=['#BFE3C9','#E6E6A8','#F5D090','#F2B38F','#EE9B94'];
+function dash(L){const K=kpis(L),S_=sumRows(L),sh=SH.slice();const rows=S_.rows.map((r,i)=>{const o=aVals(r.a).slice();o.k=r.k;o.sr=i;return r.n.concat(o)});
+ const leaf=S_.rows.filter(r=>!r.k&&r.a.n>=3),av=agg(L).rp,worst=[...leaf].sort((a,b)=>a.a.rp-b.a.rp).slice(0,3);worst.forEach(w=>{if(w.a.rp<av)w.bad=1});
+ const R2=S_.rows.map((r,i)=>{const o=r.n.concat(aVals(r.a));o.k=r.k;o.sr=i;o.bad=r.bad;return o});const nl=S_.nm.length;DASH={rows:S_.rows};
+ const ag=AG.map((g,i)=>[g[0],L.filter(MET[g[1]]).length,ACL[i]]),resp=[1,2,3,4,5,6].map((c,i)=>[RSH[c],L.reduce((s,x)=>s+((x.hist.filter(e=>e[0]===c).length&&1)||0),0),['#9AD5B0','#F5D090','#EE9B94','#F2B38F','#B8C4E8','#CFCFCF'][i]]);
+ resp.push(['Auto satisfied (DT replaced)',L.filter(x=>x.st==='AUTO'&&!x.hist.length).length,'#7FC8A0']);
+ const wk=leaf.filter(r=>r.a.n>=5).sort((a,b)=>b.a.rp-a.a.rp).slice(0,12).map(r=>[r.n.filter(Boolean).slice(-1)[0],r.a.rp,r.a.rp>=av?'#9AD5B0':'#F2B38F']);
+ return'<div class="fbk">'+K.map(k=>'<div class="fbc" style="background:'+k[2]+'"'+(k[3]?' data-m="'+k[3]+'"':'')+'><b>'+E(k[1])+'</b><span>'+k[0]+'</span></div>').join('')+'</div>'
+ +'<div class="row fbh"><b>Summary by</b><select id="fbby">'+Object.keys(BYS).map(k=>'<option value="'+k+'"'+(FB.by===k?' selected':'')+'>'+BYS[k][0]+'</option>').join('')+'</select><span style="flex:1"></span><button id="fbsx">Excel</button><button id="fbsp">Print / PDF</button></div>'
+ +'<div class="fbw">'+tbl(S_.nm.concat(sh),R2,nl,{click:1})+'</div><div class="mu fbnote">'+NOTE+' Click a number to see the cases. Red rows = lowest replacement % among areas.</div>'
+ +'<div class="row fbh"><b>Ageing of open cases (days since closing)</b></div><div class="fbg"><div>'+tbl(['AGEING','OPEN CASES'],ag.map((g,i)=>{const r=[g[0],g[1]];r.k='';r.sr=null;return r}),1,{})+'</div><div>'+hbar(ag,null)+'</div></div>'
+ +'<div class="row fbh"><b>Charts</b></div><div class="fbg"><div><div class="fbct">Replacement % by area</div>'+hbar(wk,v=>v+'%',100)+'</div><div><div class="fbct">Responses received</div>'+donut(resp)+'</div></div><div class="fbct">Daily trend</div>'+trend(L)}
+let DASH=null;
+/* ---------- messages / call list ---------- */
+function msg(x,w,nm){const L=FB.lang||cfg().lang,dt=dmy(x.cl),ln='\n\nFrom Workshop Team PUVVNL (1912 feedback)';
+ if(w==='Consumer'){if(L==='en')return'Hello '+(nm||'')+',\nThis is the PUVVNL Workshop Team. Your transformer complaint no. '+x.no+' was closed on '+dt+'. Please reply with a number:\n1 - Supply restored and new transformer installed\n2 - Supply restored but transformer NOT changed yet (temporary arrangement)\n3 - Supply NOT restored\n4 - Transformer changed but problem again\n5 - No problem now (it was not a transformer fault)'+ln;
+  return'Namaste '+(nm||'')+' ji,\nWorkshop Team PUVVNL ki taraf se: aapki transformer shikayat no. '+x.no+' '+dt+' ko close hui thi. Kripya number se reply karein:\n1 - Bijli aa gayi aur naya transformer laga hai\n2 - Bijli aa gayi par transformer abhi nahi badla (asthayi vyavastha)\n3 - Bijli abhi bhi nahi aayi\n4 - Transformer badla par dobara samasya\n5 - Ab koi samasya nahi (transformer ki kharabi nahi thi)'+ln}
+ const k=x.lv?x.lv[0]:0;return'Sir'+(nm?' ('+w+': '+nm+')':'')+',\nFeedback on 1912 DT complaint '+x.no+' (closed '+dt+'): '+(k?'consumer says "'+RESP[k]+'".':'DT replacement is still pending.')+'\nStatus: '+SGL[x.sg]+(x.pn?' (PR '+x.pn+')':'')+'.\n'+[x.ci,x.dv,x.ss].filter(Boolean).join(', ')+'\nConsumer: '+(x.nm||'-')+(x.mn?' ('+x.mn+')':'')+'\nKindly get the DT replaced / supply restored at the earliest and update.'+ln}
+function card(x){const role=(lab,nm,mob,w)=>{const n=tel(mob);return'<div class="dro"><span class="dl">'+lab+'</span><span class="dn">'+E(nm||'-')+(n?' · '+n:' · no number')+'</span>'+(n?'<a class="fbcl fbc1" data-k="'+E(x.key)+'" data-ch="Call" href="tel:+91'+n+'">📞 Call</a><a class="fbcl fbc2" data-k="'+E(x.key)+'" data-ch="WhatsApp" target="_blank" rel="noopener" href="https://wa.me/91'+n+'?text='+encodeURIComponent(msg(x,w,nm))+'">WhatsApp</a>':'')+'</div>'};
+ const last=x.hist.length?x.hist[x.hist.length-1]:null,alert=x.st==='NS';
+ return'<div class="dcard" id="fb_'+E(x.key)+'"><div class="dch"><b>'+E(x.no)+'</b><span class="dag'+(x.age>15?' bey':'')+'">closed '+dmy(x.cl)+' · '+x.age+' d</span></div><div class="dcm">'+[x.z,x.ci,x.dv,x.ss].filter(Boolean).map(E).join(' › ')+'</div>'
+ +'<div class="dtx2"><b>'+E(STL[x.st])+'</b> · '+E(SGL[x.sg])+(x.pn?' · PR '+E(x.pn):'')+(x.idt?' · issued '+dmy(x.idt):'')+(x.cap?' · '+E(x.cap)+' KVA':'')+(x.ws?' · '+E(x.ws):'')+'</div>'
+ +role('Consumer',x.nm,x.mn,'Consumer')+'<div class="dtx2"><b>Complaint remark:</b> '+E(x.rm||'-')+(x.cm?'<br><b>Closing remark:</b> '+E(x.cm):'')+'</div>'
+ +(last?'<div class="drs">Last: '+E(RSH[last[0]]||'')+' · '+dmy(last[1],1)+' · '+E(last[2])+' · '+E(last[3])+(x.na?' · '+x.na+' not reachable attempt(s)':'')+'</div>':'')
+ +'<div class="fbrb">'+[1,2,3,4,5,6].map(c=>'<button class="dpb fbr" data-k="'+E(x.key)+'" data-c="'+c+'" title="'+E(RESP[c])+'">'+RSH[c]+'</button>').join('')+'</div>'
+ +(alert?role('JE',x.je,x.jm,'JE')+role('SDO',x.sd,x.sm,'SDO')+role('XEN',x.xn,x.xm,'XEN'):'')
+ +'<div style="margin-top:4px"><button class="dpb fbnrq" data-k="'+E(x.key)+'">Not required (reason)</button></div></div>'}
+const CT=[['FP','Feedback pending',x=>x.st==='FP'],['NRCH','Not reachable',x=>x.st==='NRCH'],['NS','Not satisfied (open)',x=>x.st==='NS'],['ND','Not due yet',x=>x.st==='ND'],['OPEN','All open cases',x=>x.open]];
+function callTab(L){const f=CT.find(c=>c[0]===FB.ct)||CT[0],R=L.filter(f[2]).sort((a,b)=>b.age-a.age),show=R.slice(0,FB.lim),cf=cfg();
+ return'<div class="row fbh"><b>Call list</b><select id="fbct">'+CT.map(c=>'<option value="'+c[0]+'"'+(c[0]===FB.ct?' selected':'')+'>'+c[1]+' ('+L.filter(c[2]).length+')</option>').join('')+'</select><select id="fblg"><option value="hi"'+((FB.lang||cf.lang)==='hi'?' selected':'')+'>Message: Hinglish</option><option value="en"'+((FB.lang||cf.lang)==='en'?' selected':'')+'>Message: English</option></select></div>'
+ +'<div class="mu fbnote">Tap Call or WhatsApp, talk to the consumer, then tap the response button on the same card (saved with date, time, channel and your name). When the DT replacement date appears in PR / tracker data, the case turns "Satisfied - DT replaced (auto)" by itself. Six or fewer taps per complaint.</div>'
+ +(show.length?show.map(card).join(''):'<div class="mu" style="padding:14px">Nothing in this list.</div>')+(R.length>show.length?'<div style="text-align:center;margin:8px"><button id="fbmore">Show more ('+(R.length-show.length)+' left)</button></div>':'')}
+/* ---------- reports ---------- */
+const REPS={
+ '1':['Area wise summary',()=>{const S_=sumRows(filt());return{head:S_.nm.concat(SH),rows:S_.rows.map(r=>{const o=r.n.concat(aVals(r.a));o.k=r.k;return o}),nl:S_.nm.length}}],
+ '2':['Open cases - DT not replaced',L=>{const R=L.filter(x=>x.open).sort((a,b)=>b.age-a.age);return{head:['COMPLAINT NO','CLOSED ON','AGE (DAYS)','ZONE','CIRCLE','DIVISION','SUBSTATION','WORKSHOP','KVA','STAGE','PR NO','DT ISSUE DATE','JE','SDO','XEN','LAST RESPONSE','NEXT ACTION'],rows:R.map(x=>[x.no,dmy1(x.cl),x.age,x.z,x.ci,x.dv,x.ss,x.ws,x.cap,SGL[x.sg],x.pn,dmy1(x.idt),pm(x.je,x.jm),pm(x.sd,x.sm),pm(x.xn,x.xm),x.lv?RSH[x.lv[0]]+' ('+dmy(x.lv[1])+')':(x.na?x.na+' not reachable':''),x.nx]),nl:17}}],
+ '3':['Feedback due today / pending',L=>{const R=L.filter(x=>x.st==='FP'||x.st==='NRCH').sort((a,b)=>b.age-a.age);return{head:['COMPLAINT NO','CLOSED ON','FEEDBACK DUE','AGE (DAYS)','ZONE','CIRCLE','DIVISION','SUBSTATION','STAGE','PR NO','JE','ATTEMPTS (NOT REACHABLE)','STATUS'],rows:R.map(x=>[x.no,dmy1(x.cl),dmy1(x.due),x.age,x.z,x.ci,x.dv,x.ss,SGL[x.sg],x.pn,pm(x.je,x.jm),x.na,STL[x.st]]),nl:13}}],
+ '4':['Not satisfied and wrong replacement',L=>{const R=L.filter(x=>x.st==='NS').sort((a,b)=>b.age-a.age);return{head:['COMPLAINT NO','CLOSED ON','AGE (DAYS)','ZONE','CIRCLE','DIVISION','SUBSTATION','WORKSHOP','PR NO','REPLACED ON','CONSUMER RESPONSE','RESPONSE DATE','CHANNEL','CATEGORY','JE','XEN'],rows:R.map(x=>[x.no,dmy1(x.cl),x.age,x.z,x.ci,x.dv,x.ss,x.ws,x.pn,dmy1(x.rdt),x.lv?RESP[x.lv[0]]:'',x.lv?dmy(x.lv[1],1):'',x.lv?x.lv[2]:'',x.lv&&x.lv[0]===4?'WRONG REPLACEMENT':'OPEN',pm(x.je,x.jm),pm(x.xn,x.xm)]),nl:16}}],
+ '5':['Workshop and workshop division performance',L=>{const rows=[];const mk=(name,fn,lab)=>{const m=new Map();for(const x of L){const k=fn(x);if(!m.has(k))m.set(k,[]);m.get(k).push(x)}for(const[k,v]of[...m.entries()].sort((a,b)=>String(a[0]).localeCompare(b[0]))){const a=agg(v);const o=[lab,k,a.n,a.rep,a.rp,a.open,a.ad,a.rpt];o.k='';rows.push(o)}};
+  mk('wd',x=>x.wd,'WORKSHOP DIVISION');const t1=agg(L);const g=['TOTAL','',t1.n,t1.rep,t1.rp,t1.open,t1.ad,t1.rpt];g.k='g';rows.push(g);mk('ws',x=>x.ws||'WORKSHOP NOT FOUND','WORKSHOP');
+  return{head:['TYPE','NAME','CLOSED','DT REPLACED','REPLACED %','OPEN','AVG DAYS TO REPLACE','REPEAT COMPLAINTS AFTER CLOSURE'],rows,nl:2}}],
+ '6':['Auto satisfied - DT replaced',L=>{const R=L.filter(x=>x.st==='AUTO').sort((a,b)=>b.rdt-a.rdt);return{head:['COMPLAINT NO','REGISTERED','CLOSED ON','DT REPLACED ON','DAYS TO REPLACE','ZONE','CIRCLE','DIVISION','SUBSTATION','WORKSHOP','KVA','PR NO'],rows:R.map(x=>[x.no,dmy1(x.reg),dmy1(x.cl),dmy1(x.rdt),x.dtr,x.z,x.ci,x.dv,x.ss,x.ws,x.cap,x.pn]),nl:12}}],
+ '7':['Response log',L=>{const R=[];for(const x of L)for(const e of x.hist)R.push([e[1],x,e]);R.sort((a,b)=>b[0]-a[0]);return{head:['DATE / TIME','COMPLAINT NO','ZONE','CIRCLE','DIVISION','RESPONSE','CHANNEL','RECORDED BY','NOTE'],rows:R.map(r=>[dmy(r[0],1),r[1].no,r[1].z,r[1].ci,r[1].dv,RESP[r[2][0]],r[2][2],r[2][3],r[2][4]||'']),nl:9}}],
+ 'L':['Case list (from summary click)',L=>{const d=FB.drill,R=(d?d.L:L).slice().sort((a,b)=>b.age-a.age);return{head:['COMPLAINT NO','CLOSED ON','AGE (DAYS)','ZONE','CIRCLE','DIVISION','SUBSTATION','WORKSHOP','STATUS','STAGE','PR NO','REPLACED ON','JE','LAST RESPONSE'],rows:R.map(x=>[x.no,dmy1(x.cl),x.age,x.z,x.ci,x.dv,x.ss,x.ws,STL[x.st],SGL[x.sg],x.pn,dmy1(x.rdt),pm(x.je,x.jm),x.lv?RSH[x.lv[0]]:'']),nl:14}}]};
+function pm(n,m){return[n,tel(m)].filter(Boolean).join(' ')}
+function repOut(){const r=REPS[FB.rep],o=r[1](filt());o.title='DT Replacement Tracking - '+r[0]+(FB.rep==='L'&&FB.drill?' - '+FB.drill.t:'')+' ('+dmy(tm(FB.f))+' to '+dmy(tm(FB.t))+(FB.z?' · '+FB.z:'')+')';return o}
+function repTab(L){const o=repOut();return'<div class="row fbh"><b>Report</b><select id="fbrp">'+Object.keys(REPS).map(k=>'<option value="'+k+'"'+(FB.rep===k?' selected':'')+'>'+(k==='L'?'':k+'. ')+REPS[k][0]+'</option>').join('')+'</select><span style="flex:1"></span><button id="fbrx">Excel</button><button id="fbrpp">Print / PDF</button></div>'
+ +(FB.rep==='L'&&FB.drill?'<div class="mu">'+E(FB.drill.t)+' · '+FB.drill.L.length+' cases <button id="fbdc">Clear</button></div>':'')+'<div class="mu fbnote">'+o.rows.length+' rows</div><div class="fbw">'+tbl(o.head,o.rows.slice(0,1500),o.nl,{})+'</div>'}
+function setTab(){const c=cfg();return'<div class="row fbh"><b>Settings and help</b></div><div class="fbset"><label>Not reachable attempts before the case goes to the "Not reachable" list<br><input id="fbma" type="number" min="1" max="9" value="'+c.ma+'" style="width:70px"></label>'
+ +'<label>Default message language<br><select id="fblg2"><option value="hi"'+(c.lang==='hi'?' selected':'')+'>Hinglish</option><option value="en"'+(c.lang==='en'?' selected':'')+'>English</option></select></label>'
+ +'<label><input type="checkbox" id="fbl2"'+(c.l2?' checked':'')+'> Level 2: automatic SMS / WhatsApp with reply link (needs the Supabase setup files)</label>'
+ +'<label><input type="checkbox" id="fbl3"'+(c.l3?' checked':'')+'> Level 3: automatic IVR call (needs a telephony provider and the Supabase setup files)</label>'
+ +'<div class="row" style="gap:8px"><button class="p" id="fbss">Save settings</button><button id="fbsy">Sync with Level 2 now</button></div><div class="mu" id="fbsm">'+E(LS.get('dt_fbl2',''))+'</div></div>'
+ +'<div class="mu fbhelp"><b>How it works</b><br>1. Every complaint closed in the 1912 data gets a feedback date = next day. The list builds itself whenever 1912 data is loaded.<br>2. If PR data or the TF Tracker shows a replacement date, the case is marked "Satisfied - DT replaced (auto)" and no call is needed. Closed complaints with no PR and a closing remark like "not damaged / repaired at site" are marked "Repaired at site".<br>3. All other cases stay OPEN until the DT is replaced, the consumer confirms supply is OK, or the case is marked Not required.<br>4. Response codes: 1 Supply restored and DT replaced (satisfied). 2 Restored but DT not replaced (open). 3 Supply not restored (open, urgent). 4 DT replaced but problem again (open, wrong replacement). 5 Not a DT fault (closed). 6 Not reachable (retry).<br>5. Level 1 works with no extra setup. Level 2 and 3 need a Supabase Edge Function, an SMS / WhatsApp / IVR provider account and approved message templates. Setup files: DT_FEEDBACK_LEVEL2_3.sql, fb_send.ts, fb_reply.ts, fb_ivr.ts and fb_reply_page.html (see README_DT_TRACKING.md). Gateway keys stay only in Supabase secrets, never in this app.</div>'}
+/* ---------- level 2 sync (optional) ---------- */
+async function l2sync(){const c=cfg(),m=$('#fbsm');const say=t=>{LS.set('dt_fbl2',t);if(m)m.textContent=t};if(!c.l2&&!c.l3)return say('Level 2 / 3 is switched off.');if(typeof SB_URL==='undefined'||!SB_URL)return say('No Supabase connection in this app.');
+ const H={apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},base=sbBase(SB_URL);
+ try{const q=data().L.filter(x=>x.open&&x.mn&&(x.st==='FP'||x.st==='NRCH')).slice(0,500).map(x=>({id:x.key,mob:x.mn,no:x.no,due:ds(x.due),stage:x.sg,sms:c.l2?1:0,ivr:c.l3?1:0}));
+  if(q.length){const r=await fetch(base+'/rest/v1/fb_queue?on_conflict=id',{method:'POST',headers:{...H,Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify(q)});if(!r.ok)throw new Error('queue '+r.status)}
+  const r2=await fetch(base+'/rest/v1/fb_resp?select=id,code,ch,t&order=t.asc&limit=1000',{headers:H});if(!r2.ok)throw new Error('responses '+r2.status);const rs=await r2.json();let add=0;
+  const byId=new Map(data().L.map(x=>[x.key,x]));
+  for(const r of rs){const x=byId.get(r.id);if(!x||r.ch==='App')continue;const t=Date.parse(r.t)||0;if(x.hist.some(e=>e[1]===t))continue;saveResp(x,+r.code,r.ch||'SMS','Auto',null,t,1);add++}
+  inv();say('Level 2 sync done '+dmy(Date.now(),1)+': '+q.length+' sent to queue, '+add+' new responses received.');if($('#fbd').open)draw()}catch(e){say('Level 2 sync failed: '+e.message+' (run the SQL file first)')}}
+/* ---------- save ---------- */
+function saveResp(x,code,ch,note,nr,t,quiet){const key=mkey(x.cl),o=LS.get(key,null)||{r:{}};const e=o.r[x.key]||(o.r[x.key]={h:[]});
+ if(nr)e.nr=[nr,Date.now(),who()];else e.h.push([code,t||Date.now(),ch,who(),note||'']);o.t=Date.now();LS.set(key,o);mark(key);inv();if(!quiet)toast(nr?'Marked not required':'Response saved: '+RSH[code]);
+ if(!quiet&&!nr&&(cfg().l2||cfg().l3)&&typeof SB_URL!=='undefined'&&SB_URL){try{fetch(sbBase(SB_URL)+'/rest/v1/fb_resp',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({id:x.key,code,ch:'App'})}).catch(()=>{})}catch(e){}}}
+/* ---------- print / excel ---------- */
+async function xl(head,rows,name,title,nl){if(!rows.length)return toast('No data to download');if(typeof ExcelJS==='undefined')return toast('Excel library could not load (check internet)');
+ try{const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('Tracking'),nc=head.length,B={style:'thin',color:{argb:'FF7F9DB9'}},bd={top:B,left:B,bottom:B,right:B},fl=c=>({type:'pattern',pattern:'solid',fgColor:{argb:'FF'+c}});
+  ws.mergeCells(1,1,1,nc);const t=ws.getCell(1,1);t.value=title;t.font={bold:true,size:12,color:{argb:'FF1F4E79'}};ws.getRow(1).height=24;
+  head.forEach((h,i)=>{const x=ws.getCell(2,i+1);x.value=h;x.font={bold:true};x.fill=fl('E5E7EB');x.border=bd;x.alignment={horizontal:'center',vertical:'middle',wrapText:true}});
+  rows.forEach((r,j)=>{const bg=r.k==='g'?'DCE6F7':r.k==='zt'?'FBE9D0':null;r.forEach((v,i)=>{const x=ws.getCell(3+j,i+1);x.value=v;x.border=bd;x.alignment={horizontal:i<nl?'left':'center',vertical:'middle',wrapText:i<nl};if(bg){x.fill=fl(bg);x.font={bold:true}}})});
+  for(let i=1;i<=nc;i++){let w=head[i-1].length+4;for(const r of rows.slice(0,200))w=Math.max(w,Math.min(40,String(r[i-1]==null?'':r[i-1]).length+2));ws.getColumn(i).width=Math.max(10,w)}
+  ws.getRow(2).height=32;ws.views=[{state:'frozen',ySplit:2}];ws.autoFilter={from:{row:2,column:1},to:{row:2,column:nc}};
+  const buf=await wb.xlsx.writeBuffer(),u=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),a=document.createElement('a');a.href=u;a.download=name+'.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)}catch(e){toast('Excel export failed: '+e.message)}}
+const fnm=s=>'DT_replacement_tracking_'+s.replace(/[^A-Za-z0-9]+/g,'_')+'_'+new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}).replace(/ /g,'_');
+function printRep(o){const wide=o.head.length>10;dpPrintPage(o.title,'<div class="psum fbl'+(wide?' fbw2':'')+'">'+tbl(o.head,o.rows,o.nl,{})+'</div><div style="font-size:9px;margin-top:6px">'+(FB.rep==='1'?NOTE+' ':'')+'Report time: '+new Date().toLocaleString('en-GB')+'</div>')}
+function onePager(){const L=filt(),a=agg(L),S_=(()=>{const sv=FB.by;FB.by='ci';const r=sumRows(L);FB.by=sv;return r})(),leaf=S_.rows.filter(r=>!r.k&&r.a.n>=3),worst=[...leaf].sort((a,b)=>a.a.rp-b.a.rp).slice(0,5),best=[...leaf].sort((a,b)=>b.a.rp-a.a.rp).slice(0,3),old=L.filter(x=>x.open).sort((a,b)=>b.age-a.age)[0];
+ const ag=AG.map(g=>[g[0],L.filter(MET[g[1]]).length]),mx=Math.max(1,...ag.map(g=>g[1])),nm=r=>r.n.filter(Boolean).slice(-1)[0];
+ const T=(l,v,c)=>'<div style="flex:1;border:1px solid #999;border-radius:6px;padding:7px 4px;text-align:center;background:'+c+'"><div style="font-size:20px;font-weight:800">'+v+'</div><div style="font-size:9.5px;font-weight:700">'+l+'</div></div>';
+ const html='<div style="font-size:11.5px;line-height:1.45"><div style="font-size:10.5px;margin-bottom:6px">Period: '+dmy(tm(FB.f))+' to '+dmy(tm(FB.t))+(FB.z?' · '+E(FB.z):'')+' · Report time: '+new Date().toLocaleString('en-GB')+'</div>'
+ +'<div style="display:flex;gap:6px;margin-bottom:8px">'+T('Closed',a.n,'#E8EEF9')+T('DT replaced',a.rep,'#DDF3E6')+T('Open (not replaced)',a.open,'#FDE2DC')+T('Replacement %',a.rp+'%','#E8EEF9')+T('Satisfaction %',a.sp+'%','#E8EEF9')+T('Avg days to replace',a.ad,'#EFE6FA')+'</div>'
+ +'<div style="font-weight:800;font-size:13px;margin:6px 0 3px">At a glance</div><ul style="margin:0 0 6px 16px;padding:0"><li>'+a.n+' DT complaints were closed in 1912; DT replacement is confirmed for '+a.rep+' ('+a.rp+'%).</li><li>'+a.open+' cases are still OPEN because the DT is not replaced; average age '+a.ao+' days'+(old?', oldest '+old.age+' days ('+E(old.no)+', '+E(old.ci)+')':'')+'.</li><li>Feedback pending: '+a.fp+'. Not satisfied: '+a.ns+'. Not reachable: '+a.nr+'. Satisfied: '+a.sat+'.</li><li>Repeat complaints from the same consumer and substation after closure: '+a.rpt+'.</li></ul>'
+ +'<div style="font-weight:800;font-size:13px;margin:6px 0 3px">Ageing of open cases</div>'+ag.map(g=>'<div style="display:flex;align-items:center;gap:6px;margin:2px 0"><span style="width:80px;font-size:10.5px">'+g[0]+'</span><span style="height:12px;background:#F2B38F;width:'+Math.max(2,g[1]*300/mx)+'px"></span><b>'+g[1]+'</b></div>').join('')
+ +'<div style="font-weight:800;font-size:13px;margin:8px 0 3px">Circle wise - lowest replacement %</div><table class="fbt" style="width:100%"><thead><tr><th>Circle</th><th>Closed</th><th>Replaced</th><th>Open</th><th>Repl. %</th><th>Avg open days</th></tr></thead><tbody>'+worst.map(r=>'<tr><td style="text-align:left">'+E(nm(r))+'</td><td>'+r.a.n+'</td><td>'+r.a.rep+'</td><td>'+r.a.open+'</td><td>'+r.a.rp+'%</td><td>'+r.a.ao+'</td></tr>').join('')+'</tbody></table>'
+ +'<div style="font-weight:800;font-size:13px;margin:8px 0 3px">Where to focus</div><ul style="margin:0 0 6px 16px;padding:0">'+worst.slice(0,3).map(r=>'<li>'+E(nm(r))+': '+r.a.open+' open, replacement '+r.a.rp+'%.</li>').join('')+(best.length?'<li>Best: '+best.map(r=>E(nm(r))+' ('+r.a.rp+'%)').join(', ')+'.</li>':'')+'</ul>'
+ +'<div style="font-weight:800;font-size:13px;margin:6px 0 3px">Action points</div><ul style="margin:0 0 0 16px;padding:0"><li>Workshops: issue and install DT for every open case older than 7 days; update the tracker the same day.</li><li>JE / SDO: close the feedback call within one day of closing; escalate "supply not restored" cases immediately.</li><li>XEN: review every case marked "replaced but problem again" for wrong replacement.</li><li>Keep tracking each complaint until the DT is replaced, not only until it is closed.</li></ul></div>';
+ dpPrintPage('DT Replacement Tracking - One Pager',html)}
+/* ---------- dialog ---------- */
+const d=document.createElement('dialog');d.id='fbd';d.className='v27d';d.style.width='min(1180px,98vw)';
+d.innerHTML='<div class="row" style="margin:0 0 6px"><h3 style="margin:0;flex:1">DT Replacement Tracking</h3><button id="fbop">One pager (PDF)</button><button id="fbx">Close</button></div><div class="fbtabs" id="fbtb"></div><div class="fbfl" id="fbfl"></div><div id="fbb" class="sc"></div>';
+document.body.appendChild(d);
+const sty=document.createElement('style');sty.textContent=`
+#fbd{padding:10px}#fbd .fbtabs{display:flex;gap:6px;margin:0 0 8px;flex-wrap:wrap}#fbd .fbtabs button.on{background:var(--m-bt);color:#fff}
+#fbd .fbfl{margin:0 0 8px;font-size:12px}#fbd .fbfl summary{cursor:pointer;padding:4px 0}#fbd .fbfl2{display:flex;gap:6px 8px;flex-wrap:wrap;align-items:end;margin:6px 0}#fbd .fbfl label{display:flex;flex-direction:column;gap:2px}#fbd .fbfl select,#fbd .fbfl input{max-width:170px;font-size:13px}
+#fbd .fbk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:0 0 10px}#fbd .fbc{border:1px solid var(--m-bd);border-radius:10px;padding:8px 10px;color:#3a2a1c;cursor:default}#fbd .fbc[data-m]{cursor:pointer}#fbd .fbc b{display:block;font-size:22px}#fbd .fbc span{font-size:11.5px;font-weight:700}
+#fbd .fbh{gap:8px;margin:12px 0 6px;align-items:center}#fbd .fbw{overflow:auto;max-width:100%}#fbd .fbnote{font-size:11px;margin:4px 0}
+#fbd table.fbt,.fbl table.fbt{border-collapse:collapse;width:100%;font-size:12.5px}.fbt th,.fbt td{border:1px solid var(--m-bd,#C9BBA3);padding:4px 7px;text-align:left}.fbt th{background:#E5E7EB;color:#222;font-weight:800;text-align:center}.fbt td.nm{text-align:center}
+.fbt tr.zt td{background:#FBE9D0;font-weight:800}.fbt tr.g td{background:#DCE6F7;font-weight:800;color:#000}.fbt tr.bad td{background:#FDE2E0}.fbt a.fbn{cursor:pointer;text-decoration:underline;font-weight:700;color:#1F2A8A}
+#fbd .fbg{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}#fbd .fbct{font-weight:700;margin:6px 0}#fbd .fbrb{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}#fbd .fbrb button{padding:6px 8px;font-size:12px}
+#fbd a.fbcl{display:inline-block;padding:5px 11px;border-radius:8px;color:#fff;font-weight:700;text-decoration:none;margin-left:6px;font-size:13px}#fbd a.fbc1{background:#1F5FA8}#fbd a.fbc2{background:#1E8E4E}#fbd .dcard.hl{outline:3px solid #E8A33D}#fbd .fbset label{display:block;margin:8px 0}#fbd .fbhelp{margin-top:12px;line-height:1.5;font-size:12.5px}
+@media(max-width:700px){#fbd h3{font-size:14px}#fbd button{padding:6px 8px;font-size:12px}#fbd .fbtabs{flex-wrap:nowrap;gap:4px}#fbd .fbtabs button{flex:1;padding:6px 2px;font-size:11.5px}#fbd .fbk{grid-template-columns:repeat(3,1fr);gap:5px}#fbd .fbc{padding:5px 6px}#fbd .fbc b{font-size:16px}#fbd .fbc span{font-size:9.5px}#fbd .fbg{grid-template-columns:1fr}#fbd .fbfl select,#fbd .fbfl input{max-width:46vw}#fbd table.fbt{font-size:10px}}
+@media print{.fbl table.fbt{font-size:11px}.fbl.fbw2 table.fbt{font-size:6.5px}.fbl .fbt th,.fbl .fbt td{padding:2px 3px;color:#000;border:1px solid #000;font-weight:600}.fbl .fbt th{background:#E5E7EB!important}.fbl .fbt tr.zt td{background:#FBE9D0!important}.fbl .fbt tr.g td{background:#DCE6F7!important}.fbl .fbt tr.bad td{background:#FDE2E0!important}}`;
+document.head.appendChild(sty);
+const TABS=[['d','Dashboard'],['c','Call list'],['r','Reports'],['s','Settings and help']];
+function selOpts(id,label,vals,cur){return'<label>'+label+'<select id="'+id+'"><option value="">All</option>'+vals.map(v=>'<option'+(v===cur?' selected':'')+'>'+E(v)+'</option>').join('')+'</select></label>'}
+function filters(){const B=base(),u=f=>[...new Set(B.filter(f).map(x=>x))];const uq=(fn,f)=>[...new Set(B.filter(f||(()=>1)).map(fn))].filter(Boolean).sort((a,b)=>String(a).localeCompare(b,undefined,{numeric:true}));
+ const zs=uq(x=>x.z),cs=uq(x=>x.ci,x=>!FB.z||x.z===FB.z),ds_=uq(x=>x.dv,x=>(!FB.z||x.z===FB.z)&&(!FB.ci||x.ci===FB.ci)),ws=uq(x=>x.ws||'WORKSHOP NOT FOUND'),cp=uq(x=>x.cap).sort((a,b)=>+a-+b);
+ const fs_=[FB.f&&dmy(tm(FB.f))+' to '+dmy(tm(FB.t)),FB.z,FB.ci,FB.dv,FB.ws,FB.cap&&FB.cap+' KVA',FB.stt&&STL_(FB.stt)].filter(Boolean).join(' · ');
+ $('#fbfl').innerHTML='<details id="fbdt"'+(FB.fo===undefined?(innerWidth>700?' open':''):(FB.fo?' open':''))+'><summary><b>Filters</b> <span class="mu">'+E(fs_)+'</span></summary><div class="fbfl2"><label>Closed from<input type="date" id="fbf" value="'+FB.f+'"></label><label>To<input type="date" id="fbt" value="'+FB.t+'"></label>'+selOpts('fbz','Zone',zs,FB.z)+selOpts('fbc','Circle',cs,FB.ci)+selOpts('fbv','Division',ds_,FB.dv)+selOpts('fbw','Workshop',ws,FB.ws)+selOpts('fbk','KVA',cp,FB.cap)
+ +'<label>Status<select id="fbs">'+STO.map(s=>'<option value="'+s[0]+'"'+(FB.stt===s[0]?' selected':'')+'>'+s[1]+'</option>').join('')+'</select></label><button id="fbrf" title="Rebuild from the saved data">Refresh</button></div></details>'}
+function draw(f){if(!d.open)return;const L=filt();
+ $('#fbtb').innerHTML=TABS.map(t=>'<button data-t="'+t[0]+'" class="'+(FB.tab===t[0]?'on':'')+'">'+(innerWidth<700&&t[0]==='s'?'Help':t[1])+'</button>').join('');if(f!==false)filters();
+ $('#fbb').innerHTML=FB.tab==='d'?dash(L):FB.tab==='c'?callTab(L):FB.tab==='r'?repTab(L):setTab();
+ const lm=lim();if(lm)$('#fbfl').insertAdjacentHTML('afterbegin','<div class="mu" style="width:100%">Showing only: '+E(lm)+'</div>')}
+function open(){if(window.V27&&!V27.can('fbk'))return toast('No right to view DT replacement tracking');inv();FB.drill=null;FB.lim=60;if(!d.open)d.showModal();draw()}
+let FBC=null;
+d.addEventListener('click',e=>{const t=e.target,b=t.closest('button'),T=t.closest('[data-t]');
+ if(b&&b.id==='fbx'){d.close();return}if(b&&b.id==='fbop'){onePager();return}
+ if(T&&T.closest('#fbtb')){FB.tab=T.dataset.t;draw(false);return}
+ if(b&&b.id==='fbrf'){inv();draw();return}
+ const kp=t.closest('.fbc[data-m]');if(kp){const m=kp.dataset.m;FB.tab='r';FB.rep='L';FB.drill={L:filt().filter(MET[m]),t:STL_(m)};draw(false);return}
+ const n=t.closest('a.fbn');if(n){const r=DASH.rows[+n.dataset.r],m=MET[n.dataset.m],L=r.L.filter(m);FB.drill={L,t:r.n.filter(Boolean).join(' › ')+' · '+(SH[SM.indexOf(n.dataset.m)]||'')};FB.tab='r';FB.rep='L';draw(false);return}
+ if(b&&b.id==='fbdc'){FB.drill=null;draw(false);return}
+ if(b&&b.id==='fbsx'){const S_=sumRows(filt());xl(S_.nm.concat(SH),S_.rows.map(r=>{const o=r.n.concat(aVals(r.a));o.k=r.k;return o}),fnm('summary_by_'+BYS[FB.by][0]),'DT Replacement Tracking - Summary by '+BYS[FB.by][0]+' ('+dmy(tm(FB.f))+' to '+dmy(tm(FB.t))+')',S_.nm.length);return}
+ if(b&&b.id==='fbsp'){const S_=sumRows(filt());printRep({title:'DT Replacement Tracking - Summary by '+BYS[FB.by][0]+' ('+dmy(tm(FB.f))+' to '+dmy(tm(FB.t))+')',head:S_.nm.concat(SH),rows:S_.rows.map(r=>{const o=r.n.concat(aVals(r.a));o.k=r.k;o.bad=r.bad;return o}),nl:S_.nm.length});return}
+ if(b&&b.id==='fbrx'){const o=repOut();xl(o.head,o.rows,fnm(REPS[FB.rep][0]),o.title,o.nl);return}
+ if(b&&b.id==='fbrpp'){printRep(repOut());return}
+ if(b&&b.id==='fbmore'){FB.lim+=60;draw(false);return}
+ if(b&&b.id==='fbss'){const c={ma:Math.max(1,Math.min(9,+$('#fbma').value||3)),lang:$('#fblg2').value,l2:$('#fbl2').checked?1:0,l3:$('#fbl3').checked?1:0};LS.set('dt_fbc',c);mark('dt_fbc');inv();toast('Settings saved');draw(false);return}
+ if(b&&b.id==='fbsy'){l2sync();return}
+ const rb=t.closest('.fbr');if(rb){const x=data().L.find(y=>y.key===rb.dataset.k);if(!x)return;const ch=FBC&&FBC.k===x.key&&Date.now()-FBC.t<3600e3?FBC.ch:'Manual';saveResp(x,+rb.dataset.c,ch);FBC=null;const y=FB.ct;draw(false);return}
+ const nq=t.closest('.fbnrq');if(nq){const x=data().L.find(y=>y.key===nq.dataset.k),r=prompt('Reason for "Not required" (example: wrong complaint, TF already replaced earlier)');if(x&&r&&r.trim()){saveResp(x,0,'Manual','',r.trim());draw(false)}return}
+ const cl=t.closest('a.fbcl');if(cl){FBC={k:cl.dataset.k,ch:cl.dataset.ch,t:Date.now()};return}});
+const STL_=m=>(STO.find(s=>s[0]===m)||[0,m])[1];
+d.addEventListener('toggle',e=>{if(e.target.id==='fbdt')FB.fo=e.target.open},true);
+d.addEventListener('change',e=>{const t=e.target,id=t.id;if(!id)return;
+ const mp={fbf:'f',fbt:'t',fbz:'z',fbc:'ci',fbv:'dv',fbw:'ws',fbk:'cap',fbs:'stt'};
+ if(mp[id]){FB[mp[id]]=t.value;if(id==='fbz'){FB.ci='';FB.dv=''}if(id==='fbc')FB.dv='';FB.drill=null;draw();return}
+ if(id==='fbby'){FB.by=t.value;draw(false);return}if(id==='fbrp'){FB.rep=t.value;draw(false);return}if(id==='fbct'){FB.ct=t.value;FB.lim=60;draw(false);return}if(id==='fblg'){FB.lang=t.value;draw(false)}});
+const back=()=>{if(!FBC||Date.now()-FBC.t<2500||!d.open)return;const c=document.getElementById('fb_'+FBC.k);if(c){c.classList.add('hl');c.scrollIntoView({block:'center'})}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(back,400)});addEventListener('focus',()=>setTimeout(back,400));
+/* re-check after new data: PR / tracker / 1912 changes rebuild automatically when the dialog is next drawn; auto Level 2 sync once a day when switched on */
+setInterval(()=>{try{const c=cfg();if((c.l2||c.l3)&&!document.hidden){const k=ds(Date.now())+'|'+new Date().getHours();if(window.__fbk!==k&&new Date().getHours()>=8){window.__fbk=k;inv();l2sync()}}}catch(e){}},6e5);
+window.FB={open,build:()=>(inv(),build()),state:FB,onePager:()=>{inv();onePager()},agg,filt};
+/* button inside Charts & one pager screen */
+setTimeout(()=>{try{const r=document.querySelector('#chop');if(r&&!document.querySelector('#chfb')){const b=document.createElement('button');b.id='chfb';b.textContent='DT tracking one pager (PDF)';b.onclick=()=>{inv();FB.f=FB.f;onePager()};r.after(b)}}catch(e){}},800);
+}catch(e){console.error('fb.js',e);window.__fbErr=e}})();
 
 </script>
 </body></html>
