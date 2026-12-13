@@ -1437,8 +1437,12 @@ document.body.classList.add('v27');
 const small=Math.min(screen.width,screen.height)<=700;
 const isDM=()=>{try{return localStorage.getItem('dt_dm')==='1'}catch(e){return false}};
 function applyVM(){const m=document.querySelector('meta[name=viewport]');if(m)m.content=(small&&isDM())?'width=1280, initial-scale=0.3, viewport-fit=cover':'width=device-width, initial-scale=1, viewport-fit=cover'}
-function toggleVM(){try{localStorage.setItem('dt_dm',isDM()?'0':'1')}catch(e){}applyVM();toast(isDM()?'Desktop view ON. Pinch to zoom. Use the same option to go back.':'Mobile view ON')}
+function toggleVM(){try{localStorage.setItem('dt_dm',isDM()?'0':'1')}catch(e){}applyVM();
+toast(isDM()?'Desktop view ON. Pinch to zoom. Use the same option to go back.':'Mobile view ON')}
 applyVM();
+(function forceMob(){try{const sw=Math.min(screen.width,screen.height);if(!(small&&!isDM()&&window.innerWidth>900&&sw>0))return;
+ for(const sh of document.styleSheets){let rs;try{rs=sh.cssRules}catch(e){continue}for(const r of rs){if(r.type===CSSRule.MEDIA_RULE&&/max-width/.test(r.media.mediaText)){const t=r.media.mediaText.replace(/\(max-width:\s*\d+px\)/g,'(min-width:0px)');try{r.media.mediaText=t}catch(e){}}}}
+ document.documentElement.style.zoom=String(window.innerWidth/sw);document.body.classList.add('forcemob')}catch(e){console.error('forceMob',e)}})();
 try{if(localStorage.getItem('dt_sbc')==='1')document.body.classList.add('sbc')}catch(e){}
 const can=k=>window.V27.can(k),isAuth=()=>!!(window.V27.me);
 const closeAll=()=>{$$('dialog[open]').forEach(d=>d.close());const t=$('#tp');if(t)t.style.display='none';$('#drw').classList.remove('on')};
