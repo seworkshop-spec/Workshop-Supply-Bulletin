@@ -334,6 +334,8 @@ dialog>.row:first-of-type,dialog>.row:nth-child(2){padding-right:40px}
 }
 @media(max-width:700px){#bnav button{font-size:9px!important;padding-left:0!important;padding-right:0!important;letter-spacing:-.2px}}
 
+@media(max-width:700px){#bnav button{font-size:8px!important;letter-spacing:-.3px}#bnav svg{width:20px;height:20px}}
+
 #dpws,.dphd #dpsv,.dphd #dpup{display:none!important}
 .k.in input[readonly]{opacity:.85;background:transparent;cursor:not-allowed}
 </style><script>
@@ -684,7 +686,7 @@ const SB=!!(SB_URL&&SB_KEY);
 function sbBase(u){u=u.trim();const d=u.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);if(d)return'https://'+d[1]+'.supabase.co';const m=u.match(/[a-z0-9-]+\.supabase\.co/i);return m?'https://'+m[0]:u.replace(/\/+$/,'')}
 const DEF_URL='https://script.google.com/macros/s/AKfycbwoGiqvZDDXjOHXt5xTsj-V-WST3ebSThRQt4y_Fk4nEyWtUiqlKR6vvw7maHer4qy1/exec';
 const SY={url:SB?sbBase(SB_URL):DEF_URL,ts:LS.get(SB?'dt_ts_sb':'dt_ts',{}),q:{},timer:null,busy:false,iv:null},_set=LS.set,SK=k=>/^dt_(days$|r_|pr$|o_|pd_|po_|x_|cap$|fix$|mpr$|tf$|dp_x$|dp_cap$|tfsrc$|pw$|users$|purged$|fb)/.test(k);
-const VER='v30-fixes',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const VER='v31-data',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 function mark(k){if(SK(k)&&SY.url){SY.ts[k]=Date.now();_set(SB?'dt_ts_sb':'dt_ts',SY.ts);SY.q[k]=1;clearTimeout(SY.timer);SY.timer=setTimeout(push,1200);ind('Saving…')}}
 LS.set=(k,v)=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;const ok=_set(k,v);mark(k);return ok};
 LS.del=k=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;try{localStorage.removeItem(k)}catch(e){}mark(k)};
@@ -711,7 +713,7 @@ async function sbPull(force){if(SY.busy)return;const ae=document.activeElement;i
   if(need.length){for(const x of await sbReq('?select=k,v,t&k=in.('+encodeURIComponent(need.map(k=>'"'+k+'"').join(','))+')')){
     if(x.v===null)localStorage.removeItem(x.k);else _set(x.k,x.k==='dt_pr'?buildPR(x.v.rows):x.v);SY.ts[x.k]=x.t}}
   for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(SK(k)&&!have.has(k)){SY.ts[k]=SY.ts[k]||Date.now();SY.q[k]=1}}
-  _set('dt_ts_sb',SY.ts);if(Object.keys(SY.q).length){clearTimeout(SY.timer);SY.timer=setTimeout(sbPush,300)}
+  for(const m of meta)if(SK(m.k)&&localStorage.getItem(m.k)!=null&&(SY.ts[m.k]||0)>m.t&&!SY.q[m.k])SY.q[m.k]=1;_set('dt_ts_sb',SY.ts);if(Object.keys(SY.q).length){clearTimeout(SY.timer);SY.timer=setTimeout(sbPush,300)}
   if(need.length){S.days=allDays();S.pr=LS.get('dt_pr',null);render();if($('#vd').open)renderV();DPC=TFC=null;if($('#dpd').open)dpRefresh()}ind(SY.bad?'NOT SAVED to server ('+SY.bad+' waiting): older data is shown on other devices':'Synced '+hhmm())}
  catch(e){ind('Sync error: '+e.message);if(!S.days.length)setTimeout(()=>pull(true),5000)}finally{SY.busy=false}}
 function startSync(){clearInterval(SY.iv);if(SY.url){ind('Loading data…');pull(true);SY.iv=setInterval(()=>pull(),30000)}else ind('')}
@@ -1589,9 +1591,9 @@ try{if(localStorage.getItem('dt_sbc')==='1')document.body.classList.add('sbc')}c
 const can=k=>window.V27.can(k),isAuth=()=>!!(window.V27.me);
 const closeAll=()=>{$$('dialog[open]').forEach(d=>d.close());const t=$('#tp');if(t)t.style.display='none';$('#drw').classList.remove('on')};
 let cur='rep';
-const ACT={rep:()=>{closeAll();scrollTo(0,0)},pen:()=>{closeAll();$('#bdp').click()},ns:()=>{closeAll();$('#bn').click()},wr:()=>{closeAll();$('#bw').click()},cht:()=>{closeAll();window.V27C&&V27C.open()},upl:()=>{closeAll();$('#upm').showModal()},vw:()=>{closeAll();$('#bv').click()},set:()=>{closeAll();openSet()},fbk:()=>{closeAll();window.FB&&FB.open()}};
+const ACT={rep:()=>{closeAll();scrollTo(0,0)},pen:()=>{closeAll();$('#bdp').click()},ns:()=>{closeAll();$('#bn').click()},wr:()=>{closeAll();$('#bw').click()},cht:()=>{closeAll();window.V27C&&V27C.open()},upl:()=>{closeAll();$('#upm').showModal()},vw:()=>{closeAll();$('#bv').click()},set:()=>{closeAll();openSet()},fbk:()=>{closeAll();if(window.FB)FB.open();else toast('Feedback module did not load'+(window.__fbErr?': '+window.__fbErr.message:''))}};
 const NAV=[['rep','report','DT complaint report',()=>can('rep')],['pen','pend','DT pendency',()=>can('pen')],['ns','nosup','DT in no supply',()=>true],['wr','warn','Wrong complaints',()=>true],['cht','chart','Charts & one pager',()=>can('rep')||can('pen')],['upl','upload','Upload data',()=>can('upl')],['fbk','trk','1912 DT Feedback',()=>can('fbk')],['vw','list','View / edit data',()=>can('edt')],['set','gear','Settings',()=>true]];
-const BOT=['rep','wr','ns','upl','fbk','pen','set'],BL={rep:'Report',wr:'Wrong',ns:'No supply',upl:'Upload',fbk:'Feedback',pen:'Pendency',set:'Settings'};
+const BOT=['rep','wr','ns','upl','vw','fbk','pen','set'],BL={rep:'Report',wr:'Wrong',ns:'No supply',upl:'Upload',vw:'Data',fbk:'Feedback',pen:'Pendency',set:'Settings'};
 function paint(){
  const sb=$('#sbar'),me=window.V27.me;
  sb.innerHTML='<div class="lg"><div class="lgi">'+ic('bolt',20)+'</div><div class="lgt">Workshop<br>Bulletin</div><button class="col" id="sbc" title="Hide / show menu">'+(document.body.classList.contains('sbc')?'›':'‹')+'</button></div>'
@@ -1605,7 +1607,7 @@ function nav(n){if(n==='out'){window.V27.logout&&V27.logout();return}if(ACT[n]){
 function mk(id,tag){const e=document.createElement(tag||'div');e.id=id;document.body.appendChild(e);return e}
 mk('sbar','nav');mk('bnav','nav');
 const dr=mk('drw');
-function drawer(){const items=[['cht','chart','Charts'],['vw','list','View / edit data'],['set','gear','Settings']].filter(x=>NAV.find(n=>n[0]===x[0])[3]());
+function drawer(){const items=[];
  dr.innerHTML='<div class="hd"><button id="drx" class="it" style="width:auto;border:0;padding:6px">'+ic('x',24)+'</button>Workshop Bulletin</div>'+items.map(x=>'<button class="it" data-d="'+x[0]+'">'+ic(x[1],22)+x[2]+'</button>').join('')
  
  +'<button class="it" data-d="th">'+ic('pal',22)+'Theme</button>'+(small?'<button class="it" data-d="vm">'+ic('phone',22)+(isDM()?'Switch to mobile view':'Switch to desktop view')+'</button>':'')+(!$('#bi').hidden?'<button class="it" data-d="in">'+ic('phone',22)+'Install app</button>':'')
@@ -2111,9 +2113,10 @@ function filters(){const B=base(),uq=(fn,f)=>[...new Set(B.filter(f||(()=>1)).ma
 function draw(f){if(!d.open)return;const L=filt();
  $('#fbtb').innerHTML=TABS.map(t=>'<button data-t="'+t[0]+'" class="'+(FB.tab===t[0]?'on':'')+'">'+(innerWidth<700&&t[0]==='s'?'Help':t[1])+'</button>').join('');if(f!==false)filters();
  $('#fbb').innerHTML=FB.tab==='d'?dash(L):FB.tab==='c'?callTab(L):FB.tab==='r'?repTab(L):FB.tab==='g'?gTab(L):setTab();
- const lm=lim();if(lm)$('#fbfl').insertAdjacentHTML('afterbegin','<div class="mu" style="width:100%">Showing only: '+E(lm)+'</div>')}
-function open(){if(window.V27&&!V27.can('fbk'))return toast('No right to view 1912 DT Feedback');inv();FB.drill=null;FB.lim=60;if(!d.open)d.showModal();draw()}
-let FBC=null;
+ setTimeout(fbFit,60);setTimeout(fbFit,500);const lm=lim();if(lm)$('#fbfl').insertAdjacentHTML('afterbegin','<div class="mu" style="width:100%">Showing only: '+E(lm)+'</div>')}
+function fbFit(){if(!(innerWidth<=760||Math.min(screen.width,screen.height)<=700))return;d.querySelectorAll('#fbb table').forEach(t=>{t.style.zoom='';const c=t.closest('.fbw')||t.parentElement,cw=c.clientWidth-4,tw=t.scrollWidth;if(cw>0&&tw>cw)t.style.zoom=String(Math.max(.2,Math.floor(cw/tw*100)/100))})}
+function open(){if(window.V27&&!V27.can('fbk'))return toast('No right to view 1912 DT Feedback');try{inv();FB.drill=null;FB.lim=60;if(!d.open)d.showModal();draw()}catch(e){console.error(e);try{$('#fbb').innerHTML='<pre style="white-space:pre-wrap;font-size:12px">1912 DT Feedback error: '+E(String(e&&e.message))+'\n'+E(String(e&&e.stack||'').split('\n').slice(0,5).join('\n'))+'</pre>'}catch(x){}toast('1912 DT Feedback error: '+(e&&e.message))}}
+let FBC=null;addEventListener('resize',()=>setTimeout(fbFit,200));
 d.addEventListener('click',e=>{const t=e.target,b=t.closest('button'),T=t.closest('[data-t]');
  if(b&&b.id==='fbx'){d.close();return}if(b&&b.id==='fbop'){onePager();return}
  if(T&&T.closest('#fbtb')){FB.tab=T.dataset.t;draw(false);return}
