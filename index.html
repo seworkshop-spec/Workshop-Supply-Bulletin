@@ -321,6 +321,19 @@ header h1 small#sub,#syb{display:none!important}
 @media(max-width:700px){#mfoot{padding-bottom:80px}}
 @media print{#mfoot,#sbar,#bnav,#drw{display:none!important}}
 
+.xcl{display:none}
+@media(max-width:700px){
+dialog .xcl{display:block;position:sticky;top:0;z-index:60;margin:0 0 -34px auto;width:34px;height:34px;padding:0;border-radius:50%;font-size:17px;line-height:1;font-weight:700;background:var(--m-bt,#C8400E)!important;color:#fff!important;border:0!important;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+dialog .xorig{display:none!important}
+dialog>.row:first-of-type,dialog>.row:nth-child(2){padding-right:40px}
+#dpd .dps td{font-size:9px!important;padding:3px 2px!important;line-height:1.2}#dpd .dps th{font-size:7.5px!important;padding:3px 1px!important}
+#dpd .dps td.dpl,#dpd .dps th.p1,#dpd .dps td:nth-child(-n+2){font-size:8px!important}
+#dpd h4.dph,#dpd .dptb b{font-size:10px!important}#dpd .dptb button,#dpd .dptb .dpb{font-size:9px!important;padding:2px 7px!important}
+#ns td,#wb td{font-size:9.5px!important;padding:3px 2px!important}#ns th,#wb th{font-size:8px!important}#ns td:first-child,#wb td:first-child{font-size:9.5px!important;min-width:0!important}
+#ns h3,#wb h3{font-size:14px}
+}
+@media(max-width:700px){#bnav button{font-size:9px!important;padding-left:0!important;padding-right:0!important;letter-spacing:-.2px}}
+
 #dpws,.dphd #dpsv,.dphd #dpup{display:none!important}
 .k.in input[readonly]{opacity:.85;background:transparent;cursor:not-allowed}
 </style><script>
@@ -685,21 +698,21 @@ async function pull(force){if(SB)return sbPull(force);if(!SY.url||SY.busy)return
    if(k==='dt_pr'&&r.v){const b=buildPR(r.v.rows);_set(k,b)}else if(r.v===null)localStorage.removeItem(k);else _set(k,r.v);SY.ts[k]=m.meta[k];ch=true}}
   for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(SK(k)&&!(k in m.meta)&&!(SY.ts[k]>0)){SY.ts[k]=Date.now();SY.q[k]=1}}
   _set('dt_ts',SY.ts);if(Object.keys(SY.q).length){clearTimeout(SY.timer);SY.timer=setTimeout(push,300)}
-  if(ch){S.days=allDays();S.pr=LS.get('dt_pr',null);render();if($('#vd').open)renderV();DPC=TFC=null;if($('#dpd').open)dpRefresh()}ind('Synced '+hhmm())}
+  if(ch){S.days=allDays();S.pr=LS.get('dt_pr',null);render();if($('#vd').open)renderV();DPC=TFC=null;if($('#dpd').open)dpRefresh()}ind(SY.bad?'NOT SAVED to server ('+SY.bad+' waiting): older data is shown on other devices':'Synced '+hhmm())}
  catch(e){ind('Sync error: '+e.message);if(!S.days.length)setTimeout(()=>pull(true),5000)}finally{SY.busy=false}}
 async function sbReq(path,opt={}){const h={apikey:SB_KEY,'Content-Type':'application/json',...(opt.headers||{})};
  const r=await fetch(SY.url+'/rest/v1/dt_kv'+path,{...opt,headers:h});if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.message||('HTTP '+r.status))}return opt.method?null:r.json()}
-async function sbPush(){const keys=Object.keys(SY.q);if(!keys.length)return;SY.q={};
- try{const items=keys.map(k=>{let v=localStorage.getItem(k);v=v==null?null:JSON.parse(v);if(k==='dt_pr'&&v)v={rows:v.rows||[]};return{k,v,t:SY.ts[k]||Date.now()}});
-  await sbReq('?on_conflict=k',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(items)});ind('Saved '+hhmm())}
- catch(e){keys.forEach(k=>SY.q[k]=1);ind('Not saved: '+e.message)}}
+async function sbPush(){if(SY.pb)return;const keys=Object.keys(SY.q);if(!keys.length)return;SY.q={};SY.pb=1;const bad=[];let msg='';
+ for(const k of keys){try{let v=localStorage.getItem(k);v=v==null?null:JSON.parse(v);if(k==='dt_pr'&&v)v={rows:v.rows||[]};
+   await sbReq('?on_conflict=k',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify([{k,v,t:SY.ts[k]||Date.now()}])})}catch(e){bad.push(k);msg=e.message}}
+ SY.pb=0;SY.bad=bad.length;if(bad.length){bad.forEach(k=>SY.q[k]=1);ind('NOT SAVED to server ('+bad.length+' waiting, retry in 30 s): '+msg);clearTimeout(SY.rt);SY.rt=setTimeout(sbPush,30000)}else ind('Saved '+hhmm())}
 async function sbPull(force){if(SY.busy)return;const ae=document.activeElement;if(!force&&ae&&ae.isContentEditable)return;SY.busy=true;
  try{const meta=await sbReq('?select=k,t'),have=new Set(meta.map(m=>m.k)),need=meta.filter(m=>(m.t>(SY.ts[m.k]||0)||(m.k.startsWith('dt_r_')&&localStorage.getItem(m.k)==null&&m.t!==SY.ts[m.k]))&&!SY.q[m.k]).map(m=>m.k);
   if(need.length){for(const x of await sbReq('?select=k,v,t&k=in.('+encodeURIComponent(need.map(k=>'"'+k+'"').join(','))+')')){
     if(x.v===null)localStorage.removeItem(x.k);else _set(x.k,x.k==='dt_pr'?buildPR(x.v.rows):x.v);SY.ts[x.k]=x.t}}
   for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(SK(k)&&!have.has(k)){SY.ts[k]=SY.ts[k]||Date.now();SY.q[k]=1}}
   _set('dt_ts_sb',SY.ts);if(Object.keys(SY.q).length){clearTimeout(SY.timer);SY.timer=setTimeout(sbPush,300)}
-  if(need.length){S.days=allDays();S.pr=LS.get('dt_pr',null);render();if($('#vd').open)renderV();DPC=TFC=null;if($('#dpd').open)dpRefresh()}ind('Synced '+hhmm())}
+  if(need.length){S.days=allDays();S.pr=LS.get('dt_pr',null);render();if($('#vd').open)renderV();DPC=TFC=null;if($('#dpd').open)dpRefresh()}ind(SY.bad?'NOT SAVED to server ('+SY.bad+' waiting): older data is shown on other devices':'Synced '+hhmm())}
  catch(e){ind('Sync error: '+e.message);if(!S.days.length)setTimeout(()=>pull(true),5000)}finally{SY.busy=false}}
 function startSync(){clearInterval(SY.iv);if(SY.url){ind('Loading data…');pull(true);SY.iv=setInterval(()=>pull(),30000)}else ind('')}
 $('#surl').onclick=()=>{const u=$('#url').value.trim();if(!/^https:\/\/script\.google\.com\/.+\/exec/.test(u)){$('#sst').textContent='Paste the Web App URL ending with /exec';return}SY.url=u;_set('dt_url',u);ind('Connecting…');startSync()};
@@ -1577,8 +1590,8 @@ const can=k=>window.V27.can(k),isAuth=()=>!!(window.V27.me);
 const closeAll=()=>{$$('dialog[open]').forEach(d=>d.close());const t=$('#tp');if(t)t.style.display='none';$('#drw').classList.remove('on')};
 let cur='rep';
 const ACT={rep:()=>{closeAll();scrollTo(0,0)},pen:()=>{closeAll();$('#bdp').click()},ns:()=>{closeAll();$('#bn').click()},wr:()=>{closeAll();$('#bw').click()},cht:()=>{closeAll();window.V27C&&V27C.open()},upl:()=>{closeAll();$('#upm').showModal()},vw:()=>{closeAll();$('#bv').click()},set:()=>{closeAll();openSet()},fbk:()=>{closeAll();window.FB&&FB.open()}};
-const NAV=[['rep','report','DT complaint report',()=>can('rep')],['pen','pend','DT pendency',()=>can('pen')],['ns','nosup','DT in no supply',()=>true],['wr','warn','Wrong complaints',()=>true],['fbk','trk','1912 DT Feedback',()=>can('fbk')],['cht','chart','Charts & one pager',()=>can('rep')||can('pen')],['upl','upload','Upload data',()=>can('upl')],['vw','list','View / edit data',()=>can('edt')],['set','gear','Settings',()=>true]];
-const BOT=['rep','wr','ns','fbk','upl','pen'],BL={rep:'Report',wr:'Wrong',ns:'No supply',fbk:'Feedback',upl:'Upload',pen:'Pendency'};
+const NAV=[['rep','report','DT complaint report',()=>can('rep')],['pen','pend','DT pendency',()=>can('pen')],['ns','nosup','DT in no supply',()=>true],['wr','warn','Wrong complaints',()=>true],['cht','chart','Charts & one pager',()=>can('rep')||can('pen')],['upl','upload','Upload data',()=>can('upl')],['fbk','trk','1912 DT Feedback',()=>can('fbk')],['vw','list','View / edit data',()=>can('edt')],['set','gear','Settings',()=>true]];
+const BOT=['rep','wr','ns','upl','fbk','pen','set'],BL={rep:'Report',wr:'Wrong',ns:'No supply',upl:'Upload',fbk:'Feedback',pen:'Pendency',set:'Settings'};
 function paint(){
  const sb=$('#sbar'),me=window.V27.me;
  sb.innerHTML='<div class="lg"><div class="lgi">'+ic('bolt',20)+'</div><div class="lgt">Workshop<br>Bulletin</div><button class="col" id="sbc" title="Hide / show menu">'+(document.body.classList.contains('sbc')?'›':'‹')+'</button></div>'
@@ -1592,7 +1605,7 @@ function nav(n){if(n==='out'){window.V27.logout&&V27.logout();return}if(ACT[n]){
 function mk(id,tag){const e=document.createElement(tag||'div');e.id=id;document.body.appendChild(e);return e}
 mk('sbar','nav');mk('bnav','nav');
 const dr=mk('drw');
-function drawer(){const items=[['fbk','trk','1912 DT Feedback'],['cht','chart','Charts'],['vw','list','View / edit data'],['set','gear','Settings']].filter(x=>NAV.find(n=>n[0]===x[0])[3]());
+function drawer(){const items=[['cht','chart','Charts'],['vw','list','View / edit data'],['set','gear','Settings']].filter(x=>NAV.find(n=>n[0]===x[0])[3]());
  dr.innerHTML='<div class="hd"><button id="drx" class="it" style="width:auto;border:0;padding:6px">'+ic('x',24)+'</button>Workshop Bulletin</div>'+items.map(x=>'<button class="it" data-d="'+x[0]+'">'+ic(x[1],22)+x[2]+'</button>').join('')
  
  +'<button class="it" data-d="th">'+ic('pal',22)+'Theme</button>'+(small?'<button class="it" data-d="vm">'+ic('phone',22)+(isDM()?'Switch to mobile view':'Switch to desktop view')+'</button>':'')+(!$('#bi').hidden?'<button class="it" data-d="in">'+ic('phone',22)+'Install app</button>':'')
@@ -1661,12 +1674,21 @@ window.pgWrap=h=>'<table class="pgw"><thead><tr><td><div class="pgs"></div></td>
 /* phone: shrink wide tables to fit the screen width (zoom in with fingers to read) */
 (function(){try{const mob=()=>innerWidth<=760||Math.min(screen.width,screen.height)<=700||document.body.classList.contains('forcemob');let tm=0;
 const sc=t=>{for(let e=t.parentElement;e&&e!==document.body;e=e.parentElement){const o=getComputedStyle(e).overflowX;if(o==='auto'||o==='scroll')return e}return null};
-function fit(){document.querySelectorAll('#rst').forEach(r=>r.parentElement&&r.parentElement.classList.add('rptx'));if(!mob())return;document.querySelectorAll('table').forEach(t=>{if(t.closest('#pa')||!t.offsetParent)return;t.style.zoom='';const c=sc(t);if(!c)return;const cs=getComputedStyle(c),cw=c.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0)-4,tw=t.scrollWidth;if(cw>0&&tw>cw){const z=cw/tw;if(z>=.3)t.style.zoom=String(Math.floor(z*100)/100)}})}
+function fit(){document.querySelectorAll('#rst').forEach(r=>r.parentElement&&r.parentElement.classList.add('rptx'));if(!mob())return;document.querySelectorAll('table').forEach(t=>{if(t.closest('#pa')||!t.offsetParent)return;t.style.zoom='';const c=sc(t)||t.closest('dialog')||t.parentElement;if(!c)return;const cs=getComputedStyle(c),cw=c.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0)-4,tw=t.scrollWidth;if(cw>0&&tw>cw){const z=cw/tw;if(z>=.2)t.style.zoom=String(Math.floor(z*100)/100)}})}
 new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(fit,250)}).observe(document.body,{childList:true,subtree:true});addEventListener('resize',()=>{clearTimeout(tm);tm=setTimeout(fit,250)});setTimeout(fit,800)}catch(e){console.error('fit',e)}})();
 
 /* sync / version line moves from the top bar to the bottom of the page (phone) */
 (function(){try{const mf=document.createElement('div');mf.id='mfoot';const m=document.querySelector('main');(m&&m.after?m.after(mf):document.body.appendChild(mf));
 const up=()=>{const a=document.querySelector('#sub'),b=document.querySelector('#syb');mf.textContent=[a&&a.textContent,b&&b.textContent].filter(Boolean).join(' · ')};up();setInterval(up,2000)}catch(e){}})();
+
+/* close button at the top right corner of every dialog (phone) */
+(function(){try{
+const mk=d=>{if(!d.querySelector(':scope>.xcl')){const b=document.createElement('button');b.className='xcl';b.type='button';b.textContent='\u2715';b.setAttribute('aria-label','Close');
+  b.onclick=e=>{e.stopPropagation();const o=[...d.querySelectorAll('button')].find(x=>!x.classList.contains('xcl')&&/^(close|back)$/i.test(x.textContent.trim()));if(o)o.click();else d.close()};d.insertBefore(b,d.firstChild)}
+ d.querySelectorAll('button').forEach(x=>{if(!x.classList.contains('xcl')&&/^close$/i.test(x.textContent.trim()))x.classList.add('xorig')})};
+const wire=d=>{if(d.__xw)return;d.__xw=1;mk(d);let t=0;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(()=>mk(d),30)}).observe(d,{childList:true,subtree:true})};
+const all=()=>document.querySelectorAll('dialog').forEach(wire);all();new MutationObserver(all).observe(document.body,{childList:true});
+}catch(e){console.error('xcl',e)}})();
 
 </script>
 <script>
@@ -2121,8 +2143,6 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 /* re-check after new data: PR / tracker / 1912 changes rebuild automatically when the dialog is next drawn; auto Level 2 sync once a day when switched on */
 setInterval(()=>{try{const c=cfg();if((c.l2||c.l3)&&!document.hidden){const k=ds(Date.now())+'|'+new Date().getHours();if(window.__fbk!==k&&new Date().getHours()>=8){window.__fbk=k;inv();l2sync()}}}catch(e){}},6e5);
 window.FB={open,build:()=>(inv(),build()),state:FB,onePager:()=>{inv();onePager()},agg,filt};
-/* button inside Charts & one pager screen */
-setTimeout(()=>{try{const r=document.querySelector('#chop');if(r&&!document.querySelector('#chfb')){const b=document.createElement('button');b.id='chfb';b.textContent='1912 DT Feedback one pager (PDF)';b.onclick=()=>{inv();FB.f=FB.f;onePager()};r.after(b)}}catch(e){}},800);
 }catch(e){console.error('fb.js',e);window.__fbErr=e}})();
 
 </script>
