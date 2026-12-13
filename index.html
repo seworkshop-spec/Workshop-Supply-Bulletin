@@ -304,7 +304,7 @@ header h1{white-space:nowrap;font-size:15px}header h1 small#sub,#syb{display:non
 #mfoot{display:block;font-size:10px;color:var(--m-mu);text-align:center;padding:10px 10px 80px;line-height:1.4}
 main .pills{gap:4px;margin-bottom:8px}main .pills button{font-size:10px!important;padding:3px 9px!important;font-weight:600!important}
 main .kp{grid-template-columns:repeat(3,1fr)!important;gap:5px!important}main .k{padding:5px 6px!important;min-height:0}main .k span{font-size:8.5px!important;line-height:1.15!important}main .k b{font-size:19px!important}main .k input,main .k .inp{font-size:14px!important;padding:3px 5px!important}
-main .card h2>span:has(#rst){display:none}
+
 #dpd .dpmh{display:block;margin:4px 0 4px!important}
 #dpd .dpk{grid-template-columns:repeat(6,1fr)!important;gap:4px!important;margin:2px 0 8px!important}
 #dpd .dpk div{padding:4px 3px!important}#dpd .dpk span{font-size:7.5px!important;line-height:1.1}#dpd .dpk b{font-size:15px!important}
@@ -313,6 +313,12 @@ main .card h2>span:has(#rst){display:none}
 #dpd .dptb button,#dpd .dptb .dpb{font-size:10px!important;padding:3px 8px!important}
 #dpd .dps td.dpl,#dpd .dps th.p1{font-size:10.5px!important}
 }
+
+.rptx{display:none!important}
+.dpnote{display:none!important}
+header h1 small#sub,#syb{display:none!important}
+#mfoot{display:block!important;font-size:11px;color:var(--m-mu);text-align:center;padding:14px 10px 24px;line-height:1.4}
+@media(max-width:700px){#mfoot{padding-bottom:80px}}
 
 #dpws,.dphd #dpsv,.dphd #dpup{display:none!important}
 .k.in input[readonly]{opacity:.85;background:transparent;cursor:not-allowed}
@@ -664,7 +670,7 @@ const SB=!!(SB_URL&&SB_KEY);
 function sbBase(u){u=u.trim();const d=u.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);if(d)return'https://'+d[1]+'.supabase.co';const m=u.match(/[a-z0-9-]+\.supabase\.co/i);return m?'https://'+m[0]:u.replace(/\/+$/,'')}
 const DEF_URL='https://script.google.com/macros/s/AKfycbwoGiqvZDDXjOHXt5xTsj-V-WST3ebSThRQt4y_Fk4nEyWtUiqlKR6vvw7maHer4qy1/exec';
 const SY={url:SB?sbBase(SB_URL):DEF_URL,ts:LS.get(SB?'dt_ts_sb':'dt_ts',{}),q:{},timer:null,busy:false,iv:null},_set=LS.set,SK=k=>/^dt_(days$|r_|pr$|o_|pd_|po_|x_|cap$|fix$|mpr$|tf$|dp_x$|dp_cap$|tfsrc$|pw$|users$|purged$)/.test(k);
-const VER='v27-dtpend',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const VER='v28-mobile',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 function mark(k){if(SK(k)&&SY.url){SY.ts[k]=Date.now();_set(SB?'dt_ts_sb':'dt_ts',SY.ts);SY.q[k]=1;clearTimeout(SY.timer);SY.timer=setTimeout(push,1200);ind('Saving…')}}
 LS.set=(k,v)=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;const ok=_set(k,v);mark(k);return ok};
 LS.del=k=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;try{localStorage.removeItem(k)}catch(e){}mark(k)};
@@ -1607,11 +1613,11 @@ const st=document.createElement('dialog');st.id='stg';st.className='v27d';docume
 function openSet(){const me=window.V27.me,rows=[];
  if(can('tfs'))rows.push(['tf','server','TF servers','Division tracker servers']);
  if(can('usr')||!window.V27.on)rows.push(['adm','shield','Admin: password and users',window.V27.on?'Password protection is ON':'Password protection is OFF']);
- rows.push(['sy','gear','Sync and data tools','Sync link, saved days, delete password']);rows.push(['th','pal','Theme','']);
+ rows.push(['ec','gear','Edit report cells','Turn cell editing on / off in the Zone / District report']);rows.push(['rs','gear','Reset report edits','Remove manual edits in the report']); rows.push(['sy','gear','Sync and data tools','Sync link, saved days, delete password']);rows.push(['th','pal','Theme','']);
  if(small)rows.push(['vm','phone',isDM()?'Switch to mobile view':'Switch to desktop view','Desktop view shows the full-width layout on a phone']);if(!$('#bi').hidden)rows.push(['in','phone','Install app','']);if(me)rows.push(['pw','lock','Change password','']);
  st.innerHTML='<div class="row" style="margin:0 0 6px"><h3 style="margin:0;flex:1">Settings</h3><button id="stx">Close</button></div><div class="stl">'+rows.map(r=>'<button class="it" data-s="'+r[0]+'">'+ic(r[1],22)+'<span style="flex:1">'+r[2]+(r[3]?'<small>'+r[3]+'</small>':'')+'</span>'+ic('chev',16)+'</button>').join('')+'</div>';st.showModal()}
 st.addEventListener('click',e=>{if(e.target.id==='stx'){st.close();return}const b=e.target.closest('[data-s]');if(!b)return;const s=b.dataset.s;
- if(s==='tf'){$('#dpsv').click()}else if(s==='sy'){$('#bs').click()}else if(s==='th'){st.close();openTheme()}else if(s==='in'){st.close();$('#bi').click()}else if(s==='vm'){st.close();toggleVM()}else if(s==='adm'){window.V27.openAdmin&&V27.openAdmin()}else if(s==='pw'){window.V27.changePw&&V27.changePw()}});
+ if(s==='tf'){$('#dpsv').click()}else if(s==='ec'){st.close();const e=$('#edm');e&&e.click()}else if(s==='rs'){st.close();const e=$('#rst');e&&e.click()}else if(s==='sy'){$('#bs').click()}else if(s==='th'){st.close();openTheme()}else if(s==='in'){st.close();$('#bi').click()}else if(s==='vm'){st.close();toggleVM()}else if(s==='adm'){window.V27.openAdmin&&V27.openAdmin()}else if(s==='pw'){window.V27.changePw&&V27.changePw()}});
 
 /* theme dialog */
 const TH=[['auto','Auto','linear-gradient(90deg,#FAF3E8 50%,#1b1611 50%)'],['cream','Cream','#FAF3E8'],['white','Clean white','linear-gradient(90deg,#fff,#DCE8FB)'],['dark','Dark','#1b1611'],['green','Green','linear-gradient(90deg,#F1F7F2,#15803D)'],['ocean','Ocean night','linear-gradient(90deg,#0F1B2D,#2F6FED)']];
@@ -1652,9 +1658,9 @@ window.print=function(){const m=document.querySelector('meta[name=viewport]'),ol
 /* print wrapper: repeating top / bottom spacers give page margins while the page margin itself is 0 (no browser header / footer) */
 window.pgWrap=h=>'<table class="pgw"><thead><tr><td><div class="pgs"></div></td></tr></thead><tbody><tr><td class="pgb">'+h+'</td></tr></tbody><tfoot><tr><td><div class="pgs"></div></td></tr></tfoot></table>';
 /* phone: shrink wide tables to fit the screen width (zoom in with fingers to read) */
-(function(){try{const mob=()=>innerWidth<=760||small||document.body.classList.contains('forcemob');let tm=0;
+(function(){try{const mob=()=>innerWidth<=760||Math.min(screen.width,screen.height)<=700||document.body.classList.contains('forcemob');let tm=0;
 const sc=t=>{for(let e=t.parentElement;e&&e!==document.body;e=e.parentElement){const o=getComputedStyle(e).overflowX;if(o==='auto'||o==='scroll')return e}return null};
-function fit(){if(!mob())return;document.querySelectorAll('table').forEach(t=>{if(t.closest('#pa')||!t.offsetParent)return;t.style.zoom='';const c=sc(t);if(!c)return;const cw=c.clientWidth,tw=t.scrollWidth;if(cw>0&&tw>cw+2){const z=cw/tw;if(z>=.4)t.style.zoom=String(Math.floor(z*100)/100)}})}
+function fit(){document.querySelectorAll('#rst').forEach(r=>r.parentElement&&r.parentElement.classList.add('rptx'));if(!mob())return;document.querySelectorAll('table').forEach(t=>{if(t.closest('#pa')||!t.offsetParent)return;t.style.zoom='';const c=sc(t);if(!c)return;const cs=getComputedStyle(c),cw=c.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0)-4,tw=t.scrollWidth;if(cw>0&&tw>cw){const z=cw/tw;if(z>=.3)t.style.zoom=String(Math.floor(z*100)/100)}})}
 new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(fit,250)}).observe(document.body,{childList:true,subtree:true});addEventListener('resize',()=>{clearTimeout(tm);tm=setTimeout(fit,250)});setTimeout(fit,800)}catch(e){console.error('fit',e)}})();
 
 /* sync / version line moves from the top bar to the bottom of the page (phone) */
