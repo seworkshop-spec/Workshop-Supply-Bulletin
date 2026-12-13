@@ -233,6 +233,50 @@ body.v27 main{padding-bottom:84px}
 #vd #vh,#nd #nh{font-size:12px}
 #wd input[type=date],#nd input[type=date]{flex:1 1 30%;min-width:120px}
 }
+/* ---- v27b ---- */
+#wwarn{display:none!important}
+#dpi,#dptfl{display:none!important}
+.dpt td select.dpsel{width:100%;min-width:130px;max-width:100%;text-overflow:ellipsis}
+.dpt td:has(.dpsel){min-width:150px;max-width:200px}
+#vb.vro [contenteditable],#vb.vro select{pointer-events:none;opacity:.85}
+#wzt,#nzt{min-width:130px}
+/* themes */
+@media screen{
+html[data-vt="cream"]{--m-bg:#FAF3E8;--m-cd:#F3EBDD;--m-bd:#C9BBA3;--m-tt:#9A2E10;--m-num:#1F2A8A;--m-pe:#FBD9B5;--m-mi:#CDEBD8;--m-tot:#F5E6CF;--m-zt:#EBD3AE;--m-bt:#C8400E;--m-ln:#111;--m-tx:#3a2a1c;--m-mu:#7a6a58}
+html[data-vt="white"]{--m-bg:#F5F7FB;--m-cd:#FFFFFF;--m-bd:#CBD3E1;--m-tt:#12296B;--m-num:#1D4ED8;--m-pe:#FDE9C8;--m-mi:#DCE8FB;--m-tot:#EAF0FB;--m-zt:#D5E0F5;--m-bt:#1D4ED8;--m-ln:#1F2937;--m-tx:#172033;--m-mu:#5B6678}
+html[data-vt="green"]{--m-bg:#F1F7F2;--m-cd:#E4F0E7;--m-bd:#B7CDBB;--m-tt:#14532D;--m-num:#0B3D91;--m-pe:#FFF1C9;--m-mi:#CDEBD8;--m-tot:#E1EEE4;--m-zt:#C9E0CF;--m-bt:#15803D;--m-ln:#111;--m-tx:#16301F;--m-mu:#587063}
+html[data-vt="dark"]{--m-bg:#1b1611;--m-cd:#2a231b;--m-bd:#4d4132;--m-tt:#f0a07f;--m-num:#a9b8ff;--m-pe:#5d3d22;--m-mi:#1f4a37;--m-tot:#3a2f21;--m-zt:#4a3b27;--m-bt:#d4501a;--m-ln:#9a9a9a;--m-tx:#efe4d3;--m-mu:#b8a78f}
+html[data-vt="ocean"]{--m-bg:#0F1B2D;--m-cd:#16263E;--m-bd:#2C4468;--m-tt:#8FB8FF;--m-num:#9FD0FF;--m-pe:#3A2F1E;--m-mi:#17394F;--m-tot:#1D3050;--m-zt:#243B63;--m-bt:#2F6FED;--m-ln:#6F86A8;--m-tx:#E6EEFB;--m-mu:#9FB1CC}
+html[data-vt] #dpd,html[data-vt] #dpc,html[data-vt] #dpr{--dpbg:var(--m-bg);--dpcd:var(--m-cd);--dpbd:var(--m-bd);--dptt:var(--m-tt);--dpnum:var(--m-num);--dppe:var(--m-pe);--dpmi:var(--m-mi);--dpmi2:var(--m-mi);--dptot:var(--m-tot);--dpzt:var(--m-zt);--dpbt:var(--m-bt);--dptx:var(--m-tx);--dpmu:var(--m-mu);--dpst:var(--m-cd);--dpin:var(--m-cd);--dpln:var(--m-ln)}
+html[data-vt="dark"] body,html[data-vt="ocean"] body{color-scheme:dark}
+html[data-vt="dark"] #bx,html[data-vt="ocean"] #bx,html[data-vt] #bx{color:#fff}
+html[data-fs="1"] body{zoom:1.1}html[data-fs="2"] body{zoom:1.22}
+/* 3D style */
+html[data-3d="1"] .card,html[data-3d="1"] #sbar,html[data-3d="1"] header{background-image:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 60%)}
+html[data-3d="1"] .card{box-shadow:0 14px 26px -12px rgba(0,0,0,.45),0 2px 0 rgba(255,255,255,.7) inset,0 -3px 0 rgba(0,0,0,.06) inset;border-radius:18px}
+html[data-3d="1"] main .k{background-image:linear-gradient(180deg,rgba(255,255,255,.65),rgba(255,255,255,0));box-shadow:0 4px 0 -1px var(--m-bd),0 12px 16px -8px rgba(0,0,0,.4);border-radius:12px}
+html[data-3d="1"] main .k.in{box-shadow:0 4px 0 -1px #e8b27a,0 12px 16px -8px rgba(0,0,0,.35)}
+html[data-3d="1"] button{background-image:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,0) 70%);box-shadow:0 3px 0 var(--m-bd),0 8px 12px -6px rgba(0,0,0,.4);transition:transform .08s,box-shadow .08s}
+html[data-3d="1"] button:active{transform:translateY(3px);box-shadow:0 0 0 var(--m-bd),0 2px 4px -2px rgba(0,0,0,.4)}
+html[data-3d="1"] button.p,html[data-3d="1"] #bx,html[data-3d="1"] #bch,html[data-3d="1"] #pills .on,html[data-3d="1"] .pills .on{background-color:var(--m-bt);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.35),0 10px 14px -6px rgba(0,0,0,.5)}
+html[data-3d="1"] th{background-image:linear-gradient(180deg,rgba(255,255,255,.55),rgba(0,0,0,.06));text-shadow:0 1px 0 rgba(255,255,255,.4)}
+html[data-3d="1"] #sbar .it.on{box-shadow:0 3px 0 var(--m-bd),0 8px 10px -6px rgba(0,0,0,.4);background-image:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,0))}
+html[data-3d="1"] .v27d{box-shadow:0 30px 60px -20px rgba(0,0,0,.6)}
+html[data-3d="1"] #bnav{box-shadow:0 -8px 16px -8px rgba(0,0,0,.35)}
+.thc{display:flex;flex-direction:column;gap:6px;align-items:stretch;border:2px solid var(--m-bd);border-radius:14px;padding:8px;background:var(--m-cd);text-align:left;cursor:pointer;color:var(--m-tx)}
+.thc.on{border-color:var(--m-bt);box-shadow:0 0 0 2px var(--m-bt)}
+.thc i{display:block;height:34px;border-radius:8px;border:1px solid rgba(0,0,0,.2)}
+.thc b{font-size:14px}
+.thg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:8px 0}
+.thr{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.thr button.on{background:var(--m-bt);color:#fff;border-color:var(--m-bt)}
+}
+@media screen and (max-width:900px){
+#dpb table.dps{font-size:11px}#dpb .dps th{font-size:9.5px!important;padding:4px 2px!important;letter-spacing:0!important;line-height:1.15}#dpb .dps td{font-size:12px;padding:4px 3px}
+#dpb .dps th,#dpb .dps td{min-width:0!important}
+#ns table,#wb table{width:100%}#ns th,#wb th,#vb th{font-size:9.5px!important;padding:4px 2px!important;letter-spacing:0!important;line-height:1.15}#ns td,#wb td{font-size:12px;padding:4px 3px}
+#ns td:first-child,#wb td:first-child,#ns th:first-child,#wb th:first-child{min-width:70px;max-width:96px;font-size:11.5px}
+.dpk{grid-template-columns:repeat(2,1fr)}
+}
 
 #dpws,.dphd #dpsv,.dphd #dpup{display:none!important}
 .k.in input[readonly]{opacity:.85;background:transparent;cursor:not-allowed}
@@ -264,6 +308,7 @@ window.ZIP={pack,unpack};
 /* shrink data already saved on this device */
 try{const ls=window.localStorage,ks=[];for(let i=0;i<ls.length;i++)ks.push(ls.key(i));
  for(const k of ks){if(!/^dt_/.test(k))continue;const v=G.call(ls,k);if(typeof v==='string'&&v.length>40000&&v.slice(0,2)!==PFX)ls.setItem(k,v)}}catch(e){}
+try{const L=localStorage,H=document.documentElement,g=k=>{try{return L.getItem(k)}catch(e){return null}};const vt=g('dt_vt');if(vt&&vt!=='auto')H.dataset.vt=vt;if(g('dt_3d')==='1')H.dataset['3d']='1';const fs=g('dt_fs');if(fs&&fs!=='0')H.dataset.fs=fs}catch(e){}
 }catch(e){console.error('zip',e)}})();
 
 </script></head><body>
@@ -293,13 +338,14 @@ try{const ls=window.localStorage,ks=[];for(let i=0;i<ls.length;i++)ks.push(ls.ke
 <div class="row"><button class="p" id="sok">Save</button><button id="sdchk">Check saved days</button><button id="sdel" style="color:var(--bad)">Delete this day's report</button><button id="spw">Set / change delete password</button><button id="scx">Close</button></div></dialog>
 <dialog id="vd" style="width:min(1000px,96vw)"><div class="row" style="margin:0 0 8px"><h3 style="margin:0;flex:1">View &amp; edit data</h3><button id="vt1" class="p">1912 Complaints</button><button id="vt2">PR Data</button><button id="vt3">Wrong complaints</button><button id="vx">Close</button></div>
  <div class="row" style="margin:0 0 8px"><input id="vq" placeholder="Search complaint no / circle / indent no" style="flex:1;min-width:200px"><span class="mu" id="vc"></span></div>
+ <div class="row" style="margin:0 0 8px"><span class="mu">From</span><input type="date" id="vfrom"><span class="mu">To</span><input type="date" id="vto"><button id="vclr">Clear dates</button></div>
  <div class="row" style="margin:0 0 8px;align-items:center"><label>Zone <select id="vfz"></select></label><label><span id="vfl">Circle</span> <select id="vfc"></select></label><label>Division <select id="vfd"></select></label><button id="vfr">Reset filters</button><button id="vdl" class="p">⬇ Download Excel</button></div>
  <div class="mu" id="vh" style="margin-bottom:6px"></div><div class="sc" style="max-height:58vh;overflow:auto" id="vb"></div></dialog>
-<dialog id="wd" style="width:min(1100px,97vw)"><div class="row" style="margin:0 0 10px"><h3 style="margin:0;flex:1">Wrong Complaint Dashboard</h3><span class="mu">Date</span><input type="date" id="wdt"><span class="mu">From</span><input type="date" id="wfrom"><span class="mu">To</span><input type="date" id="wto"><button id="wpr">🖨 Print / PDF</button><button id="wse">⬇ Summary Excel</button><button id="wx">Close</button></div>
+<dialog id="wd" style="width:min(1100px,97vw)"><div class="row" style="margin:0 0 10px"><h3 style="margin:0;flex:1">Wrong Complaint Dashboard</h3><select id="wzt" title="Zone"></select><span class="mu">Date</span><input type="date" id="wdt"><span class="mu">From</span><input type="date" id="wfrom"><span class="mu">To</span><input type="date" id="wto"><button id="wpr">🖨 Print / PDF</button><button id="wse">⬇ Summary Excel</button><button id="wx">Close</button></div>
  <div id="wwarn"></div><div class="row" style="margin:0 0 8px">Summary: <select id="wv"><option value="">Zone wise</option><option value="w">Workshop plant wise</option><option value="d">Division wise</option><option value="c">Circle wise</option></select></div><div class="sc" id="wb"></div>
  <div class="row" style="margin-top:12px">Show list for: <select id="wz" title="Zone"></select><select id="wci" title="Circle"></select><select id="ww" title="Workshop plant"></select><select id="wdv" title="Division"></select><select id="wj" title="Status"><option value="2">Correction pending</option><option value="1">Corrected</option><option value="0">All wrong complaints</option></select><input id="wq" placeholder="Search number / PR / substation" style="flex:1;min-width:180px"></div>
  <div class="row"><b id="wt" style="flex:1"></b><span class="mu" id="wc"></span><button id="wde" class="p">⬇ Download Excel</button></div><div class="mu" style="margin:6px 0">Format: PU + date + month + year + 5 digits. Pick your zone / workshop, type the correct number in the box and press Enter. Click any number in the summary to open that list.</div><div class="sc" id="wp" style="max-height:60vh;overflow:auto"></div></dialog>
-<dialog id="nd" style="width:min(1050px,96vw)"><div class="row" style="margin:0 0 8px"><h3 style="margin:0;flex:1">DT Complaints in No Supply</h3><button id="nx">Close</button></div><div class="row" style="margin:0 0 8px"><span class="mu">Date</span><input type="date" id="ndt"><span class="mu">From</span><input type="date" id="nfrom"><span class="mu">To</span><input type="date" id="nto"></div><div class="mu" id="nh" style="margin-bottom:8px"></div><div class="row" style="margin:0 0 8px">Summary: <select id="nv"><option value="">Zone wise</option><option value="c">Circle wise</option><option value="dv">Division wise</option></select><button id="npr">🖨 Print / PDF</button><button id="nse">⬇ Summary Excel</button></div><div class="sc" id="ns"></div>
+<dialog id="nd" style="width:min(1050px,96vw)"><div class="row" style="margin:0 0 8px"><h3 style="margin:0;flex:1">DT Complaints in No Supply</h3><select id="nzt" title="Zone"></select><button id="nx">Close</button></div><div class="row" style="margin:0 0 8px"><span class="mu">Date</span><input type="date" id="ndt"><span class="mu">From</span><input type="date" id="nfrom"><span class="mu">To</span><input type="date" id="nto"></div><div class="mu" id="nh" style="margin-bottom:8px"></div><div class="row" style="margin:0 0 8px">Summary: <select id="nv"><option value="">Zone wise</option><option value="c">Circle wise</option><option value="dv">Division wise</option></select><button id="npr">🖨 Print / PDF</button><button id="nse">⬇ Summary Excel</button></div><div class="sc" id="ns"></div>
  <div class="row"><b id="nt" style="flex:1"></b><button id="ne" class="p">⬇ Download Excel</button></div><div class="sc" style="max-height:40vh;overflow:auto;margin-top:8px" id="nl"></div></dialog>
 <dialog id="ld" style="width:min(1250px,97vw)"><div class="row" style="margin:0 0 8px"><h3 id="lt" style="margin:0;flex:1"></h3><button id="le" class="p">⬇ Download Excel</button><button id="lx">Close</button></div><div class="mu" id="ln" style="margin-bottom:6px"></div><div class="sc" style="max-height:70vh;overflow:auto" id="lb"></div></dialog>
 <dialog id="dpd">
@@ -309,7 +355,7 @@ try{const ls=window.localStorage,ks=[];for(let i=0;i<ls.length;i++)ks.push(ls.ke
   <label>From</label><span data-dbx="dpF"></span><label>To</label><span data-dbx="dpT"></span><button id="dpshow" class="dpb">Show</button>
   <select id="dpwd" title="Workshop division"><option value="">All workshop divisions</option></select>
   <select id="dpws" title="Zone"><option value="">PUVVNL</option></select>
-  <select id="dpci" title="Circle"><option value="">All circles</option></select>
+  <select id="dpci" title="Circle"><option value="">All circles</option></select><select id="dpdv" title="Division"><option value="">All divisions</option></select><select id="dpcat" title="Auto remarks"><option value="">All auto remarks</option></select>
   <select id="dpag" title="Ageing"><option value="">All ageing</option><option value="0">0-8 Hr</option><option value="1">8-18 Hr</option><option value="2">18-24 Hr</option><option value="3">24 Hrs &amp; More</option></select>
   <select id="dpwb" title="Within (up to 48 hrs from registration) / beyond (48 hrs and more)"><option value="">Within + Beyond</option><option value="w">Within time</option><option value="b">Beyond time</option></select>
   <input id="dpq" placeholder="Search complaint no / mobile / address / PR no" style="min-width:220px;flex:1 1 220px;max-width:340px">
@@ -581,7 +627,7 @@ const SB_KEY='sb_publishable_AkQZvj_nFO4NJbqZDy09SA_2PEm2KwJ';   // anon / publi
 const SB=!!(SB_URL&&SB_KEY);
 function sbBase(u){u=u.trim();const d=u.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);if(d)return'https://'+d[1]+'.supabase.co';const m=u.match(/[a-z0-9-]+\.supabase\.co/i);return m?'https://'+m[0]:u.replace(/\/+$/,'')}
 const DEF_URL='https://script.google.com/macros/s/AKfycbwoGiqvZDDXjOHXt5xTsj-V-WST3ebSThRQt4y_Fk4nEyWtUiqlKR6vvw7maHer4qy1/exec';
-const SY={url:SB?sbBase(SB_URL):DEF_URL,ts:LS.get(SB?'dt_ts_sb':'dt_ts',{}),q:{},timer:null,busy:false,iv:null},_set=LS.set,SK=k=>/^dt_(days$|r_|pr$|o_|pd_|po_|x_|cap$|fix$|mpr$|tf$|dp_x$|dp_cap$|tfsrc$|pw$|users$)/.test(k);
+const SY={url:SB?sbBase(SB_URL):DEF_URL,ts:LS.get(SB?'dt_ts_sb':'dt_ts',{}),q:{},timer:null,busy:false,iv:null},_set=LS.set,SK=k=>/^dt_(days$|r_|pr$|o_|pd_|po_|x_|cap$|fix$|mpr$|tf$|dp_x$|dp_cap$|tfsrc$|pw$|users$|purged$)/.test(k);
 const VER='v27-dtpend',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 function mark(k){if(SK(k)&&SY.url){SY.ts[k]=Date.now();_set(SB?'dt_ts_sb':'dt_ts',SY.ts);SY.q[k]=1;clearTimeout(SY.timer);SY.timer=setTimeout(push,1200);ind('Saving…')}}
 LS.set=(k,v)=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;const ok=_set(k,v);mark(k);return ok};
@@ -665,11 +711,12 @@ function circleOf(e,H){if(e.cc)return[String(e.cc).replace(/\s+/g,' ').trim(),St
  const sk=dparse(e.ss).w.join(' '),q=sk&&H.ss.get(sk);if(q){let b=null;for(const[k,n]of q)if(!b||n>b[1])b=[k,n];const t=b[0].split('|');return[t[0],t[1],true]}
  return['CIRCLE NOT FOUND',e.dv||'DIVISION NOT FOUND',false]}
 let WJ=2,WZ='',WW='',WD='',WC='',WO='';
+var WZT='',NZT='';
 function renderW(){const F=fixes(),P=wrongList(),seen=new Set(P.map(e=>e.key)),PM=PRMAP();
  const c1=WC1||new Map(),prI=new Map(((S.pr&&S.pr.rows)||[]).map(r=>[full(r.i),r])),wkOf=i=>{const r=i&&prI.get(full(i));return wkn(r&&r.wp)||'WORKSHOP NOT FOUND'},zOf=i=>{const r=i&&prI.get(full(i));return(r&&r.z&&zn(r.z))||''};
  const H=hier(),all=P.map(e=>{const[ci,cd,mt]=circleOf({cc:e.cc,cdv:e.cdv,dv:e.dv,ss:e.ss,z:e.z},H);return{z:e.z,ci,cd,di:e.di,wk:e.wk,d:e.d,ok:0,e,dn:mt?cd:(e.dv||'DIVISION NOT FOUND'),r:['Correction pending',e.no,'',e.pr,e.z,ci,e.wk,e.di,e.dv,e.ss,e.pl,e.cr]}}).concat(Object.keys(F).filter(k=>!seen.has(k)&&!wrong(F[k].now)).map(k=>{const f=F[k],kk=cands(f.now)[0],c=c1.get(kk),di=f.di||(c&&dist1912(c))||'DISTRICT NOT FOUND',ind=k.startsWith('PR|')?k.slice(3):((PM[kk]||[])[0]||''),wk=wkOf(ind),pq=ind&&prI.get(full(ind)),z=zOf(ind)||f.z||(c&&zn(c.z))||'ZONE NOT FOUND',dv0=(pq&&pq.dv)||(c&&c.dv)||'',ss0=(c&&c.ss)||(pq&&pq.ss)||'',[ci,cd,mt]=circleOf({cc:c&&c.c,cdv:c&&c.dv,dv:dv0,ss:ss0,z},H);return{z,ci,cd,di,wk,d:f.d,ok:1,dn:mt?cd:(dv0||'DIVISION NOT FOUND'),r:['Corrected',f.now,f.old||'',ind,z,ci,wk,di,dv0,ss0,(c&&c.ad)||(pq&&pq.pl)||'',(pq&&pq.cr)||'']}}));
  WALL=all;
- const[fr,to]=dr('w'),by=$('#wv').value,OZ='OTHER ZONE',shown=all.filter(e=>(!fr||(e.d&&e.d>=fr))&&(!to||(e.d&&e.d<=to)));
+ const[fr,to]=dr('w'),by=$('#wv').value,OZ='OTHER ZONE',shown=all.filter(e=>(!fr||(e.d&&e.d>=fr))&&(!to||(e.d&&e.d<=to))&&(!WZT||zn(e.z)===WZT));
  const nfv=e=>/NOT FOUND/.test(e.z)||(by==='w'?/NOT FOUND|NO PR/.test(e.wk):(by==='c'||by==='d')?e.ci==='CIRCLE NOT FOUND':false);
  for(const e of shown)e.gz=nfv(e)?OZ:e.z;
  const N3=()=>[0,0,0],add=(a,e)=>{a[0]++;a[e.ok?1:2]++},cnt=L=>{const a=N3();L.forEach(e=>add(a,e));return a},T=cnt(shown),G={},bad=k=>/NOT FOUND|NO PR/.test(k),
@@ -794,13 +841,13 @@ let NSEL=['',4,'',''];
 const ncat=c=>(/CLOS|RESOLV/.test(c.s)?2:0)+(/BEYOND/.test(c.s)?1:0);
 /* complaints registered on the chosen date, taken from all saved report days (latest saved copy of each complaint wins); no date = all dates */
 function nsAll(){if(NSC)return NSC;const m=new Map();for(const dy of S.days.slice().sort()){const r=LS.get('dt_r_'+dy,null);if(!r)continue;for(const c of r.ns||[])m.set(idOf(c),c)}return NSC=[...m.values()]}
-function nsRows(){const[fr,to]=dr('n');return nsAll().filter(c=>{const d=ds(c.reg);return(!fr||d>=fr)&&(!to||d<=to)&&(!S.zf||zn(c.z)===S.zf)}).map(c=>({...c,nsf:1}))}
+function nsRows(){const[fr,to]=dr('n');return nsAll().filter(c=>{const d=ds(c.reg);return(!fr||d>=fr)&&(!to||d<=to)&&(!NZT||zn(c.z)===NZT)}).map(c=>({...c,nsf:1}))}
 const gname=(c,by)=>(by==='c'?c.c:c.dv)||'NOT GIVEN',cname=c=>c.c||'NOT GIVEN';
 const hasPR=c=>!!(PRMAP())[c.k];
 function nsList(){const by=$('#nv').value;return nsRows().filter(c=>(!NSEL[0]||zn(c.z)===NSEL[0])&&(!NSEL[2]||gname(c,by)===NSEL[2])&&(!NSEL[3]||cname(c)===NSEL[3])&&(NSEL[1]===4||(NSEL[1]===5?hasPR(c):ncat(c)===NSEL[1]))).map(crow)}
 let NSUM={head:[],rows:[],nl:1};
 const nRng=()=>rng(...dr('n'));
-const nTitle=()=>'DT Complaints in No Supply · '+(S.zf||'PUVVNL')+' · '+$('#nv').selectedOptions[0].textContent+' · '+nRng();
+const nTitle=()=>'DT Complaints in No Supply · '+(NZT||'PUVVNL')+' · '+$('#nv').selectedOptions[0].textContent+' · '+nRng();
 function renderN(){const by=$('#nv').value,G={},N0=()=>[0,0,0,0,0,0],T=N0();
  const add=(a,c)=>{a[ncat(c)]++;a[4]++;if(hasPR(c))a[5]++};
  for(const c of nsRows()){const z=zn(c.z),Z0=G[z]||(G[z]={t:N0(),s:{}});add(Z0.t,c);add(T,c);
@@ -841,14 +888,14 @@ function vopts(items){const fill=(id,vals,cur,lab)=>{const el=$(id);el.innerHTML
  fill('#vfd',i2.filter(x=>!VF.c||x[1]===VF.c).map(x=>x[2]),VF.d,'divisions');$('#vfl').textContent=VT===1?'Circle':'Workshop'}
 const fdt=t=>t?new Date(t).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'–',STO=['PENDING WITHIN','PENDING BEYOND','CLOSED WITHIN','CLOSED BEYOND'];
 const opt=(a,v)=>a.map(o=>'<option'+(o===v?' selected':'')+'>'+o+'</option>').join('');
-function renderV(){const q=$('#vq').value.trim().toUpperCase(),b=$('#vb');let h='',n=0,tot=0;$('#vt1').className=VT===1?'p':'';$('#vt2').className=VT===2?'p':'';$('#vt3').className=VT===3?'p':'';
- if(VT===3){const WL=wrongList(),wk3=e=>[e.z||'',e.wk||'',e.dv||e.cdv||''];vopts(WL.map(wk3));const F=WL.filter(e=>fl(wk3(e))&&(!q||[e.no,e.pr,e.pl,e.ss,e.cr].join(' ').toUpperCase().includes(q)));
+function renderV(){const q=$('#vq').value.trim().toUpperCase(),b=$('#vb');const vf=$('#vfrom').value,vt2=$('#vto').value,rg=!!(vf||vt2),inR=d=>!rg||(d&&(!vf||d>=vf)&&(!vt2||d<=vt2));$('#vb').classList.toggle('vro',rg);let h='',n=0,tot=0;$('#vt1').className=VT===1?'p':'';$('#vt2').className=VT===2?'p':'';$('#vt3').className=VT===3?'p':'';
+ if(VT===3){const WL=(()=>{const sn=new Set();return wrongList().filter(e=>{const k=(e.no||'')+'|'+(e.pr||'');if(sn.has(k))return false;sn.add(k);return true})})(),wk3=e=>[e.z||'',e.wk||'',e.dv||e.cdv||''];vopts(WL.map(wk3));const F=WL.filter(e=>inR(e.d)&&fl(wk3(e))&&(!q||[e.no,e.pr,e.pl,e.ss,e.cr].join(' ').toUpperCase().includes(q)));
   VDL={name:'Wrong_complaints',head:['Complaint Number','PR Number','Place of Damaged Transformer','Substation Name','INDENT Creator Name','Circle','Division','Workshop','Closing Remarks'],rows:F.map(e=>[e.no,e.pr,e.pl,e.ss,e.cr,e.cc,e.dv||e.cdv,e.wk,e.cm].map(v=>v||''))};
   const old=((S.pr&&S.pr.rows)||[]).some(r=>wrong(full(r.k))&&r.ss===undefined);
   $('#vh').textContent=(old?'PR DATA SAVED EARLIER HAS NO DETAILS - UPLOAD THE PR SHEET AGAIN. ':'')+'Correct format: PU + date (2) + month (2) + year (2) + 5 digits = 13 characters. Click a complaint number to correct it.';
   b.innerHTML='<table><tr><th>Complaint Number</th><th>PR Number</th><th>Place of Damaged Transformer</th><th>Substation Name</th><th>INDENT Creator Name</th><th>Circle</th><th>Division</th><th>Workshop</th><th>Closing Remarks</th></tr>'+F.slice(0,500).map(e=>'<tr><td class="ed" contenteditable="true" data-v="k" data-src="'+e.src+'" data-dy="'+(e.dy||'')+'" data-i="'+e.i+'">'+esc(e.no)+'</td>'+[e.pr,e.pl,e.ss,e.cr,e.cc,e.dv||e.cdv,e.wk,e.cm].map(v=>'<td>'+esc(v||'–')+'</td>').join('')+'</tr>').join('')+'</table>';
   $('#vc').textContent=F.length>500?'Showing first 500 of '+F.length:F.length+' wrong complaint numbers';return}
- if(VT===1){const rec=S.day&&LS.get(rk(S.day),null);if(rec)rec.rows=uniq1912(rec.rows);$('#vh').textContent=rec?'Report day '+fd(S.day)+'. Use the filters (zone > circle > division) to narrow the data. Change the status or complaint no; the report updates instantly.':'';
+ if(VT===1){let rec=S.day&&LS.get(rk(S.day),null);if(rec)rec.rows=uniq1912(rec.rows);if(rg){const mm=new Map();for(const dy of S.days.slice().sort()){const r0=LS.get('dt_r_'+dy,null);if(r0)for(const c of r0.rows||[])if(inR(ds(c.reg)))mm.set(idOf(c),c)}rec={rows:uniq1912([...mm.values()]).sort((a,b)=>a.reg-b.reg)}}$('#vh').textContent=rec?'Report day '+fd(S.day)+'. Use the filters (zone > circle > division) to narrow the data. Change the status or complaint no; the report updates instantly.':'';
   if(!rec){b.innerHTML='<div class="empty">No 1912 data yet</div>';$('#vc').textContent='';vopts([]);return}
   vopts(rec.rows.map(c=>[zn(c.z),c.c,c.dv||'']));VDL={name:'1912_complaints',head:['Complaint No','Zone','Circle','Registered','Status','Division','Substation Name','Consumer Address','Remarks','Workshop','Closing Remarks'],rows:[]};
   h='<table><tr><th>Complaint No</th><th>Zone</th><th>Circle</th><th>Registered</th><th>Status</th><th>Division</th><th>Substation Name</th><th>Consumer Address</th><th>Remarks</th><th>Workshop</th><th>Closing Remarks</th></tr>';
@@ -858,9 +905,9 @@ function renderV(){const q=$('#vq').value.trim().toUpperCase(),b=$('#vb');let h=
   if(!rows){b.innerHTML='<div class="empty">'+(S.pr?'Paste PR data again once to see the list here':'No PR data yet')+'</div>';$('#vc').textContent='';vopts([]);return}
   vopts(rows.map(r=>[zn(r.z||''),wkn(r.wp),r.dv||'']));VDL={name:'PR_data',head:['PR Number','Zone','Division','Substation','Capacity (KVA)','Place of Damage','Workshop','Complaint No','Created','Status'],rows:[]};
   h='<table><tr><th>PR Number</th><th>Division</th><th>Substation</th><th>Capacity (KVA)</th><th>Place of Damage</th><th>Workshop</th><th>Complaint No</th><th>Created</th><th>Status</th></tr>';
-  rows.forEach((r,i)=>{if(!fl([zn(r.z||''),wkn(r.wp),r.dv||'']))return;if(q&&!(r.i+' '+r.k).toUpperCase().includes(q))return;tot++;VDL.rows.push([r.i,r.z||'',r.dv||'',r.ss||'',r.kv||'',r.pl||'',wkn(r.wp),r.k||'',fdt(r.d),r.o?'Open':'Closed']);if(n>=300)return;n++;
+  rows.forEach((r,i)=>{if(!fl([zn(r.z||''),wkn(r.wp),r.dv||'']))return;if(rg&&!inR(r.d?ds(r.d):''))return;if(q&&!(r.i+' '+r.k).toUpperCase().includes(q))return;tot++;VDL.rows.push([r.i,r.z||'',r.dv||'',r.ss||'',r.kv||'',r.pl||'',wkn(r.wp),r.k||'',fdt(r.d),r.o?'Open':'Closed']);if(n>=300)return;n++;
    h+='<tr><td>'+esc(r.i)+'</td>'+[r.dv,r.ss,r.kv,r.pl,wkn(r.wp)+(isESC(r.wp)?' (Store - excluded)':'')].map(v=>'<td>'+esc(v||'')+'</td>').join('')+'<td class="ed" contenteditable="true" data-v="k" data-i="'+i+'">'+esc(r.k)+'</td><td>'+fdt(r.d)+'</td><td><select data-v="s" data-i="'+i+'">'+opt(['Open','Closed'],r.o?'Open':'Closed')+'</select></td></tr>'});h+='</table>'}
- b.innerHTML=h;$('#vc').textContent=(tot>n?'Showing first '+n+' of '+tot:tot+' rows')+' — narrow with search'}
+ b.innerHTML=h;if(rg)$('#vh').textContent='Date range '+(vf?fd(vf):'start')+' to '+(vt2?fd(vt2):'today')+': view and download only (clear the dates to edit). Duplicates are removed.';$('#vc').textContent=(tot>n?'Showing first '+n+' of '+tot:tot+' rows')+' — narrow with search'}
 function propFix(oldN,k,n,rec,DY){const fx=r=>{let ch=false;for(const L of[r.rows,r.ns,r.ot])for(const x of L||[])if(num1912(x)===oldN){x.k=k;x.n=n;ch=true}return ch};
  fx(rec);for(const dy of S.days){if(dy===DY)continue;const r=LS.get('dt_r_'+dy,null);if(r&&fx(r))LS.set('dt_r_'+dy,r)}}
 async function vset(f,i,val,src,dy){if(SY.url)await pull(true);const DY=srcDay(dy||S.day)||dy||S.day;if(src?src==='1912':VT===1){const rec=LS.get('dt_r_'+DY,null);if(rec)rec.rows=uniq1912(rec.rows);const c=rec&&rec.rows[i];if(!c)return;const was=wrongList().find(e=>e.src==='1912'&&e.i===i&&(e.dy||S.day)===DY);
@@ -1005,7 +1052,7 @@ function tfParseLine(l){l=l.trim();if(!l)return null;
   if(!o||typeof o!=='object')throw new Error('TFSE1 code format not recognised - use  NAME | URL | KEY  for now');const g=(...k)=>{for(const x of k)if(o[x])return String(o[x])};return{n:(g('n','name','division','div')||'SERVER').toUpperCase(),url:g('url','u','supabaseUrl','SB_URL'),key:g('key','k','anon','anonKey','SB_KEY'),tb:g('tb','table')||''}}
  const p=l.split(/\s*[|\t]\s*/);if(p.length<3)throw new Error('line needs NAME | URL | KEY : '+l.slice(0,40));return{n:p[0].toUpperCase(),url:sbBase(p[1]),key:p[2].trim(),tb:(p[3]||'').trim()}}
 function tfSvOpen(){const L=LS.get('dt_tfsrc',[]);$('#dsvt').value=L.map(x=>[x.n,x.url,x.key,x.tb||''].join(' | ')).join('\n');tfSvStat();$('#dsv').showModal()}
-function tfSvStat(){const S0=tfSources();$('#dsvs').innerHTML='Servers in use: '+(S0.length?S0.map(x=>'<b>'+esc(x.n)+'</b> - '+esc(TFST[x.n]||'not fetched yet')).join('<br>'):'none')}
+function tfSvStat(){const S0=tfSources();$('#dsvs').innerHTML=esc(tfLine()+(DP.tfErr?' - '+DP.tfErr:''))+'<br>Servers in use: '+(S0.length?S0.map(x=>'<b>'+esc(x.n)+'</b> - '+esc(TFST[x.n]||'not fetched yet')).join('<br>'):'none')}
 async function tfSvSave(){let L=[];try{L=$('#dsvt').value.split('\n').map(tfParseLine).filter(Boolean);for(const x of L){if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(x.url))throw new Error(x.n+': URL must look like https://xxxx.supabase.co');if(tfSecret(x.key))throw new Error(x.n+': this is a secret key. Use only the publishable (anon) key')}}catch(e){return toast(e.message)}
  LS.set('dt_tfsrc',L);toast('Saved - fetching…');$('#dsvs').textContent='Fetching from all servers…';await tfPoll();tfSvStat();dpRefresh()}
 /* ---------- build the list of pending DT complaints ---------- */
@@ -1061,12 +1108,12 @@ function dpBuild(){if(DPC)return DPC;
  return DPC=R}
 
 /* ---------- filters, rows, sorting ---------- */
-var DP={tab:'s',by:'z',zone:'',wd:'',ci:'',ag:'',wb:'',view:'c',f:'',t:'',dt:'',ws:'',q:'',split:false,flt:null,sort:{i:13,d:1},tfErr:''};
+var DP={tab:'s',by:'wd',zone:'',wd:'',ci:'',dv:'',cat:'',ag:'',wb:'',view:'c',f:'',t:'',dt:'',ws:'',q:'',split:false,flt:null,sort:{i:13,d:1},tfErr:''};
 const todayK=()=>ds(Date.now());
-const dpScope=x=>(!DP.wd||x.wd===DP.wd)&&(!DP.zone||x.z===DP.zone)&&(!DP.ci||x.ci===DP.ci);
+const dpScope=x=>(!DP.wd||x.wd===DP.wd)&&(!DP.zone||x.z===DP.zone)&&(!DP.ci||x.ci===DP.ci)&&(!DP.dv||x.dv===DP.dv);
 function dpFilt(noScope){const base=dpBuild(),ov=LS.get('dt_dp_x',{}),ovc=LS.get('dt_dp_cap',{}),q=DP.q.trim().toLowerCase(),fr=DP.f,to=DP.t;
  return base.filter(x=>(noScope||dpScope(x))&&(DP.ag===''||dpAgeIx(x)===+DP.ag)&&(!DP.wb||(DP.wb==='b'?dpBey(x):!dpBey(x)))&&(!fr||x.d>=fr)&&(!to||x.d<=to)&&(!DP.ws||(DP.ws==='__none'?!x.ws:x.ws===DP.ws))&&(!q||(x.no+' '+x.mb+' '+x.ad+' '+x.pn).toLowerCase().includes(q)))
-  .map(x=>{const o=ov[x.key],p=String(ov['pr|'+x.key]||'').trim();let y=x;if(p){y={...x,pn:p,found:true,pov:1};y.auto=dpCat(y)}y.rs=ov['rs|'+x.key]||null;const z=o&&DPCAT.includes(o)?{...y,fin:o,ovr:1}:{...y,fin:y.auto};let k=dpKvRes(z,ovc);for(let r=z.ro,n=0;k.i===9&&r&&n<4;r=r.ro,n++){const k2=dpKvRes(r,ovc);if(k2.i!==9)k={v:k2.v,i:k2.i,s:'SAME TF AS '+r.no}}z.kv=k.v;z.kvi=k.i;z.kvs=k.s;return z})}
+  .map(x=>{const o=ov[x.key],p=String(ov['pr|'+x.key]||'').trim();let y=x;if(p){y={...x,pn:p,found:true,pov:1};y.auto=dpCat(y)}y.rs=ov['rs|'+x.key]||null;const z=o&&DPCAT.includes(o)?{...y,fin:o,ovr:1}:{...y,fin:y.auto};let k=dpKvRes(z,ovc);for(let r=z.ro,n=0;k.i===9&&r&&n<4;r=r.ro,n++){const k2=dpKvRes(r,ovc);if(k2.i!==9)k={v:k2.v,i:k2.i,s:'SAME TF AS '+r.no}}z.kv=k.v;z.kvi=k.i;z.kvs=k.s;return z}).filter(x=>noScope||!DP.cat||x.fin===DP.cat)}
 const KVL=[10,16,25,63,100,250,400,630],KVR=/(\d+(?:\.\d+)?)[\s.\-_]*K\.?\s*V\.?\s*A/i;
 function dpKvRes(x,ovc){let v=String(ovc[x.key]||'').trim(),s=v?'SET':'';if(!v){const m=dpRmKva(x.rm);if(m){v=m;s='REMARK'}}
  if(!v&&x.cap){v=String(x.cap);s='PR / TRACKER'}if(!v||!(+v>0))return{v:'',i:9,s:''};const j=KVL.indexOf(+v);return{v:String(+v),i:j<0?8:j,s}}
@@ -1149,11 +1196,13 @@ function dpSheetHTML(L,pr){const now=Date.now(),cols=dpColIx(),cp=DP.view==='c',
 /* ---------- drawing ---------- */
 const dpKpi=R=>{const n=DPCAT.map(c=>R.filter(x=>x.fin===c).length),w=[R.filter(x=>!dpBey(x)).length,R.filter(x=>dpBey(x)).length];return'<div class="dpk"><div data-kc="-1"><span>TOTAL PENDING DT</span><b>'+R.length+'</b></div>'+DPCAT.map((c,i)=>'<div data-kc="'+i+'"><span>'+c+'</span><b>'+n[i]+'</b></div>').join('')+'<div data-kw="0"><span>WITHIN TIME (STS)</span><b>'+w[0]+'</b></div><div data-kw="1"><span>BEYOND TIME (STS)</span><b>'+w[1]+'</b></div></div>'};
 const numSort=(a,b)=>a.localeCompare(b,undefined,{numeric:true});
-function dpAuto(){const B=dpBuild();DP.by=DP.ci?'v':DP.zone?'c':DP.wd?(new Set([...MASTER.filter(a=>zn(a[0])===DP.wd).map(a=>a[0]),...B.filter(x=>x.wd===DP.wd).map(x=>x.z)]).size>1?'z':'c'):'z'}
+function dpAuto(){const B=dpBuild();DP.by=DP.dv||DP.ci?'v':DP.zone?'c':DP.wd?(new Set([...MASTER.filter(a=>zn(a[0])===DP.wd).map(a=>a[0]),...B.filter(x=>x.wd===DP.wd).map(x=>x.z)]).size>1?'z':'c'):'wd'}
 function dpWs(){const B=dpBuild(),fill=(id,first,vals,cur)=>{const e=$(id);e.innerHTML='<option value="">'+first+'</option>'+vals.map(v=>'<option>'+esc(v)+'</option>').join('');e.value=vals.includes(cur)?cur:'';return e.value};
  DP.wd=fill('#dpwd','PUVVNL',[...new Set([...MASTER.map(a=>zn(a[0])),...B.map(x=>x.wd)])].filter(Boolean).sort(numSort),DP.wd);
  DP.zone=fill('#dpws','PUVVNL',[...new Set([...MASTER.map(a=>a[0]),...B.map(x=>x.z)])].filter(z=>z&&(!DP.wd||zn(z)===DP.wd)).sort(numSort),DP.zone);
  DP.ci=fill('#dpci','All circles',[...new Set([...MASTER.filter(a=>(!DP.wd||zn(a[0])===DP.wd)&&(!DP.zone||a[0]===DP.zone)).map(a=>a[1]),...B.filter(x=>(!DP.wd||x.wd===DP.wd)&&(!DP.zone||x.z===DP.zone)).map(x=>x.ci)])].filter(Boolean).sort(numSort),DP.ci);
+ DP.dv=fill('#dpdv','All divisions',[...new Set(B.filter(x=>(!DP.wd||x.wd===DP.wd)&&(!DP.zone||x.z===DP.zone)&&(!DP.ci||x.ci===DP.ci)).map(x=>x.dv))].filter(Boolean).sort(numSort),DP.dv);
+ DP.cat=fill('#dpcat','All auto remarks',DPCAT,DP.cat);
  $('#dpag').value=DP.ag;$('#dpwb').value=DP.wb}
 const dpScopeTxt=()=>DP.ci||DP.zone||DP.wd||'PUVVNL';
 function dpInfo(R,shown){R=R||dpFilt();$('#dpi').textContent=R.length+' records - From '+(kdmy(DP.f)||'start')+' to '+(kdmy(DP.t)||'today')+(DP.wd?' - '+DP.wd:'')+(DP.zone?' - Zone '+DP.zone:'')+(DP.ci?' - '+DP.ci:'')+(DP.ag!==''?' - Ageing '+AGL[+DP.ag]:'')+(DP.wb?' - '+(DP.wb==='b'?'Beyond':'Within')+' time':'')+(shown!=null&&shown!==R.length?' - showing '+shown:'');
@@ -1163,12 +1212,12 @@ function dpDraw(keep){const b=$('#dpb'),st=keep?[b.scrollTop,b.scrollLeft]:[0,0]
  const all=dpBuild(),sub=$('#dpsub');let h='';
  if(!S.days.length||!all.length){const none=!S.days.length;sub.innerHTML='';b.innerHTML='<div class="dpem">'+(none?'No 1912 data saved yet.<br>Close this window and upload the 1912 complaints (⬆ 1912 Complaints) first.':'No pending DT complaints found in the saved 1912 data.')+'</div>';dpInfo([],0);return}
  const R=dpFilt();
- if(!(S.pr&&S.pr.rows&&S.pr.rows.length)&&!getTF().length)h+='<div class="dpwn">PR data and TF Tracker data are not uploaded, so every complaint shows PR NOT RECEIVED. Upload PR Data (home screen) and TF Tracker data (button above).</div>';
+ if(!(S.pr&&S.pr.rows&&S.pr.rows.length)&&!getTF().length)h+='<div class="dpwn">PR data and TF Tracker data are not uploaded, so every complaint shows PR NOT RECEIVED. Upload PR data and TF Tracker data from the Upload menu.</div>';
  else if(!all.some(x=>x.je||x.nm||x.sd))h+='<div class="dpwn">Consumer, JE, SDO and XEN columns show "-" until the 1912 file is uploaded again (older saved days do not have these columns).</div>';
- if(DP.tab==='s'){sub.innerHTML='<label>Summary by <select id="dpby">'+Object.keys(DPBY).map(k=>'<option value="'+k+'"'+(k===DP.by?' selected':'')+'>'+DPBY[k][0]+'</option>').join('')+'</select></label><span class="dpinfo" style="padding:0">Click any number to open its complaints (PR NOT RECEIVED, DT ISSUED, DT INSTALLED and REPEATED open the call screen).</span>';
+ if(DP.tab==='s'){sub.innerHTML='';
   b.innerHTML=h+(R.length?dpKpi(R)+dpSumHTML(dpSumModel(R,dpFilt(1))):'<div class="dpem">No pending DT complaints for the selected dates / filters.</div>');dpInfo(R)}
  else{const f=DP.flt,L=dpList(true);let chip='';if(f){const p=[f.wd,f.z,f.c,f.dv,f.di,f.ws==='__none'?'NOT ASSIGNED':f.ws].filter(Boolean);chip='<span class="dpchip">Filter: '+esc((p.join(' / ')||'All')+(f.cat>=0&&f.cat!=null?' - '+DPCAT[f.cat]:'')+(f.ag!=null?' - '+AGL[f.ag]:'')+(f.h?' - '+dpHtxt(f.h):'')+(f.wb!=null?' - '+(f.wb?'Beyond':'Within')+' time':'')+(f.kv!=null?' - '+(f.kv===9?'Capacity not available':f.kv===8?'Other KVA':KVL[f.kv]+' KVA'):'')+(f.pr!=null?' - '+(f.pr?'PR received':'PR not received'):''))+' <a href="#" id="dpclr" style="color:inherit">✕ clear</a></span>'}
-  sub.innerHTML=chip+'<span>View: <button id="dpvc" class="'+(DP.view==='c'?'on2':'')+'">Compact view</button> <button id="dpvf" class="'+(DP.view==='f'?'on2':'')+'">Full view</button></span>'+(f&&(DPCALLC.includes(f.cat)||f.key)?'<button id="dpcl2" class="dpb">📞 Open call screen</button>':'')+(f?'<button id="dplx" class="dpb">⬇ Excel (this list)</button><button id="dplp" class="dpb">🖨 Print / PDF (this list)</button>':'')+'<span class="dpinfo" style="padding:0">Click a column heading to sort. Tap 📞 to call JE / SDO / XEN / consumer. Workshop JE: after PR is received type the PR number, and pick the status in the last column if the auto remark is not correct (the app reads the last column first, otherwise the auto remark).</span>';
+  sub.innerHTML=chip+'<span>View: <button id="dpvc" class="'+(DP.view==='c'?'on2':'')+'">Compact view</button> <button id="dpvf" class="'+(DP.view==='f'?'on2':'')+'">Full view</button></span>'+(f&&(DPCALLC.includes(f.cat)||f.key)?'<button id="dpcl2" class="dpb">📞 Open call screen</button>':'')+(f?'<button id="dplx" class="dpb">⬇ Excel (this list)</button><button id="dplp" class="dpb">🖨 Print / PDF (this list)</button>':'')+'';
   b.innerHTML=h+(L.length?(MOB()?'<div class="dmob">'+L.slice(0,300).map(x=>dpCardHTML(x,Date.now())).join('')+(L.length>300?'<div class="dpem">Showing first 300 of '+L.length+' - use filters to narrow.</div>':'')+'</div>':dpSheetHTML(L)):'<div class="dpem">No pending DT complaints for the selected dates / filters.</div>');dpInfo(R,L.length)}
  b.scrollTop=st[0];b.scrollLeft=st[1]}
 function dpRefresh(){if($('#dpd').open){dpWs();dpBar();dpDraw(true)}}
@@ -1202,7 +1251,7 @@ const dpHtxt=h=>h[1]==null?(h[0]%24===0&&h[0]>=48?h[0]/24+' Days & More':h[0]+' 
 function dpPrintPage(title,html){document.body.classList.remove('pax');const p=$('#pa');p.innerHTML='<h3 style="margin:0 0 8px">'+esc(title)+'</h3>'+html;document.body.classList.add('pax');
  const done=()=>{document.body.classList.remove('pax');p.innerHTML='';window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);setTimeout(()=>window.print(),60)}
 function dpPrint(only){const R=dpFilt();if(!R.length)return toast('Nothing to print');
- const title='DT Pendency · '+(DP.tab==='s'?(only&&DPT[only].t?DPT[only].t+' · ':'')+DPBY[DP.by][0]+' summary':'Pending sheet')+' · '+dpScopeTxt()+' · '+dpModeTxt()+(DP.ag!==''?' · Ageing '+AGL[+DP.ag]:'')+' · '+R.length+' records · From '+(kdmy(DP.f)||'start')+' to '+(kdmy(DP.t)||'today');
+ const title='DT Pendency · '+(DP.tab==='s'?(only&&DPT[only].t?DPT[only].t+' · ':'')+DPBY[DP.by][0]+' summary':'Pending sheet')+' · '+dpScopeTxt()+' · '+dpModeTxt()+(DP.ag!==''?' · Ageing '+AGL[+DP.ag]:'')+' · '+R.length+' records · Report time: '+new Date().toLocaleString('en-GB',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
  let html;if(DP.tab==='s'){const k=dpKpi(R).replace(/<div data-k[cw]="[-\d]+"><span>([^<]*)<\/span><b>(\d+)<\/b><\/div>/g,'<div class="k"><span>$1</span><b>$2</b></div>').replace('class="dpk"','class="dpkp"'),M=dpSumModel(R,dpFilt(1));html=only?(only==='k'?dpCapHTML(M,1):dpTblHTML(M,1,only)+(only==='m'&&M.note?'<div>'+esc(M.note)+'</div>':'')):k+dpSumHTML(M,1)}
  else html=dpSheetHTML(dpList(true),1);
  dpPrintPage(title,html)}
@@ -1231,9 +1280,10 @@ $('#dptoday').onclick=()=>dpSetDay(todayK());
 $('#dpshow').onclick=()=>{let f=$('#dpFh').value,t=$('#dpTh').value;if(!f&&!t&&DP.dt)return toast('Pick the From and To dates first');if(!f&&!t){dpDefaults();dpBar();return dpDraw()}
  if(!t)t=todayK();if(!f){const b=dpBuild();f=b.length?b[0].d:t}if(f>t){const x=f;f=t;t=x;toast('From was after To, dates swapped')}dpSetRange(f,t)};
 const dpFl=()=>{DP.flt=null;dpWs();dpAuto();dpDefaults();dpBar();dpDraw()};
-$('#dpwd').onchange=e=>{DP.wd=e.target.value;DP.zone='';DP.ci='';dpFl()};
-$('#dpws').onchange=e=>{DP.zone=e.target.value;DP.ci='';dpFl()};
-$('#dpci').onchange=e=>{DP.ci=e.target.value;dpFl()};
+$('#dpwd').onchange=e=>{DP.wd=e.target.value;DP.zone='';DP.ci='';DP.dv='';dpFl()};
+$('#dpdv').onchange=e=>{DP.dv=e.target.value;dpFl()};$('#dpcat').onchange=e=>{DP.cat=e.target.value;DP.flt=null;dpFl()};
+$('#dpws').onchange=e=>{DP.zone=e.target.value;DP.ci='';DP.dv='';dpFl()};
+$('#dpci').onchange=e=>{DP.ci=e.target.value;DP.dv='';dpFl()};
 $('#dpag').onchange=e=>{DP.ag=e.target.value;DP.flt=null;dpDraw()};
 $('#dpwb').onchange=e=>{DP.wb=e.target.value;DP.flt=null;dpDraw()};
 let dpQT=null;$('#dpq').oninput=e=>{clearTimeout(dpQT);dpQT=setTimeout(()=>{DP.q=e.target.value;dpDraw(true)},200)};
@@ -1469,7 +1519,7 @@ function drawer(){const items=[['cht','chart','Charts'],['vw','list','View / edi
  +'<button class="it" data-d="th">'+ic('pal',22)+'Theme</button>'+(small?'<button class="it" data-d="vm">'+ic('phone',22)+(isDM()?'Switch to mobile view':'Switch to desktop view')+'</button>':'')+(!$('#bi').hidden?'<button class="it" data-d="in">'+ic('phone',22)+'Install app</button>':'')
  +(window.V27.me?'<button class="it" data-d="out">'+ic('out',22)+'Log out</button>':'')+'<div style="margin-top:14px;background:var(--m-zt);border-radius:10px;padding:10px;font-weight:800;color:var(--m-tt)">SE Workshop PUVVNL'+(window.V27.me?'<div style="font-weight:400;font-size:12px;color:var(--m-mu)">'+esc(window.V27.me.n)+' · '+esc(window.V27.me.role)+'</div>':'')+'</div>';dr.classList.add('on')}
 dr.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='drx'){dr.classList.remove('on');return}const d=b.dataset.d;if(!d)return;dr.classList.remove('on');
- if(d==='xl')$('#bx').click();else if(d==='pr')$('#bp').click();else if(d==='th')$('#btm').click();else if(d==='in')$('#bi').click();else if(d==='vm')toggleVM();else if(d==='out')V27.logout();else nav(d)});
+ if(d==='xl')$('#bx').click();else if(d==='pr')$('#bp').click();else if(d==='th')openTheme();else if(d==='in')$('#bi').click();else if(d==='vm')toggleVM();else if(d==='out')V27.logout();else nav(d)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b&&(b.closest('#sbar')||b.closest('#bnav'))){nav(b.dataset.n);return}
  if(e.target.id==='sbc'||e.target.closest('#sbc')){document.body.classList.toggle('sbc');try{localStorage.setItem('dt_sbc',document.body.classList.contains('sbc')?'1':'0')}catch(x){}paint();return}
  if(e.target.closest('#hmb')){drawer();return}if(e.target.closest('#bch')){ACT.cht();cur='cht';paint()}});
@@ -1489,7 +1539,33 @@ function openSet(){const me=window.V27.me,rows=[];
  if(small)rows.push(['vm','phone',isDM()?'Switch to mobile view':'Switch to desktop view','Desktop view shows the full-width layout on a phone']);if(!$('#bi').hidden)rows.push(['in','phone','Install app','']);if(me)rows.push(['pw','lock','Change password','']);
  st.innerHTML='<div class="row" style="margin:0 0 6px"><h3 style="margin:0;flex:1">Settings</h3><button id="stx">Close</button></div><div class="stl">'+rows.map(r=>'<button class="it" data-s="'+r[0]+'">'+ic(r[1],22)+'<span style="flex:1">'+r[2]+(r[3]?'<small>'+r[3]+'</small>':'')+'</span>'+ic('chev',16)+'</button>').join('')+'</div>';st.showModal()}
 st.addEventListener('click',e=>{if(e.target.id==='stx'){st.close();return}const b=e.target.closest('[data-s]');if(!b)return;const s=b.dataset.s;
- if(s==='tf'){$('#dpsv').click()}else if(s==='sy'){$('#bs').click()}else if(s==='th'){st.close();$('#btm').click()}else if(s==='in'){st.close();$('#bi').click()}else if(s==='vm'){st.close();toggleVM()}else if(s==='adm'){window.V27.openAdmin&&V27.openAdmin()}else if(s==='pw'){window.V27.changePw&&V27.changePw()}});
+ if(s==='tf'){$('#dpsv').click()}else if(s==='sy'){$('#bs').click()}else if(s==='th'){st.close();openTheme()}else if(s==='in'){st.close();$('#bi').click()}else if(s==='vm'){st.close();toggleVM()}else if(s==='adm'){window.V27.openAdmin&&V27.openAdmin()}else if(s==='pw'){window.V27.changePw&&V27.changePw()}});
+
+/* theme dialog */
+const TH=[['auto','Auto','linear-gradient(90deg,#FAF3E8 50%,#1b1611 50%)'],['cream','Cream','#FAF3E8'],['white','Clean white','linear-gradient(90deg,#fff,#DCE8FB)'],['dark','Dark','#1b1611'],['green','Green','linear-gradient(90deg,#F1F7F2,#15803D)'],['ocean','Ocean night','linear-gradient(90deg,#0F1B2D,#2F6FED)']];
+const thd=document.createElement('dialog');thd.id='thd';thd.className='v27d';thd.style.width='min(560px,96vw)';document.body.appendChild(thd);
+const gi=k=>{try{return localStorage.getItem(k)}catch(e){return null}},si=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+function setTheme(){const H=document.documentElement,vt=gi('dt_vt')||'auto';if(vt==='auto')delete H.dataset.vt;else H.dataset.vt=vt;if(gi('dt_3d')==='1')H.dataset['3d']='1';else delete H.dataset['3d'];const fs=gi('dt_fs')||'0';if(fs==='0')delete H.dataset.fs;else H.dataset.fs=fs}
+function openTheme(){const vt=gi('dt_vt')||'auto',d3=gi('dt_3d')==='1',fs=gi('dt_fs')||'0';
+ thd.innerHTML='<div class="row" style="margin:0 0 6px"><h3 style="margin:0;flex:1">Theme</h3><button id="thx">Close</button></div><div class="mu">Colour</div><div class="thg">'+TH.map(t=>'<button class="thc'+(vt===t[0]?' on':'')+'" data-vt="'+t[0]+'"><i style="background:'+t[2]+'"></i><b>'+t[1]+'</b></button>').join('')+'</div><div class="mu">Style</div><div class="thr"><button data-s3="0" class="'+(d3?'':'on')+'">Flat</button><button data-s3="1" class="'+(d3?'on':'')+'">3D (raised cards and buttons)</button></div><div class="mu">Text size</div><div class="thr">'+[['0','Normal'],['1','Large'],['2','Extra large']].map(x=>'<button data-fs="'+x[0]+'" class="'+(fs===x[0]?'on':'')+'">'+x[1]+'</button>').join('')+'</div>';
+ if(!thd.open)thd.showModal()}
+thd.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='thx'){thd.close();return}
+ if(b.dataset.vt)si('dt_vt',b.dataset.vt);else if(b.dataset.s3!=null)si('dt_3d',b.dataset.s3);else if(b.dataset.fs!=null)si('dt_fs',b.dataset.fs);else return;setTheme();openTheme()});
+$('#btm').onclick=e=>{e.stopPropagation();openTheme()};
+/* dashboard top zone filters */
+const ZN=['AZAMGARH','BASTI','GORAKHPUR','MIRZAPUR','PRAYAGRAJ','VARANASI'],zo='<option value="">PUVVNL</option>'+ZN.map(z=>'<option>'+z+'</option>').join('');
+$('#wzt').innerHTML=zo;$('#nzt').innerHTML=zo;
+$('#wzt').onchange=e=>{WZT=e.target.value;if(typeof WZ!=='undefined')WZ='';renderW()};
+$('#nzt').onchange=e=>{NZT=e.target.value;nReset()};
+const _wo=$('#bw').onclick,_no=$('#bn').onclick;
+$('#bw').addEventListener('click',()=>{$('#wzt').value=WZT});$('#bn').addEventListener('click',()=>{$('#nzt').value=NZT});
+/* view & edit date range */
+$('#vfrom').onchange=$('#vto').onchange=()=>renderV();$('#vclr').onclick=()=>{$('#vfrom').value=$('#vto').value='';renderV()};
+/* server purge: remove local days the server has already deleted */
+function pruneLocal(){try{const p=JSON.parse(localStorage.getItem('dt_purged')||'null');if(!p||!/^\d{4}-\d{2}-\d{2}$/.test(p))return;let ch=false;const ks=[];for(let i=0;i<localStorage.length;i++)ks.push(localStorage.key(i));
+ for(const k of ks){const m=/^dt_(r|x|pd|po|o)_(\d{4}-\d{2}-\d{2})$/.exec(k||'');if(m&&m[2]<=p){localStorage.removeItem(k);ch=true}}
+ if(ch){const dd=LS.get('dt_days',[]).filter(d=>d>p);LS.set('dt_days',dd);S.days=S.days.filter(d=>d>p);if(S.day&&S.day<=p)S.day=S.days[S.days.length-1]||null;render()}}catch(e){}}
+setInterval(pruneLocal,60000);setTimeout(pruneLocal,8000);
 window.V27.repaint=paint;window.V27.openSet=openSet;
 paint();
 }catch(e){console.error('v27 shell',e)}})();
@@ -1571,12 +1647,17 @@ function build(){
  $('#chb').innerHTML='<div style="font-weight:800;font-size:16px;color:var(--m-tt);margin-bottom:8px">'+E(last.title)+'</div>'+kp(L)+(L.length?html:'<div style="padding:20px;color:var(--m-mu)">No complaints for these filters.</div>')}
 function fillA(){const B=dpBuild(),a=$('#cha'),v=a.value;a.innerHTML='<option value="">PUVVNL</option>'+[...new Set(B.map(x=>x.wd))].filter(Boolean).sort((p,q)=>String(p).localeCompare(q,undefined,{numeric:true})).map(w=>'<option>'+E(w)+'</option>').join('');a.value=v;
  const me=window.V27.me;if(me&&me.role!=='Master admin'&&me.area&&me.area!=='PUVVNL'){a.value=me.area;a.disabled=true}else a.disabled=false}
+function printAll(){const sv=$('#chk').value,ks=[['zone',0],['cat',0],['cap',0],['age',0],['pr',0],['date',0]],parts=[];
+ const a=$('#cha').value||'PUVVNL',f=$('#chf').value,t=$('#cht').value,w=$('#chw').selectedOptions[0].textContent,cp=$('#chc').selectedOptions[0].textContent,pr=$('#chp').selectedOptions[0].textContent;
+ const tb=aoa=>'<table style="border-collapse:collapse;font-size:11px;margin:6px 0 0;width:100%"><tr>'+aoa[0].map(h=>'<th style="border:1px solid #111;padding:3px 5px;background:#CDEBD8;color:#9A2E10">'+E(h)+'</th>').join('')+'</tr>'+aoa.slice(1).map(r=>'<tr>'+r.map((v,i)=>'<td style="border:1px solid #111;padding:3px 5px;text-align:'+(i?'center':'left')+'">'+E(v)+'</td>').join('')+'</tr>').join('')+'</table>';
+ for(const[k]of ks){$('#chk').value=k;build();parts.push('<div style="page-break-inside:avoid;margin:0 0 14px"><h4 style="margin:10px 0 4px;color:#9A2E10">'+E(last.title)+'</h4>'+last.kp+(last.n?last.html:'<div>No complaints for these filters.</div>')+tb(last.aoa)+'</div>')}
+ $('#chk').value=sv;build();
+ const now=new Date().toLocaleString('en-GB',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+ dpPrintPage('DT Pendency charts - '+a,'<div style="font-size:12px;margin-bottom:8px">Report time: '+now+' | Dates: '+(f||'start')+' to '+(t||'today')+' | '+E(w)+' | '+E(cp)+' | PR: '+E(pr)+'</div>'+parts.join(''))}
 window.V27C={open(){fillA();build();d.showModal()}};
-d.addEventListener('click',e=>{if(e.target.id==='chx')d.close();else if(e.target.id==='chs')build();else if(e.target.id==='chpd'){build();dpPrintPage(last.title,last.kp+last.html)}
+d.addEventListener('click',e=>{if(e.target.id==='chx')d.close();else if(e.target.id==='chs')build();else if(e.target.id==='chpd'){printAll()}
  else if(e.target.id==='chxl'){build();if(typeof XLSX==='undefined')return toast('Excel library not loaded');const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(last.aoa),'Chart data');XLSX.writeFile(wb,'Chart_'+(last.title.replace(/[^A-Za-z0-9]+/g,'_').slice(0,40))+'.xlsx')}});
 ['chk','cha','chf','cht','chw','chc','chp'].forEach(i=>$('#'+i).addEventListener('change',build));
-const dc=document.createElement('button');dc.id='dpch';dc.className='dpb';dc.title='Charts';dc.innerHTML=I('chart',18);dc.style.cssText='background:var(--m-bt,#C8400E);color:#fff';
-const bar=document.querySelector('.dpbar');if(bar){bar.appendChild(dc);dc.onclick=()=>{$('#dpd').close();V27C.open()}}
 }catch(e){console.error('v27 charts',e)}})();
 
 </script>
