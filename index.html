@@ -118,8 +118,8 @@ table.dps,table.dpt{border-collapse:separate;border-spacing:0;width:max-content;
 .dps tr.dct td{background:var(--dptot);font-weight:700}.dps tr.dzt td{background:var(--dpzt);font-weight:700}.dps tr.dgt td{background:var(--dpzt);font-weight:800;border-top:2px solid var(--dptt);border-bottom:2px solid var(--dptt)}
 .dpt th{background:var(--dpbt);color:#fff;cursor:pointer;white-space:normal;min-width:84px}
 .dpt tbody tr:nth-child(odd){background:var(--dpbg)}.dpt tbody tr:nth-child(even){background:var(--dpst)}
-.dpt th:nth-child(-n+2),.dpt td:nth-child(-n+2){position:sticky;z-index:2}.dpt th:nth-child(-n+2){z-index:5}.dpt td:nth-child(-n+2){background:inherit}
-.dpt th:nth-child(1),.dpt td:nth-child(1){left:0;min-width:52px;max-width:52px;text-align:center}.dpt th:nth-child(2),.dpt td:nth-child(2){left:52px;min-width:116px;text-align:left;box-shadow:2px 0 0 var(--dpbd)}
+.dpt:not(.dpcp) th:nth-child(-n+2),.dpt:not(.dpcp) td:nth-child(-n+2){position:sticky;z-index:2}.dpt:not(.dpcp) th:nth-child(-n+2){z-index:5}.dpt:not(.dpcp) td:nth-child(-n+2){background:inherit}
+.dpt:not(.dpcp) th:nth-child(1),.dpt:not(.dpcp) td:nth-child(1){left:0;min-width:52px;max-width:52px;text-align:center}.dpt:not(.dpcp) th:nth-child(2),.dpt:not(.dpcp) td:nth-child(2){left:52px;min-width:116px;text-align:left;box-shadow:2px 0 0 var(--dpbd)}
 .dpt td.dpw{white-space:normal;min-width:240px;text-align:left}.dpt td.dpc{font-weight:600;color:var(--dpnum)}.dpt td.dpb2{color:#b42318;font-weight:700}
 @media screen{.dps th,.dpt th{font-size:13px!important;font-weight:800!important}.dps td,.dpt td{font-size:14px}.dps td.dpn{font-weight:600}h4.dph,.dptb b{font-size:15px!important;font-weight:800}}.dpsel{max-width:250px}.dptb{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 0 4px}.dptb b{font-size:13px;color:var(--dptt)}.dptb button{margin-left:4px;font-size:11px;padding:3px 8px}.dpkv{max-width:180px}#dpk{max-width:420px}h4.dph{margin:18px 0 6px;font-size:13px;color:var(--dptt)}.dpt td.dsm,.dpt th.dsm{min-width:0!important;max-width:120px!important;font-size:11px;white-space:normal;padding:3px 5px}.dpt td.dsm .dpsel{max-width:110px;font-size:11px}.dprm{color:var(--dpnum);text-decoration:underline;cursor:pointer}.dmob{display:grid;gap:10px;padding:8px}#dpclx,#dpclp{margin-left:6px}
 @media(max-width:760px){#dpd .dpbar,#dpd #dpsub,#dpsub{flex-wrap:wrap}#dpcb{grid-template-columns:1fr}.dpk{grid-template-columns:repeat(2,1fr)}.dpk b{font-size:22px}#dpclx,#dpclp{font-size:12px;padding:5px 8px}}
@@ -338,6 +338,10 @@ dialog>.row:first-of-type,dialog>.row:nth-child(2){padding-right:40px}
 
 #hmb{display:none!important}
 @media(max-width:700px){#fbd{overflow-x:hidden!important;width:100vw!important;max-width:100vw!important;box-sizing:border-box}#fbd *{box-sizing:border-box}#fbd img,#fbd canvas,#fbd svg,#fbd select,#fbd input{max-width:100%}#fbd .row,#fbd .fbtabs{flex-wrap:wrap}#fbd pre,#fbd p,#fbd div{overflow-wrap:anywhere}}
+
+.dpt.dpcp th.dpfz,.dpt.dpcp td.dpfz{position:sticky;left:0;z-index:2;background:inherit;min-width:128px;white-space:nowrap;font-weight:700;box-shadow:2px 0 0 var(--dpbd)}.dpt.dpcp th.dpfz{z-index:5;background:var(--dpbt)}.dpt.dpcp tbody tr:nth-child(odd) td.dpfz{background:var(--dpbg)}.dpt.dpcp tbody tr:nth-child(even) td.dpfz{background:var(--dpst)}
+.dpt.dpcp td.dpad{min-width:110px;max-width:150px;font-size:12px}
+#fbd .dcard{font-size:15px;line-height:1.5}#fbd .dcard .dch b{font-size:17px}#fbd .dcard .dcm{font-size:14px}#fbd .dcard .dtx2{font-size:15px}#fbd .dcard .dro .dl{font-size:13px}#fbd .dcard .dro .dn{font-size:15px}#fbd .dcard .drs{font-size:14px}#fbd .dcard .fbrm{font-weight:700}#fbd a.fbcl{font-size:14px}
 
 #dpws,.dphd #dpsv,.dphd #dpup{display:none!important}
 .k.in input[readonly]{opacity:.85;background:transparent;cursor:not-allowed}
@@ -689,7 +693,7 @@ const SB=!!(SB_URL&&SB_KEY);
 function sbBase(u){u=u.trim();const d=u.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);if(d)return'https://'+d[1]+'.supabase.co';const m=u.match(/[a-z0-9-]+\.supabase\.co/i);return m?'https://'+m[0]:u.replace(/\/+$/,'')}
 const DEF_URL='https://script.google.com/macros/s/AKfycbwoGiqvZDDXjOHXt5xTsj-V-WST3ebSThRQt4y_Fk4nEyWtUiqlKR6vvw7maHer4qy1/exec';
 const SY={url:SB?sbBase(SB_URL):DEF_URL,ts:LS.get(SB?'dt_ts_sb':'dt_ts',{}),q:{},timer:null,busy:false,iv:null},_set=LS.set,SK=k=>/^dt_(days$|r_|pr$|o_|pd_|po_|x_|cap$|fix$|mpr$|tf$|dp_x$|dp_cap$|tfsrc$|pw$|users$|purged$|fb)/.test(k);
-const VER='v35-review',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const VER='v36-sheet',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 function mark(k){if(SK(k)&&SY.url){SY.ts[k]=Date.now();_set(SB?'dt_ts_sb':'dt_ts',SY.ts);SY.q[k]=1;clearTimeout(SY.timer);SY.timer=setTimeout(push,1200);ind('Saving…')}}
 LS.set=(k,v)=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;const ok=_set(k,v);mark(k);return ok};
 LS.del=k=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;try{localStorage.removeItem(k)}catch(e){}mark(k)};
@@ -1035,9 +1039,9 @@ $('#bg').onclick=()=>{$('#gd').showModal();renderG()};$('#gx').onclick=()=>$('#g
 $('#gv').onchange=renderG;$('#gt').onchange=renderG;$('#gz').onchange=renderG;
 $('#gm').addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset.gm==null)return;const v=$('#gv').value,id=isNaN(+t.dataset.gm)?t.dataset.gm:+t.dataset.gm,a=GSEL[v];if(t.checked){if(!a.includes(id))a.push(id)}else GSEL[v]=a.filter(x=>x!==id);renderG()});
 /* ====================== DT PENDENCY ====================== */
-const DPH=['SR.NO','ZONE','DISTRICT','CIRCLE','DIVISION','SUBDIVISION','SUBSTATION','JE NAME','JE MOBILE NUMBER','SDO NAME','SDO MOBILE NUMBER','XEN NAME','XEN MOBILE NUMBER','entrydate','DIFF','AGEING','COM_SUB_TYPE_NAME','COMPLAINT_NO','CONSUMER_NAME','MOBILENO','CONSUMER_TYPE','REMARKS','ADDRESS','Complaint_status','WORKSHOP','PR NUMBER','DT ISSUE DATE','DT REPLACEMENT DATE','DT DAMAGE','REPEATED/DUPLICATE COMPLAIN','Complaint Redressal Progress (Auto Remarks)','Complaint Redressal Progress (Filled by Workshop IF Auto Remark not correct)','JE RESPONSE (after call)','CAPACITY (KVA)'];
+const DPH=['SR.NO','ZONE','DISTRICT','CIRCLE','DIVISION','SUBDIVISION','SUBSTATION','JE NAME','JE MOBILE NUMBER','SDO NAME','SDO MOBILE NUMBER','XEN NAME','XEN MOBILE NUMBER','entrydate','DIFF','AGEING','COM_SUB_TYPE_NAME','COMPLAINT_NO','CONSUMER_NAME','MOBILENO','CONSUMER_TYPE','REMARKS','ADDRESS','Complaint_status','WORKSHOP','PR NUMBER','DT ISSUE DATE','DT REPLACEMENT DATE','DT DAMAGE','Repeated/Other Remarks','Complaint Redressal Progress (Auto Remarks)','Complaint Redressal Progress (Filled by Workshop IF Auto Remark not correct)','JE RESPONSE (after call)','CAPACITY (KVA)'];
 const DPWIDE=new Set([21,22,28,29,30,31,32]);
-const DPHIDE=new Set([9,10,11,12,13,14,15,16,20]);
+const DPHIDE=new Set([0,1,2,5,9,10,11,12,13,14,15,16,20,23,24,27]);
 const RESL={WRCONF:'Replacement done - new fault',WRWRONG:'Replacement not done / wrong DT',WRDAM:'TF damaged again - PR required',PRDONE:'PR already done',PR2H:'Will do PR in 2 Hr',TFOK:'TF OK, PR not required',CLOSED:'Complaint closed',CL5:'Will be closed in 5 minutes',NOTINST:'TF not installed'};
 const dpResp=x=>{const r=x.rs;if(!r)return'';return(RESL[r.c]||r.c)+(r.pr?' - PR '+r.pr:'')+(r.nk?' - against complaint '+r.nk:'')+' ('+(r.who||'JE')+', '+dmy(r.t,1)+')'};
 const DPNOTDMG=/\b(NOT|NO|NAHI|NAHIN)\W*(BEEN\W*)?(DAMAG|BURN)|\bUN\W*DAMAG|(REPAIR|THEEK|SUDHAR)\w*\W*(AT|ON|IN|PAR|PE)?\W*(THE\W*)?SITE|\bSITE\W*(PAR|PE|ON|AT)?\W*(REPAIR|THEEK|SUDHAR)|ON\W*SITE\W*(REPAIR|FIX)/i;
@@ -1267,9 +1271,9 @@ const dpTb=(k,pr)=>pr?'':'<div class="dptb"><b>'+DPTT[k]+'</b><span><button clas
 const dpSumHTML=(M,pr)=>dpTb('m',pr)+dpTblHTML(M,pr,'m')+(M.note?'<div class="dpinfo dpnote" style="padding:4px 0">'+esc(M.note)+'</div>':'')+dpTb('k',pr)+(pr?'<h4 class="dph">'+DPT.k.t+'</h4>':'')+dpCapHTML(M,pr)+dpTb('a',pr)+dpTblHTML(M,pr,'a')+dpTb('b',pr)+dpTblHTML(M,pr,'b');
 
 /* ---------- pending sheet html ---------- */
-const dpColIx=()=>DPH.map((_,i)=>i).filter(i=>DP.view!=='c'||!DPHIDE.has(i));
+const dpColIx=()=>{const c=DPH.map((_,i)=>i).filter(i=>DP.view!=='c'||!DPHIDE.has(i));return DP.view==='c'?[17,...c.filter(i=>i!==17)]:c};
 function dpSheetHTML(L,pr){const now=Date.now(),cols=dpColIx(),cp=DP.view==='c',tel=n=>{n=String(n).replace(/\D/g,'').slice(-10);return n.length===10?n:''};
- let h='<table class="dpt'+(cp?' dpcp':'')+'"><thead><tr>'+cols.map(i=>'<th'+(i>=26?' class="dsm"':'')+(pr?'':' data-s="'+i+'"')+'>'+esc(DPH[i])+(!pr&&DP.sort.i===i?(DP.sort.d>0?' ▲':' ▼'):'')+'</th>').join('')+'</tr></thead><tbody>';
+ let h='<table class="dpt'+(cp?' dpcp':'')+'"><thead><tr>'+cols.map(i=>'<th'+(cp&&i===17?' class="dpfz"':i>=26?' class="dsm"':'')+(pr?'':' data-s="'+i+'"')+'>'+esc(DPH[i])+(!pr&&DP.sort.i===i?(DP.sort.d>0?' ▲':' ▼'):'')+'</th>').join('')+'</tr></thead><tbody>';
  L.forEach((x,r)=>{const v=dpVals(x,r,now);h+='<tr>'+cols.map(i=>{const c=v[i];
    if(i===33)return pr?'<td>'+esc(c)+'</td>':'<td>'+dpKvSel(x)+'</td>';
    if(i===31)return pr?'<td>'+esc(c)+'</td>':'<td><select class="dpsel" data-k="'+esc(x.key)+'"><option value="">-</option>'+DPCAT.map(k=>'<option'+(x.ovr&&x.fin===k?' selected':'')+'>'+k+'</option>').join('')+'</select></td>';
@@ -1277,7 +1281,7 @@ function dpSheetHTML(L,pr){const now=Date.now(),cols=dpColIx(),cp=DP.view==='c',
    if(i===25&&!pr)return'<td><input class="dppr'+(x.pov?' dpov':'')+'" data-k="'+esc(x.key)+'" value="'+esc(c==='-'?'':c)+'" placeholder="PR no" title="Workshop: enter PR number here"></td>';
    const sm=i>=26?' dsm':'';
    if(i===30&&!pr&&DPCALLC.includes(DPCAT.indexOf(x.fin)))return'<td class="dpw dpc dsm"><a href="#" class="dprm" data-k="'+esc(x.key)+'" data-c="'+DPCAT.indexOf(x.fin)+'" title="Open call screen">📞 '+esc(c)+'</a></td>';
-   return'<td'+(i===32||DPWIDE.has(i)?' class="dpw'+(i===30?' dpc':'')+sm+'"':i===18&&cp?' class="dpw2"':i===23&&c==='PENDING_BEYOND'?' class="dpb2"':sm?' class="dsm"':'')+'>'+(i>=1&&i<=6?'<b>'+esc(c)+'</b>':esc(c))+'</td>'}).join('')+'</tr>'});
+   return'<td'+(cp&&i===17?' class="dpfz"':i===32||DPWIDE.has(i)?' class="dpw'+(i===30?' dpc':'')+(i===22&&cp?' dpad':'')+sm+'"':i===18&&cp?' class="dpw2"':i===23&&c==='PENDING_BEYOND'?' class="dpb2"':sm?' class="dsm"':'')+'>'+(i>=1&&i<=6?'<b>'+esc(c)+'</b>':esc(c))+'</td>'}).join('')+'</tr>'});
  return h+'</tbody></table>'}
 
 /* ---------- drawing ---------- */
@@ -1979,7 +1983,7 @@ function card(x){const role=(lab,nm,mob,w)=>{const n=tel(mob);return'<div class=
  const last=x.hist.length?x.hist[x.hist.length-1]:null,alert=x.st==='NS';
  return'<div class="dcard" id="fb_'+E(x.key)+'"><div class="dch"><b>'+E(x.no)+'</b><span class="dag'+(x.age>15?' bey':'')+'">closed '+dmy(x.cl)+' · '+x.age+' d</span></div><div class="dcm">'+[x.z,x.ci,x.dv,x.ss].filter(Boolean).map(E).join(' › ')+'</div>'
  +'<div class="dtx2"><b>'+E(STL[x.st])+'</b> · '+E(SGL[x.sg])+(x.pn?' · PR '+E(x.pn):'')+(x.idt?' · issued '+dmy(x.idt):'')+(x.cap?' · '+E(x.cap)+' KVA':'')+(x.ws?' · '+E(x.ws):'')+'</div>'
- +role('Consumer',x.nm,x.mn,'Consumer')+'<div class="dtx2"><b>Complaint remark:</b> '+E(x.rm||'-')+(x.cm?'<br><b>Closing remark:</b> '+E(x.cm):'')+'</div>'
+ +role('Consumer',x.nm,x.mn,'Consumer')+'<div class="dtx2"><b>Complaint remark:</b> <span class="fbrm">'+E(x.rm||'-')+'</span>'+(x.cm?'<br><b>Closing remark:</b> <span class="fbrm">'+E(x.cm)+'</span>':'')+'</div>'
  +(last?'<div class="drs">Last: '+E(RSH[last[0]]||'')+' · '+dmy(last[1],1)+' · '+E(last[2])+' · '+E(last[3])+(x.na?' · '+x.na+' not reachable attempt(s)':'')+'</div>':'')
  +'<div class="fbrb">'+[1,2,3,4,5,6].map(c=>'<button class="dpb fbr" data-k="'+E(x.key)+'" data-c="'+c+'" title="'+E(RESP[c])+'">'+RSH[c]+'</button>').join('')+'</div>'
  +(alert?role('JE',x.je,x.jm,'JE')+role('SDO',x.sd,x.sm,'SDO')+role('XEN',x.xn,x.xm,'XEN'):'')
