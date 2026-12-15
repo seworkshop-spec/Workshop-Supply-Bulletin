@@ -693,7 +693,7 @@ const SB=!!(SB_URL&&SB_KEY);
 function sbBase(u){u=u.trim();const d=u.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);if(d)return'https://'+d[1]+'.supabase.co';const m=u.match(/[a-z0-9-]+\.supabase\.co/i);return m?'https://'+m[0]:u.replace(/\/+$/,'')}
 const DEF_URL='https://script.google.com/macros/s/AKfycbwoGiqvZDDXjOHXt5xTsj-V-WST3ebSThRQt4y_Fk4nEyWtUiqlKR6vvw7maHer4qy1/exec';
 const SY={url:SB?sbBase(SB_URL):DEF_URL,ts:LS.get(SB?'dt_ts_sb':'dt_ts',{}),q:{},timer:null,busy:false,iv:null},_set=LS.set,SK=k=>/^dt_(days$|r_|pr$|o_|pd_|po_|x_|cap$|fix$|mpr$|tf$|dp_x$|dp_cap$|tfsrc$|pw$|users$|purged$|fb)/.test(k);
-const VER='v36-sheet',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const VER='v37-addr',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 function mark(k){if(SK(k)&&SY.url){SY.ts[k]=Date.now();_set(SB?'dt_ts_sb':'dt_ts',SY.ts);SY.q[k]=1;clearTimeout(SY.timer);SY.timer=setTimeout(push,1200);ind('Saving…')}}
 LS.set=(k,v)=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;const ok=_set(k,v);mark(k);return ok};
 LS.del=k=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;try{localStorage.removeItem(k)}catch(e){}mark(k)};
@@ -1983,7 +1983,7 @@ function card(x){const role=(lab,nm,mob,w)=>{const n=tel(mob);return'<div class=
  const last=x.hist.length?x.hist[x.hist.length-1]:null,alert=x.st==='NS';
  return'<div class="dcard" id="fb_'+E(x.key)+'"><div class="dch"><b>'+E(x.no)+'</b><span class="dag'+(x.age>15?' bey':'')+'">closed '+dmy(x.cl)+' · '+x.age+' d</span></div><div class="dcm">'+[x.z,x.ci,x.dv,x.ss].filter(Boolean).map(E).join(' › ')+'</div>'
  +'<div class="dtx2"><b>'+E(STL[x.st])+'</b> · '+E(SGL[x.sg])+(x.pn?' · PR '+E(x.pn):'')+(x.idt?' · issued '+dmy(x.idt):'')+(x.cap?' · '+E(x.cap)+' KVA':'')+(x.ws?' · '+E(x.ws):'')+'</div>'
- +role('Consumer',x.nm,x.mn,'Consumer')+'<div class="dtx2"><b>Complaint remark:</b> <span class="fbrm">'+E(x.rm||'-')+'</span>'+(x.cm?'<br><b>Closing remark:</b> <span class="fbrm">'+E(x.cm)+'</span>':'')+'</div>'
+ +role('Consumer',x.nm,x.mn,'Consumer')+'<div class="dtx2"><b>Address:</b> <span class="fbrm">'+E(x.ad||'-')+'</span></div><div class="dtx2"><b>Complaint remark:</b> <span class="fbrm">'+E(x.rm||'-')+'</span>'+(x.cm?'<br><b>Closing remark:</b> <span class="fbrm">'+E(x.cm)+'</span>':'')+'</div>'
  +(last?'<div class="drs">Last: '+E(RSH[last[0]]||'')+' · '+dmy(last[1],1)+' · '+E(last[2])+' · '+E(last[3])+(x.na?' · '+x.na+' not reachable attempt(s)':'')+'</div>':'')
  +'<div class="fbrb">'+[1,2,3,4,5,6].map(c=>'<button class="dpb fbr" data-k="'+E(x.key)+'" data-c="'+c+'" title="'+E(RESP[c])+'">'+RSH[c]+'</button>').join('')+'</div>'
  +(alert?role('JE',x.je,x.jm,'JE')+role('SDO',x.sd,x.sm,'SDO')+role('XEN',x.xn,x.xm,'XEN'):'')
