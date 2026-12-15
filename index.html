@@ -343,6 +343,18 @@ dialog>.row:first-of-type,dialog>.row:nth-child(2){padding-right:40px}
 .dpt.dpcp td.dpad{min-width:110px;max-width:150px;font-size:12px}
 #fbd .dcard{font-size:15px;line-height:1.5}#fbd .dcard .dch b{font-size:17px}#fbd .dcard .dcm{font-size:14px}#fbd .dcard .dtx2{font-size:15px}#fbd .dcard .dro .dl{font-size:13px}#fbd .dcard .dro .dn{font-size:15px}#fbd .dcard .drs{font-size:14px}#fbd .dcard .fbrm{font-weight:700}#fbd a.fbcl{font-size:14px}
 
+/* v43 date picker */
+@media screen{
+#dayw{display:inline-flex;align-items:center;gap:4px}
+#dayw button{padding:6px 9px;border-radius:8px;line-height:1;display:inline-flex;align-items:center;justify-content:center;min-width:34px}
+#dayw button:disabled{opacity:.35;cursor:default}
+body.v27 #dtx{width:108px;text-align:center;font-weight:700;font-size:14px;padding:7px 6px;border-radius:8px;background:var(--m-bg);color:var(--m-tx);border:1px solid var(--m-bd)}
+#dcw{position:relative;display:inline-flex}
+#dpk{position:absolute;left:0;bottom:0;width:100%;height:100%;opacity:0;pointer-events:none;border:0;padding:0}
+#day{display:none!important}
+}
+@media screen and (max-width:900px){body.v27 #dtx{width:86px;font-size:13px;padding:7px 2px}#dayw{gap:3px}#dayw button{min-width:28px;padding:6px 5px}body.v27 header{gap:6px}body.v27 header button{padding:6px 8px}}
+
 #dpws,.dphd #dpsv,.dphd #dpup{display:none!important}
 .k.in input[readonly]{opacity:.85;background:transparent;cursor:not-allowed}
 </style><script>
@@ -381,7 +393,7 @@ try{const L=localStorage,H=document.documentElement,g=k=>{try{return L.getItem(k
  <h1><button id="hmb" aria-label="Menu"></button>Workshop Bulletin<small id="sub">DT Complaint Report</small></h1>
  <span id="syb" style="font-size:12px;opacity:.85"></span>
  <select id="zf" title="Select zone"><option value="">PUVVNL</option></select>
- <select id="day" title="Select date"></select>
+ <span id="dayw"><button id="dpv" title="Previous day" aria-label="Previous day">&#9664;</button><input id="dtx" type="text" inputmode="numeric" placeholder="dd.mm.yyyy" maxlength="10" title="Type a date (dd.mm.yyyy) and press Enter"><span id="dcw"><button id="dcal" title="Pick a date from calendar" aria-label="Calendar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button><input type="date" id="dpk" tabindex="-1" aria-hidden="true"></span><button id="dnx" title="Next day" aria-label="Next day">&#9654;</button></span><select id="day" hidden></select>
  <button id="bx" class="x">Excel</button>
  <button id="bp">Print</button>
  <button id="bch" title="Charts" aria-label="Charts"></button>
@@ -571,6 +583,9 @@ const okey=()=>'dt_o_'+S.day+'_'+S.sel;
 function applyO(A){const O=LS.get(okey(),{});for(const z in A)for(const d in A[z]){const o=O[z+'|'+d];if(o){const q={...o};delete q.prg;delete q.opr;Object.assign(A[z][d],q);fix(A[z][d])}}}
 function kpl(t,m){return[['Previous days pending',t.prev,'C'],['Registered',t.reg,'D'],['Total',t.prev+t.reg,'E'],['Closed within time',t.cw,'F','g'],['Closed beyond time',t.cb,'G'],['Pending within time',t.pw,'H'],['Pending beyond time',t.pb,'I','r'],['PR generated',t.prg,'J'],['PR pending',t.prp,'K'],['No. T/F damage',t.tf,'L'],['Not in 10pm report',t.n10,'M'],['Transformers damaged',t.prg,'J'],['Prs created',t.tf,'L'],['Prs open',t.opr],['Workshop PR pending',m.pend,0,'','pend'],['Workshop PR pending over 24hrs',m.o24,0,'','o24'],['Complaints received 48hrs',m.r48],['Pending ageing report total',m.pend],['Repaired derived',m.rd,0,'','rd'],['Repairing capacity',m.rc,0,'','rc']]}
 const row=(a,f)=>'<tr'+(f||'')+'>'+a.map((v,i)=>'<td>'+(i?v:esc(v))+'</td>').join('')+'</tr>';
+function dayUI(){const V=window.VDL||[],i=V.indexOf(S.day),t=$('#dtx'),k=$('#dpk');if(t&&document.activeElement!==t)t.value=S.day?S.day.split('-').reverse().join('.'):'';if(k){k.min=V[0]||'';k.max=V[V.length-1]||'';k.value=S.day||''}const a=$('#dpv'),b=$('#dnx');if(a)a.disabled=i<=0;if(b)b.disabled=i<0||i>=V.length-1}
+function gotoDay(k){if(!k)return dayUI();if(!(window.VDL||[]).includes(k)){toast('No report saved for '+k.split('-').reverse().join('.'));const t=$('#dtx');if(t)t.value='';return dayUI()}window.DAYUSER=1;S.day=k;S.slot=null;render()}
+function stepDay(n){const V=window.VDL||[],i=V.indexOf(S.day)+n;if(i>=0&&i<V.length)gotoDay(V[i])}
 let LAST=null;var WLC=null,NSC=null,WC1=null,DPC=null,TFC=null;
 function render(){try{render0()}catch(e){if(!window.NOX){window.NOX=1;PRMC=null;DPXC=null;try{render0();toast('Report shown without TF Tracker merge: '+e.message);return}catch(e2){e=e2}}
  const o=$('#out');if(o)o.innerHTML='<div class="card"><h2>Report error</h2><div style="font-size:13px">Please send a screenshot of this message.</div><pre style="white-space:pre-wrap;font-size:12px">'+esc(String(e&&e.message)+'\n'+String(e&&e.stack||'').split('\n').slice(0,6).join('\n'))+'</pre></div>'}}
@@ -578,6 +593,8 @@ function render0(){WLC=NSC=null;const out=$('#out');
  {const ad=allDays();if(ad.join()!==S.days.join()){S.days=ad;LS.set('dt_days',ad)}}
  const VDS=vDays();$('#day').innerHTML=VDS.length?VDS.slice().reverse().map(d=>'<option value="'+d+'"'+(d===S.day?' selected':'')+'>'+fd(d)+'</option>').join(''):'<option>No days</option>';
  if(!S.day||!VDS.includes(S.day))S.day=S.days[S.days.length-1]||null;
+ if(!window.DAYUSER&&VDS.length){const tk=ds(Date.now()),cd=VDS.filter(d=>d<=tk);S.day=cd.length?cd[cd.length-1]:VDS[VDS.length-1]}
+ window.VDL=VDS;dayUI();
  const rec=S.day&&LS.get(rk(S.day),null);if(rec)rec.rows=uniq1912(rec.rows);LAST=null;const vrt=!!S.day&&srcDay(S.day)!==S.day;
  if(!rec){$('#pills').innerHTML='';out.innerHTML='<div class="card empty"><h2 style="justify-content:center">How to start</h2>1) Paste <b>PR Data</b> (once)<br>2) Paste <b>1912 Complaints</b>. The report is built automatically and saved day-wise.<br>Complaints of earlier dates in the paste are counted only if their STS is pending.</div>';return}
  const T=slots(S.day),valid=T.map((t,i)=>i>0&&t<=rec.t),last=valid.lastIndexOf(true),sel=S.slot!=null&&valid[S.slot]?S.slot:(last>0?last:-1);S.sel=sel;
@@ -651,13 +668,19 @@ async function xl(){if(!LAST)return toast('No report to export');if(typeof Excel
 function openD(kind){S.kind=kind;$('#dt').textContent=kind==='c'?'Paste 1912 complaint data':kind==='t'?'Paste TF Tracker data':'Paste PR data';
  $('#dh').textContent=kind==='t'?'Columns (any order): WORKSHOP, DIVISION, SUBSTATION, FEEDER, PLACE OF DAMAGE, CAPACITY, COMPLAIN NUMBER, PR NO, PR DATE, JE NAME, JE MOBILE, ISSUED TO FIRM, ISSUE DATE, DRIVER NAME, DRIVER MOBILE, REPLACEMENT DATE, RETURN DATE, HT PROTECTION, LT PROTECTION, DTC NO, DTC DATE, REMARK. Only PR NO is required. The same PR NO is overwritten, older PRs are kept and a filled value is never replaced by a blank.':kind==='c'?'Columns: ZONE, CIRCLE, REGISTRATION_DATE, COMPLAINT_NO, STS, COMPLAINT_SUB_TYPE, CLOSINGDATE. The latest date in the paste becomes the report day; older dates are counted only if STS is pending.':'Columns: Complaint No, Indent No., Indent Created Date, Gate Out Status. Complaint No still matches even if "PU" is missing or there is a typo.';
  $('#ta').value='';$('#fi').value='';S.fname='';$('#msg').textContent='';$('#dlg').showModal()}
-$('#b1').onclick=()=>openD('c');$('#b2').onclick=()=>openD('p');$('#cx').onclick=()=>$('#dlg').close();$('#bx').onclick=xl;$('#bp').onclick=()=>{document.body.classList.remove('pax');if(!LAST)return toast('No report to print');const p=$('#pa');p.innerHTML=pgWrap(document.querySelector('main').innerHTML);document.body.classList.add('pax');const done=()=>{document.body.classList.remove('pax');p.innerHTML='';window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);setTimeout(()=>window.print(),60)};
+$('#b1').onclick=()=>openD('c');$('#b2').onclick=()=>openD('p');$('#cx').onclick=()=>$('#dlg').close();$('#bx').onclick=xl;$('#bp').onclick=()=>{document.body.classList.remove('pax');if(!LAST)return toast('No report to print');const p=$('#pa');p.innerHTML=pgWrap(document.querySelector('main').innerHTML);if(window.prFit)prFit(p,2);document.body.classList.add('pax');const done=()=>{document.body.classList.remove('pax');p.innerHTML='';window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);setTimeout(()=>window.print(),60)};
 window.addEventListener('beforeprint',()=>{$('#ph').textContent=(S.zf||'PUVVNL')+' - DT Complaint Report - '+$('#sub').textContent});
 $('#fi').onchange=e=>{const f=e.target.files[0];if(!f)return;S.fname=f.name;const rd=new FileReader();rd.onload=()=>{try{const wb=XLSX.read(rd.result,{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]];$('#ta').value=XLSX.utils.sheet_to_csv(ws,{FS:'\t',rawNumbers:true});$('#msg').textContent='File read. Press Save.'}catch(x){$('#msg').textContent='Could not read file: '+x.message}};rd.readAsArrayBuffer(f)};
 $('#ok').onclick=()=>{const v=$('#ta').value;if(!v.trim()){$('#msg').textContent='Paste data first';return}
  $('#msg').textContent='Working…';setTimeout(async()=>{try{if(SY.url)await pull(true);const R=tsv(v),m=S.kind==='c'?load1912(R):S.kind==='t'?loadTF(R):loadPR(R);$('#dlg').close();render();dpRefresh();toast(m)}catch(x){$('#msg').textContent=x.message}},30)};
 $('#zf').onchange=e=>{S.zf=e.target.value;LS.set('dt_zf',S.zf);S.slot=S.slot;render()};
-$('#day').onchange=e=>{S.day=e.target.value;S.slot=null;render()};
+$('#day').onchange=e=>{window.DAYUSER=1;S.day=e.target.value;S.slot=null;render()};
+$('#dpv').onclick=()=>stepDay(-1);$('#dnx').onclick=()=>stepDay(1);
+$('#dcal').onclick=()=>{const k=$('#dpk');try{k.showPicker()}catch(e){k.focus();k.click()}};
+$('#dpk').onchange=e=>gotoDay(e.target.value);
+$('#dtx').onfocus=e=>e.target.select();
+$('#dtx').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}};
+$('#dtx').onchange=e=>{const m=String(e.target.value).trim().match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{2}|\d{4})$/);if(!m){toast('Enter date as dd.mm.yyyy');return dayUI()}const y=m[3].length===2?'20'+m[3]:m[3];gotoDay(y+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'))};
 $('#pills').onclick=e=>{const b=e.target.closest('button');if(!b||b.classList.contains('off'))return;const i=+b.dataset.i;S.slot=i<0?null:i;render()};
 const o=$('#out');
 o.addEventListener('focusout',e=>{const t=e.target;if(t.dataset&&t.dataset.f&&LAST)edit(t.dataset.z,t.dataset.d,t.dataset.f,t.textContent)});
@@ -693,7 +716,7 @@ const SB=!!(SB_URL&&SB_KEY);
 function sbBase(u){u=u.trim();const d=u.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);if(d)return'https://'+d[1]+'.supabase.co';const m=u.match(/[a-z0-9-]+\.supabase\.co/i);return m?'https://'+m[0]:u.replace(/\/+$/,'')}
 const DEF_URL='https://script.google.com/macros/s/AKfycbwoGiqvZDDXjOHXt5xTsj-V-WST3ebSThRQt4y_Fk4nEyWtUiqlKR6vvw7maHer4qy1/exec';
 const SY={url:SB?sbBase(SB_URL):DEF_URL,ts:LS.get(SB?'dt_ts_sb':'dt_ts',{}),q:{},timer:null,busy:false,iv:null},_set=LS.set,SK=k=>/^dt_(days$|r_|pr$|o_|pd_|po_|x_|cap$|fix$|mpr$|tf$|dp_x$|dp_cap$|tfsrc$|tfhide$|pw$|users$|purged$|fb)/.test(k);
-const VER='v42-24h',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const VER='v43-date',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 function mark(k){if(SK(k)&&SY.url){SY.ts[k]=Date.now();_set(SB?'dt_ts_sb':'dt_ts',SY.ts);SY.q[k]=1;clearTimeout(SY.timer);SY.timer=setTimeout(push,1200);ind('Saving…')}}
 LS.set=(k,v)=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;const ok=_set(k,v);mark(k);return ok};
 LS.del=k=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;try{localStorage.removeItem(k)}catch(e){}mark(k)};
@@ -862,7 +885,7 @@ function showPRList(title,minAge){const ref=LAST.ref24,R=prOpenRows(S.zf,ref,min
  const head=['PR Number','Complaint No','Complaint Status','Zone','Division','Substation','Workshop','Indent Created','Open Since (hrs)','24 hrs or more','Indent Creator'],rows=D.map(x=>[x.r.i,x.r.k||'',x.s,x.z,x.r.dv||'',x.r.ss||'',x.w,fdt(x.r.d),x.r.d?String(Math.floor((ref-x.r.d)/H)):'',x.a?'Yes':'No',x.r.cr||'']);
  LL={title,head,rows};$('#lt').textContent=title+' ('+rows.length+')';
  $('#ln').textContent='PRs whose gate out status is still open in PR data ('+(minAge?'open 24 hours or more from indent creation time':'all open')+'); Store / ESC PRs are excluded. The number on the card counts only PRs against complaints still pending in 1912; PRs against closed complaints are listed here but not counted in the card.';
- $('#lb').innerHTML=sm('z','Zone wise pendency')+sm('w','Workshop wise pendency')+'<h4 style=\"margin:12px 0 6px\">Full list</h4>'+tbl(head,rows)+(rows.length>500?'<div class=\"mu\">Showing first 500; Excel has all.</div>':'');$('#ld').showModal()}
+ $('#lb').innerHTML=tbl(head,rows)+(rows.length>500?'<div class=\"mu\">Showing first 500; Excel has all.</div>':'')+'<details style=\"margin-top:12px\"><summary style=\"cursor:pointer;font-weight:700\">Show zone / workshop summary</summary>'+sm('z','Zone wise pendency')+sm('w','Workshop wise pendency')+'</details>';$('#ld').showModal()}
 function wsOf(c){const rows=(S.pr&&S.pr.rows)||[];if(WKS!==S.pr||!WKM){WKS=S.pr;WKM=new Map();for(const r of rows){const w=wkn(r.wp);if(!w)continue;for(const k of cands(r.k))if(!WKM.has(k))WKM.set(k,w)}}return WKM.get(c.k)||''}
 const stat=c=>(/CLOS|RESOLV/.test(c.s)?'CLOSED':'PENDING')+(/BEYOND/.test(c.s)?' BEYOND':/WITHIN/.test(c.s)?' WITHIN':'');
 const crow=(c,cl)=>{const e=(PRMAP())[c.k];return Object.assign([num1912(c),zn(c.z),c.c,c.dv||'',c.ss||'',c.ad||'',fdt(c.reg),stat(c),e?String(e[0]):'',c.rm||'',c.st||(c.nsf?'No Supply':'Distribution Transformer'),wsOf(c),(cl||isCl(c))?(c.cm||''):''],{id:idOf(c)})};
@@ -1701,6 +1724,23 @@ const mk=d=>{if(!d.querySelector(':scope>.xcl')){const b=document.createElement(
 const wire=d=>{if(d.__xw)return;d.__xw=1;mk(d);let t=0;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(()=>mk(d),30)}).observe(d,{childList:true,subtree:true})};
 const all=()=>document.querySelectorAll('dialog').forEach(wire);all();new MutationObserver(all).observe(document.body,{childList:true});
 }catch(e){console.error('xcl',e)}})();
+
+/* v43: fit a printout into N A4-landscape pages by shrinking (zoom), measured in a hidden copy of the print layout */
+window.prFit=function(p,n){try{
+ const cell=p.querySelector('.pgb');if(!cell)return;
+ const inner=cell.innerHTML;
+ const css=[...document.querySelectorAll('style')].map(s=>s.textContent).join('\n').replace(/@media\s+screen/g,'@media not all and (min-width:0)').replace(/@media\s+print/g,'@media all');
+ const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;left:-20000px;top:0;width:1123px;height:900px;border:0;visibility:hidden';document.body.appendChild(f);
+ const d=f.contentDocument;d.open();d.write('<!doctype html><html><head><meta charset="utf-8"><style>'+css+'</style></head><body class="'+document.body.className.replace(/\bpax\b/g,'')+' pax"><div id="pa">'+p.innerHTML.replace(cell.innerHTML,()=>'<div class="pzw">'+inner+'</div>')+'</div></body></html>');d.close();
+ const c=d.querySelector('.pgb'),w=d.querySelector('.pzw');
+ const cap=n*(210-20)*96/25.4*0.95;let z=1;
+ const meas=()=>{w.style.zoom=z;return c.getBoundingClientRect().height};
+ let h=meas(),i=0;
+ while(h>cap&&i++<8&&z>0.35){z=Math.max(0.35,z*Math.min(0.98,cap/h));h=meas()}
+ f.remove();
+ cell.innerHTML='<div class="pzw" style="'+(z<1?'zoom:'+z.toFixed(3):'')+'">'+inner+'</div>';
+ window.PRFIT={z:z,h:h,cap:cap}
+}catch(e){console.error('prFit',e)}};
 
 </script>
 <script>
