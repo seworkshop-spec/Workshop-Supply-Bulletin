@@ -478,7 +478,7 @@ const TFBD=/TF\s*BD|T\/F\s*B\/?D|JAL\s*(GA?YA|GA?YI|GA?YE|GAI|GAE)/i;
 const DPCAT=['PR NOT RECEIVED','PR RECEIVED BUT DT YET TO BE ISSUED','DT ISSUED BUT YET TO BE INSTALLED','DT INSTALLED BUT COMPLAINT NOT CLOSED','DT NOT DAMAGE / REPAIRED AT SITE','REPEATED CASE','WRONG REPLACEMENT - INFO BY CONSUMER'];
 var PRMC=null,PRMS=null,PRMT=null;
 function PRMAP(){if(window.NOX)return(S.pr&&S.pr.m)||{};let tf=[];try{tf=getTF()||[]}catch(e){}if(PRMC&&PRMS===S.pr&&PRMT===tf)return PRMC;const m={...((S.pr&&S.pr.m)||{})};
- for(const r of tf){try{if(!r||!r.p||!r.k)continue;const open=!r.id&&!r.rd,pd=+r.pdt||0,dd=pd?d0(pd):0;for(const c of(cands(String(r.k))||[])){if(!m[c])m[c]=[r.p,dd,open?1:0,open?pd:0]}}catch(e){}}
+ for(const r of tf){try{if(!r||!r.p||!r.k)continue;const open=!r.id&&!r.rd,pd=+r.pdt||0,dd=pd?d0(pd):0;for(const c of(cands(String(r.k))||[])){if(!m[c])m[c]=[r.p,dd,open?1:0,open?pd:0];else if(!open&&m[c][2]){const a1=String(m[c][0]).replace(/\D/g,'').replace(/^0+/,''),b1=String(r.p).replace(/\D/g,'').replace(/^0+/,'');if(a1&&a1===b1){m[c]=m[c].slice();m[c][2]=0;m[c][3]=0}}}}catch(e){}}
  PRMS=S.pr;PRMT=tf;return PRMC=m}
 var DPXC=null,DPXK='';
 function DPX(){if(window.NOX)return new Map();try{const ov=localStorage.getItem('dt_dp_x')||'',B=dpBuild();if(DPXC&&DPXC.b===B&&DPXK===ov)return DPXC.m;const o=LS.get('dt_dp_x',{}),m=new Map();for(const x of B){const f=o[x.key],p=String(o['pr|'+x.key]||'').trim();m.set(x.key,f&&DPCAT.includes(f)?f:p?dpCat({...x,pn:p,found:true,pov:1,wrr:0,rep:x.wrr?'':x.rep}):x.auto)}DPXC={b:B,m};DPXK=ov;return m}catch(e){return new Map()}}
@@ -564,7 +564,7 @@ function calc(rec,T,actual,D,zf,ext){const pr=PRMAP(),b=new Date(D+'T00:00:00').
   bey?a.pb++:a.pw++;st.open++;if(bey)st.pb++;const e=PE(c);
   if(e&&e[1]<=lim)it.f.push('prg');else{const f0=dx.get(idOf(c));if(f0===DPCAT[4]){it.f.push('rsd');a.rsd++}else if(f0===DPCAT[5]){it.f.push('rpt');a.rpt++}else if(f0===DPCAT[6]){it.f.push('rsd');a.rsd++}else it.f.push('prp')}if(e&&e[1]<=lim){if(e[2]){it.f.push('opr');if(e[3]&&(isFinite(T)?T:Date.now())-e[3]>=DAY)it.f.push('o24')}a.tf++;a.prg++;st.tf++;if(e[2]){a.opr++;st.opr++;if(e[3]&&(isFinite(T)?T:Date.now())-e[3]>=DAY)a.o24++}}}
  for(const z in A)for(const d in A[z]){const a=A[z][d];if(a.prev+a.reg<a.prg)for(const q of (NSQ[z+'|'+d]||[]).slice().sort((x,y)=>x.c.reg-y.c.reg).slice(0,a.prg-a.prev-a.reg)){/* PR pending would be minus: bring No Supply complaints having PR into Registered / Previous days pending */
-  const c=q.c;q.pv?a.prev++:a.reg++;L.push({c,z,d,f:[q.pv?'prev':'reg','total']})}
+  const c=q.c,by2=bf(c,q.closed),f2=[q.pv?'prev':'reg','total'];q.pv?a.prev++:a.reg++;st.tot++;if(q.closed){by2?a.cb++:a.cw++;f2.push(by2?'cb':'cw')}else{by2?a.pb++:a.pw++;f2.push(by2?'pb':'pw','open');st.open++;if(by2)st.pb++}L.push({c,z,d,f:f2})}
  a.tf=a.prg;a.prp=Math.max(0,a.prev+a.reg-a.prg-a.rsd-a.rpt)}st.prp=0;for(const z in A)for(const d in A[z])st.prp+=A[z][d].prp;
  return{A,st,L}}
 const okey=()=>'dt_o_'+S.day+'_'+S.sel;
@@ -693,7 +693,7 @@ const SB=!!(SB_URL&&SB_KEY);
 function sbBase(u){u=u.trim();const d=u.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);if(d)return'https://'+d[1]+'.supabase.co';const m=u.match(/[a-z0-9-]+\.supabase\.co/i);return m?'https://'+m[0]:u.replace(/\/+$/,'')}
 const DEF_URL='https://script.google.com/macros/s/AKfycbwoGiqvZDDXjOHXt5xTsj-V-WST3ebSThRQt4y_Fk4nEyWtUiqlKR6vvw7maHer4qy1/exec';
 const SY={url:SB?sbBase(SB_URL):DEF_URL,ts:LS.get(SB?'dt_ts_sb':'dt_ts',{}),q:{},timer:null,busy:false,iv:null},_set=LS.set,SK=k=>/^dt_(days$|r_|pr$|o_|pd_|po_|x_|cap$|fix$|mpr$|tf$|dp_x$|dp_cap$|tfsrc$|pw$|users$|purged$|fb)/.test(k);
-const VER='v37-addr',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const VER='v38-prmatch',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 function mark(k){if(SK(k)&&SY.url){SY.ts[k]=Date.now();_set(SB?'dt_ts_sb':'dt_ts',SY.ts);SY.q[k]=1;clearTimeout(SY.timer);SY.timer=setTimeout(push,1200);ind('Saving…')}}
 LS.set=(k,v)=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;const ok=_set(k,v);mark(k);return ok};
 LS.del=k=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;try{localStorage.removeItem(k)}catch(e){}mark(k)};
