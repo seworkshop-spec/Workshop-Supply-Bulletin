@@ -721,7 +721,7 @@ const SB=!!(SB_URL&&SB_KEY);
 function sbBase(u){u=u.trim();const d=u.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);if(d)return'https://'+d[1]+'.supabase.co';const m=u.match(/[a-z0-9-]+\.supabase\.co/i);return m?'https://'+m[0]:u.replace(/\/+$/,'')}
 const DEF_URL='https://script.google.com/macros/s/AKfycbwoGiqvZDDXjOHXt5xTsj-V-WST3ebSThRQt4y_Fk4nEyWtUiqlKR6vvw7maHer4qy1/exec';
 const SY={url:SB?sbBase(SB_URL):DEF_URL,ts:LS.get(SB?'dt_ts_sb':'dt_ts',{}),q:{},timer:null,busy:false,iv:null},_set=LS.set,SK=k=>/^dt_(days$|r_|rp_|pr$|o_|pd_|po_|x_|cap$|fix$|mpr$|tf$|dp_x$|dp_cap$|tfsrc$|tfhide$|pw$|users$|purged$|fb)/.test(k);
-const VER='v51-print',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const VER='v52-page1',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 function mark(k){if(SK(k)&&SY.url){SY.ts[k]=Date.now();_set(SB?'dt_ts_sb':'dt_ts',SY.ts);SY.q[k]=1;if(SY.fc)delete SY.fc[k];if(SY.big)delete SY.big[k];clearTimeout(SY.timer);SY.timer=setTimeout(push,1200);ind('Saving…')}}
 LS.set=(k,v)=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;const ok=_set(k,v);mark(k);return ok};
 LS.del=k=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;try{localStorage.removeItem(k)}catch(e){}mark(k)};
@@ -2271,7 +2271,7 @@ function readFile(file){
   GC={};ME=null;
   if(!out.length)return toast(errs[0]||'This does not look like the repair and DTC file (no "Name of Workshop" table found)');
   out.sort((a,b)=>a.rep<b.rep?-1:1);const last=out[out.length-1];
-  const ef=last.ing||last.rep;ST.from=ST.to=ef;ST.auto=false;const mg=$('#rdmsg');if(mg)mg.textContent=dmyk(last.rep)+' report uploaded';
+  const ef=last.ing||last.rep;ST.from=ST.to=ef;ST.auto=false;
   toast(dmyk(last.rep)+' report uploaded. Shown under '+dmyk(ef)+'. '+last.w.length+' workshops, '+last.nd+' divisions'+(last.bad?'. Note: '+last.bad+' division total(s) in the file differ from the workshop sum':'. Division totals match')+(errs.length?'. '+errs[0]:''));
   if(d.open)draw();try{render()}catch(e){}
  }catch(e){console.error(e);toast('Could not read the file: '+e.message)}};
@@ -2308,10 +2308,10 @@ d.innerHTML='<div class="row" style="margin:0 0 6px"><h3 style="margin:0;flex:1"
 document.body.appendChild(d);
 const sty=document.createElement('style');sty.textContent=`
 #rdd{padding:10px}#rdd main#rdb{margin:0!important;padding:0!important;max-width:none!important;display:block;min-height:0;width:auto!important;background:transparent}#rdd .rdfl{display:flex;gap:8px 12px;flex-wrap:wrap;align-items:flex-end;margin:0 0 10px}#rdd .rdfl label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;text-transform:uppercase;color:var(--m-mu,#8a5a3c)}
-#rdd .rdbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;width:100%}#rdd .rdbar label{font-weight:700;margin:0 2px}#rdd .dbx{position:relative;display:inline-flex;align-items:center}#rdd .rdtx{width:112px!important;min-width:0!important;text-align:center;cursor:pointer}#rdd .rdic{padding:5px 8px}#rdd .rdhid{position:absolute;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}#rdd .rdsh{background:var(--m-tt,#c2410c);color:#fff;font-weight:700}#pa .rdpg+.rdpg{break-before:page;page-break-before:always}#pa .rdpg table{font-size:13px}#pa .rdpg td,#pa .rdpg th{padding:1px 5px;line-height:1.15}#pa .rdpg .card{padding:4px 0;margin:0}#pa .rdpg h2{margin:0 0 4px}#rdd .rdfl select,#rdd .rdfl input{height:36px;font-size:14px;min-width:120px;max-width:260px;box-sizing:border-box}
+#rdd .rdbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;width:100%}#rdd .rdbar label{font-weight:700;margin:0 2px}#rdd .dbx{position:relative;display:inline-flex;align-items:center}#rdd .rdtx{width:112px!important;min-width:0!important;text-align:center;cursor:pointer}#rdd .rdic{padding:5px 8px}#rdd .rdhid{position:absolute;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}#rdd .rdsh{background:var(--m-tt,#c2410c);color:#fff;font-weight:700}#pa .rdpg+.rdpg{break-before:page;page-break-before:always}#pa .rdpg table{font-size:13px}#pa .rdpg td,#pa .rdpg th{padding:1px 5px;line-height:1.15}#pa .rdpg .card{padding:4px 0;margin:0}#pa .rdpg h2{margin:0 0 4px}#pa .rdpg:first-child td,#pa .rdpg:first-child th{padding:4px 6px}#rdd .rdfl select,#rdd .rdfl input{height:36px;font-size:14px;min-width:120px;max-width:260px;box-sizing:border-box}
 #rdd .rdnote{font-size:12.5px;margin:0 0 8px}#rdd .sc{overflow:auto;max-width:100%}#rdd .rdx2{background:var(--m-zt,#CDE9DB)}
 #rdd details.card>summary{cursor:pointer;font-size:17px;font-weight:700;padding:2px 0}#rdd details.card>summary small{font-weight:400;font-size:12px;opacity:.8}
-@media(max-width:700px){#rdd{width:100vw!important;max-width:100vw!important;overflow-x:hidden}#rdd *{box-sizing:border-box}#rdd .rdfl label{flex:1 1 130px}#pa .rdpg+.rdpg{break-before:page;page-break-before:always}#pa .rdpg table{font-size:13px}#pa .rdpg td,#pa .rdpg th{padding:1px 5px;line-height:1.15}#pa .rdpg .card{padding:4px 0;margin:0}#pa .rdpg h2{margin:0 0 4px}#rdd .rdfl select,#rdd .rdfl input{max-width:100%;width:100%}#rdd table{font-size:11px}}`;
+@media(max-width:700px){#rdd{width:100vw!important;max-width:100vw!important;overflow-x:hidden}#rdd *{box-sizing:border-box}#rdd .rdfl label{flex:1 1 130px}#pa .rdpg+.rdpg{break-before:page;page-break-before:always}#pa .rdpg table{font-size:13px}#pa .rdpg td,#pa .rdpg th{padding:1px 5px;line-height:1.15}#pa .rdpg .card{padding:4px 0;margin:0}#pa .rdpg h2{margin:0 0 4px}#pa .rdpg:first-child td,#pa .rdpg:first-child th{padding:4px 6px}#rdd .rdfl select,#rdd .rdfl input{max-width:100%;width:100%}#rdd table{font-size:11px}}`;
 document.head.appendChild(sty);
 function wsNames(Dy){const s=[];if(!ST.div)return s;for(const x of order(Dy,2))if(x[0]===ST.div)s.push(x[1]);return s}
 function draw(){
@@ -2319,10 +2319,11 @@ function draw(){
  const fl=$('#rdfl');
  const dvs=[];{const s=new Set();for(const k of all){const r=get(k);for(const w of r.w)s.add(w[1])}dvs.push(...s)}
  if(ST.div&&!dvs.includes(ST.div)){ST.div='';ST.wk=''}
- const dopt=['<option value="">All workshop divisions</option>'].concat(dvs.map(v=>'<option value="'+E(v)+'"'+(v===ST.div?' selected':'')+'>'+E(v)+'</option>')).join('');
+ const dopt=['<option value="">PUVVNL</option>'].concat(dvs.map(v=>'<option value="'+E(v)+'"'+(v===ST.div?' selected':'')+'>'+E(v)+'</option>')).join('');
  let wopt='';if(ST.div&&Dy.length){const names=wsNames(Dy);if(ST.wk&&!names.includes(ST.wk))ST.wk='';wopt='<label>Workshop<select id="rdw"><option value="">All workshops</option>'+names.map(n=>'<option value="'+E(n)+'"'+(n===ST.wk?' selected':'')+'>'+E(n)+'</option>').join('')+'</select></label>'}
  const shownF=Dy.length?Dy[0]:ST.from,shownT=Dy.length?Dy[Dy.length-1]:ST.to;
  ST.cur=shownT;
+ {const ks=keys(),mg=$('#rdmsg');if(mg){if(ks.length){const m=emap()[ks[ks.length-1]];mg.textContent='Uploaded up to '+dmyk(m.k)+' report'}else mg.textContent=''}}
  const dm=k=>k?k.split('-').reverse().join('.'):'';
  const dbx=(id,k)=>'<span class="dbx"><input id="'+id+'" class="rdtx" readonly placeholder="dd.mm.yyyy" data-p="'+id+'" value="'+dm(k)+'"><button type="button" class="rdic" data-p="'+id+'" title="Open calendar">📅</button><input type="date" id="'+id+'h" class="rdhid" tabindex="-1" aria-hidden="true" value="'+(k||'')+'"></span>';
  ST.pf=shownF;ST.pt=shownT;
@@ -2333,7 +2334,7 @@ function draw(){
  const f=scopeF(),T=total(Dy,f),multi=Dy.length>1;
  const rng=multi?dmyk(Dy[0])+' to '+dmyk(Dy[Dy.length-1])+' ('+Dy.length+' days)':dmyk(Dy[0]);
  const last=get(Dy[Dy.length-1]);
- const title=ST.wk?ST.wk+' ('+ST.div+')':(ST.div||'All workshop divisions');
+ const title=ST.wk?ST.wk+' ('+ST.div+')':(ST.div||'PUVVNL');
  const tl=multi?' (selected dates)':' today';
  let h=multi?'<div class="mu rdnote">Today columns are added over the dates; capacity and progressive are as on '+dmyk(Dy[Dy.length-1])+'.</div>':'';
  h+='<div class="card"><h2>'+E(title)+'<span>'+E(rng)+'</span></h2><div class="kp">'+K('Repairing capacity',T[0])+K('Repairing'+tl,T[1])+K('DTC'+tl,T[2])+K('Difference'+tl,T[3])+K('Repairing progressive',T[4])+K('DTC progressive',T[5])+K('Difference progressive',T[6])+'</div></div>';
@@ -2343,7 +2344,7 @@ function draw(){
  else h+='<div class="card"><h2>'+E(ST.wk)+'<span>'+E(ST.div)+'</span></h2>'+TBL(HEAD('Name of workshop')+ROW(1,ST.wk,T))+'</div>';
  if(multi)h+='<div class="card"><h2>Date wise<span>'+E(title)+'</span></h2>'+dateTable(Dy,f)+'</div>';
  b.innerHTML=h;b.querySelectorAll('th.rdx2').forEach(x=>{const n=x.nextElementSibling&&getComputedStyle(x.nextElementSibling);if(n){x.style.background=n.backgroundColor;x.style.color=n.color}})}
-function open(){{const mg=$('#rdmsg');if(mg)mg.textContent=''}if(window.V27&&!V27.can('rep'))return toast('No right to view this report');ST.auto=true;ST.from=ST.to=todayK();ST.div='';ST.wk='';if(!d.open)d.showModal();draw()}
+function open(){if(window.V27&&!V27.can('rep'))return toast('No right to view this report');ST.auto=true;ST.from=ST.to=todayK();ST.div='';ST.wk='';if(!d.open)d.showModal();draw()}
 d.addEventListener('click',e=>{const t=e.target;
  if(t.id==='rdx'){d.close();return}
  if(t.id==='rdup'){$('#rdfi').value='';$('#rdfi').click();return}
@@ -2376,7 +2377,7 @@ function rdFit(p){try{
  const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;left:-20000px;top:0;width:1123px;height:900px;border:0;visibility:hidden';document.body.appendChild(f);
  const dc=f.contentDocument;dc.open();dc.write('<!doctype html><html><head><meta charset="utf-8"><style>'+css+'</style></head><body class="'+document.body.className.replace(/\bpax\b/g,'')+' pax"><div id="pa">'+p.innerHTML+'</div></body></html>');dc.close();
  const cap=(210-20)*96/25.4*0.93,Z=[];
- dc.querySelectorAll('.rdpg').forEach(pg=>{const w=pg.querySelector('.pzw');let z=1;for(let i=0;i<6;i++){w.style.zoom=z;const h=pg.getBoundingClientRect().height;if(Math.abs(h-cap)/cap<0.02&&h<=cap)break;z=Math.min(1.35,Math.max(0.35,z*cap/h*(h>cap?0.99:1)))}Z.push(z)});
+ dc.querySelectorAll('.rdpg').forEach(pg=>{const w=pg.querySelector('.pzw');let z=1;for(let i=0;i<6;i++){w.style.zoom=z;const h=pg.getBoundingClientRect().height;if(Math.abs(h-cap)/cap<0.02&&h<=cap)break;z=Math.min(2.2,Math.max(0.35,z*cap/h*(h>cap?0.99:1)))}Z.push(z)});
  f.remove();
  p.querySelectorAll('.rdpg .pzw').forEach((w,i)=>{w.style.zoom=(Z[i]||1).toFixed(3)});
  window.PRFIT={z:Z}
