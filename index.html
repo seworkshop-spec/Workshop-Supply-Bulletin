@@ -721,7 +721,7 @@ const SB=!!(SB_URL&&SB_KEY);
 function sbBase(u){u=u.trim();const d=u.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);if(d)return'https://'+d[1]+'.supabase.co';const m=u.match(/[a-z0-9-]+\.supabase\.co/i);return m?'https://'+m[0]:u.replace(/\/+$/,'')}
 const DEF_URL='https://script.google.com/macros/s/AKfycbwoGiqvZDDXjOHXt5xTsj-V-WST3ebSThRQt4y_Fk4nEyWtUiqlKR6vvw7maHer4qy1/exec';
 const SY={url:SB?sbBase(SB_URL):DEF_URL,ts:LS.get(SB?'dt_ts_sb':'dt_ts',{}),q:{},timer:null,busy:false,iv:null},_set=LS.set,SK=k=>/^dt_(days$|r_|rp_|pr$|o_|pd_|po_|x_|cap$|fix$|mpr$|tf$|dp_x$|dp_cap$|tfsrc$|tfhide$|pw$|users$|purged$|fb)/.test(k);
-const VER='v59-prp2',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const VER='v60-listsame',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 function mark(k){if(SK(k)&&SY.url){SY.ts[k]=Date.now();_set(SB?'dt_ts_sb':'dt_ts',SY.ts);SY.q[k]=1;if(SY.fc)delete SY.fc[k];if(SY.big)delete SY.big[k];clearTimeout(SY.timer);SY.timer=setTimeout(push,1200);ind('Saving…')}}
 LS.set=(k,v)=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;const ok=_set(k,v);mark(k);return ok};
 LS.del=k=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;try{localStorage.removeItem(k)}catch(e){}mark(k)};
@@ -891,8 +891,13 @@ function prOpenRows(zf,ref,minAge){let tf=[];try{tf=getTF()||[]}catch(e){}const 
  const T=tf.filter(t=>t&&t.p&&t.k&&!t.id&&!t.rd&&!have.has(full(t.p))).map(t=>{let c=null;for(const k of(cands(String(t.k))||[]))if(mp.has(k)){c=mp.get(k);break}return{i:t.p,k:t.k,d:+t.pdt||0,dv:t.dv||'',ss:t.ss||'',wp:t.wk||'',z:c?c.z:'',cr:'',o:1}});
  return E.concat(T).filter(r=>(!zf||zn(r.z||'')===zf)&&(!minAge||(r.d&&d0(ref)-d0(r.d)>=2*DAY))).sort((a,b)=>(a.d||1e15)-(b.d||1e15))}
 function prCmpStatus(ref){const mp=new Map();for(const c of withNS(LAST.rec))mp.set(c.k,c);return r=>{for(const k of cands(r.k)){const c=mp.get(k);if(c)return(/CLOS|RESOLV/.test(c.s)||(c.cl&&c.cl<=ref))?'Closed':'Pending'}return'Not in 1912'}}
+function poRows(po,ref){const pm=PRMAP(),rows=(S.pr&&S.pr.rows)||[],seen=new Set(),out=[];
+ for(const it of LAST.L){if(!it.f.includes(po))continue;const c=it.c;if(seen.has(c.k))continue;seen.add(c.k);const e=pm[c.k];if(!e)continue;
+  const pr=rows.find(r=>String(r.i)===String(e[0]))||{},d=e[3]||pr.d||0,cl=/CLOS|RESOLV/.test(c.s)||!!(c.cl&&c.cl<=ref);
+  out.push({r:{i:e[0],k:c.k,dv:c.dv||pr.dv||'',ss:c.ss||pr.ss||'',wp:pr.wp,d,cr:pr.cr||'',z:c.z},s:cl?'Closed':'Pending',z:zn(c.z)||'UNKNOWN',w:wkn(pr.wp)||wsOf(c)||'UNKNOWN',a:!!(d&&d0(ref)-d0(d)>=2*DAY)})}
+ return out.sort((x,y)=>(x.r.d||1e15)-(y.r.d||1e15))}
 function showPRList(title,minAge,po){const ref=LAST.ref24,R=prOpenRows(S.zf,ref,minAge),stf=prCmpStatus(ref);
- const D=R.map(r=>({r,s:stf(r),z:zn(r.z||'')||'UNKNOWN',w:wkn(r.wp)||'UNKNOWN',a:!!(r.d&&d0(ref)-d0(r.d)>=2*DAY)})).filter((()=>{if(!po)return()=>true;const st=new Set(LAST.L.filter(i=>i.f.includes(po)).map(i=>i.c.k)),seen=new Set();return x=>{const k=cands(x.r.k).find(q=>st.has(q));if(!k||seen.has(k))return false;seen.add(k);return true}})());
+ const D=po?poRows(po,ref):R.map(r=>({r,s:stf(r),z:zn(r.z||'')||'UNKNOWN',w:wkn(r.wp)||'UNKNOWN',a:!!(r.d&&d0(ref)-d0(r.d)>=2*DAY)})).filter((()=>{if(!po)return()=>true;const st=new Set(LAST.L.filter(i=>i.f.includes(po)).map(i=>i.c.k)),seen=new Set();return x=>{const k=cands(x.r.k).find(q=>st.has(q));if(!k||seen.has(k))return false;seen.add(k);return true}})());
  const sm=(key,lab)=>{const g=new Map();for(const x of D){const o=g.get(x[key])||[0,0,0,0,0,0];o[0]++;if(x.s==='Pending')o[1]++;else if(x.s==='Closed')o[2]++;else o[3]++;if(x.a){o[4]++;if(x.s==='Pending')o[5]++}g.set(x[key],o)}
   const rows=[...g.entries()].sort((p,q)=>q[1][1]-p[1][1]||q[1][0]-p[1][0]).map(([k,o])=>[k].concat(o)),tot=['TOTAL',0,0,0,0,0,0];rows.forEach(r=>{for(let n=1;n<7;n++)tot[n]+=r[n]});rows.push(tot);
   return'<h4 style=\"margin:10px 0 6px\">'+lab+'</h4>'+tbl([lab.split(' ')[0],'Open PR (gate out open)','Against pending complaints','Against closed complaints','Not in 1912 data','Open 24 hrs or more','24 hrs or more - pending complaints'],rows)};
