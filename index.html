@@ -721,7 +721,7 @@ const SB=!!(SB_URL&&SB_KEY);
 function sbBase(u){u=u.trim();const d=u.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);if(d)return'https://'+d[1]+'.supabase.co';const m=u.match(/[a-z0-9-]+\.supabase\.co/i);return m?'https://'+m[0]:u.replace(/\/+$/,'')}
 const DEF_URL='https://script.google.com/macros/s/AKfycbwoGiqvZDDXjOHXt5xTsj-V-WST3ebSThRQt4y_Fk4nEyWtUiqlKR6vvw7maHer4qy1/exec';
 const SY={url:SB?sbBase(SB_URL):DEF_URL,ts:LS.get(SB?'dt_ts_sb':'dt_ts',{}),q:{},timer:null,busy:false,iv:null},_set=LS.set,SK=k=>/^dt_(days$|r_|pr$|o_|pd_|po_|x_|cap$|fix$|mpr$|tf$|dp_x$|dp_cap$|tfsrc$|tfhide$|pw$|users$|purged$|fb)/.test(k);
-const VER='v47-dtslot',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const VER='v48-pullfix',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 function mark(k){if(SK(k)&&SY.url){SY.ts[k]=Date.now();_set(SB?'dt_ts_sb':'dt_ts',SY.ts);SY.q[k]=1;if(SY.fc)delete SY.fc[k];if(SY.big)delete SY.big[k];clearTimeout(SY.timer);SY.timer=setTimeout(push,1200);ind('Saving…')}}
 LS.set=(k,v)=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;const ok=_set(k,v);mark(k);return ok};
 LS.del=k=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;try{localStorage.removeItem(k)}catch(e){}mark(k)};
@@ -738,7 +738,7 @@ async function pull(force){if(SB)return sbPull(force);if(!SY.url||SY.busy)return
   if(ch){S.days=allDays();S.pr=LS.get('dt_pr',null);render();if($('#vd').open)renderV();DPC=TFC=null;if($('#dpd').open)dpRefresh()}ind(SY.bad?'NOT SAVED to server ('+SY.bad+' waiting): older data is shown on other devices':'Synced '+hhmm())}
  catch(e){ind('Sync error: '+e.message);if(!S.days.length)setTimeout(()=>pull(true),5000)}finally{SY.busy=false}}
 async function sbReq(path,opt={}){const h={apikey:SB_KEY,'Content-Type':'application/json',...(opt.headers||{})};
- const r=await fetch(SY.url+'/rest/v1/dt_kv'+path,{...opt,headers:h});if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.message||('HTTP '+r.status))}return opt.method?null:r.json()}
+ const r=await fetch(SY.url+'/rest/v1/dt_kv'+path,{signal:(window.AbortSignal&&AbortSignal.timeout)?AbortSignal.timeout(90000):undefined,...opt,headers:h});if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.message||('HTTP '+r.status))}return opt.method?null:r.json()}
 async function sbPush(){if(SY.pb)return;const keys=Object.keys(SY.q);if(!keys.length)return;SY.q={};SY.pb=1;SY.fc=SY.fc||{};SY.big=SY.big||{};const bad=[],bigk=[];let msg='',sent=0;
  const PH=LS.get('dt_ph',{}),hs=t=>{let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return t.length+':'+h};
  const items=keys.map(k=>({k,raw:localStorage.getItem(k)})).sort((a,b)=>(a.raw||'').length-(b.raw||'').length);
@@ -752,7 +752,7 @@ async function sbPush(){if(SY.pb)return;const keys=Object.keys(SY.q);if(!keys.le
  if(bad.length){bad.forEach(k=>SY.q[k]=1);ind('NOT SAVED to server ('+bad.length+' waiting, retry in 30 s): '+msg+(bigk.length?' | Too big to save: '+bigk.map(mb).join(', '):''));clearTimeout(SY.rt);SY.rt=setTimeout(sbPush,30000)}
  else if(bigk.length)ind('Report too big to save to server: '+bigk.map(mb).join(', ')+'. All other data is saved. Upload a smaller file or contact the admin.');
  else ind('Saved '+hhmm())}
-async function sbPull(force){if(SY.busy)return;const ae=document.activeElement;if(!force&&ae&&ae.isContentEditable)return;SY.busy=true;
+async function sbPull(force){if(SY.busy){if(Date.now()-(SY.bt||0)>120000)SY.busy=false;else return}SY.bt=Date.now();const ae=document.activeElement;if(!force&&ae&&ae.isContentEditable)return;SY.busy=true;
  try{const ph0=LS.get('dt_ph',{}),meta=await sbReq('?select=k,t'),have=new Set(meta.map(m=>m.k)),need=meta.filter(m=>(m.t>(SY.ts[m.k]||0)||(m.k.startsWith('dt_r_')&&localStorage.getItem(m.k)==null&&m.t!==SY.ts[m.k]))&&!SY.q[m.k]).map(m=>m.k);
   if(need.length){const NB=[];for(let i=0;i<need.length;i+=20)NB.push(need.slice(i,i+20));for(const nb of NB)for(const x of await sbReq('?select=k,v,t&k=in.('+encodeURIComponent(nb.map(k=>'"'+k+'"').join(','))+')')){
     if(x.v===null)localStorage.removeItem(x.k);else _set(x.k,x.k==='dt_pr'?buildPR(x.v.rows):x.v);delete ph0[x.k];SY.ts[x.k]=x.t}}
@@ -1757,6 +1757,10 @@ window.prFit=function(p,n){try{
  cell.innerHTML='<div class="pzw" style="'+(z<1?'zoom:'+z.toFixed(3):'')+'">'+inner+'</div>';
  window.PRFIT={z:z,h:h,cap:cap}
 }catch(e){console.error('prFit',e)}};
+
+/* v48: refresh from the server when the PC wakes up, the window is shown again, or the network returns */
+(function(){let last=0;const go=()=>{const n=Date.now();if(n-last<15000)return;last=n;try{if(typeof pull==='function')pull()}catch(e){}};
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)go()});addEventListener('online',go);addEventListener('focus',go)})();
 
 </script>
 <script>
