@@ -721,7 +721,7 @@ const SB=!!(SB_URL&&SB_KEY);
 function sbBase(u){u=u.trim();const d=u.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);if(d)return'https://'+d[1]+'.supabase.co';const m=u.match(/[a-z0-9-]+\.supabase\.co/i);return m?'https://'+m[0]:u.replace(/\/+$/,'')}
 const DEF_URL='https://script.google.com/macros/s/AKfycbwoGiqvZDDXjOHXt5xTsj-V-WST3ebSThRQt4y_Fk4nEyWtUiqlKR6vvw7maHer4qy1/exec';
 const SY={url:SB?sbBase(SB_URL):DEF_URL,ts:LS.get(SB?'dt_ts_sb':'dt_ts',{}),q:{},timer:null,busy:false,iv:null},_set=LS.set,SK=k=>/^dt_(days$|r_|rp_|pr$|o_|pd_|po_|x_|cap$|fix$|mpr$|tf$|dp_x$|dp_cap$|tfsrc$|tfhide$|pw$|users$|purged$|fb)/.test(k);
-const VER='v50-dtc',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const VER='v51-print',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 function mark(k){if(SK(k)&&SY.url){SY.ts[k]=Date.now();_set(SB?'dt_ts_sb':'dt_ts',SY.ts);SY.q[k]=1;if(SY.fc)delete SY.fc[k];if(SY.big)delete SY.big[k];clearTimeout(SY.timer);SY.timer=setTimeout(push,1200);ind('Saving…')}}
 LS.set=(k,v)=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;const ok=_set(k,v);mark(k);return ok};
 LS.del=k=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;try{localStorage.removeItem(k)}catch(e){}mark(k)};
@@ -1641,7 +1641,7 @@ const can=k=>window.V27.can(k),isAuth=()=>!!(window.V27.me);
 const closeAll=()=>{$$('dialog[open]').forEach(d=>d.close());const t=$('#tp');if(t)t.style.display='none';$('#drw').classList.remove('on')};
 let cur='rep';
 const ACT={rep:()=>{closeAll();scrollTo(0,0)},pen:()=>{closeAll();$('#bdp').click()},ns:()=>{closeAll();$('#bn').click()},wr:()=>{closeAll();$('#bw').click()},cht:()=>{closeAll();window.V27C&&V27C.open()},upl:()=>{closeAll();$('#upm').showModal()},vw:()=>{closeAll();$('#bv').click()},set:()=>{closeAll();openSet()},rdm:()=>{closeAll();if(window.RDM)RDM.open();else toast('Repair module did not load'+(window.__rdErr?': '+window.__rdErr.message:''))},fbk:()=>{closeAll();if(window.FB)FB.open();else toast('Feedback module did not load'+(window.__fbErr?': '+window.__fbErr.message:''))}};
-const NAV=[['rep','report','DT complaint report',()=>can('rep')],['pen','pend','DT pendency',()=>can('pen')],['ns','nosup','DT in no supply',()=>true],['wr','warn','Wrong complaints',()=>true],['cht','chart','Charts & one pager',()=>can('rep')||can('pen')],['upl','upload','Upload data',()=>can('upl')],['fbk','trk','1912 DT Feedback',()=>can('fbk')],['rdm','wrench','Repair & damage',()=>can('rep')],['vw','list','View / edit data',()=>can('edt')],['set','gear','Settings',()=>true]];
+const NAV=[['rep','report','DT complaint report',()=>can('rep')],['pen','pend','DT pendency',()=>can('pen')],['ns','nosup','DT in no supply',()=>true],['wr','warn','Wrong complaints',()=>true],['cht','chart','Charts & one pager',()=>can('rep')||can('pen')],['upl','upload','Upload data',()=>can('upl')],['fbk','trk','1912 DT Feedback',()=>can('fbk')],['rdm','wrench','Repair & DTC',()=>can('rep')],['vw','list','View / edit data',()=>can('edt')],['set','gear','Settings',()=>true]];
 const BOT=['rep','wr','ns','upl','vw','fbk','rdm','pen','set'],BL={rep:'Report',wr:'Wrong',ns:'No supply',upl:'Upload',vw:'Data',fbk:'Feedback',rdm:'Repair',pen:'Pendency',set:'Settings'};
 function paint(){
  const sb=$('#sbar'),me=window.V27.me;
@@ -2220,17 +2220,21 @@ window.FB={open,build:()=>(inv(),build()),state:FB,onePager:()=>{inv();onePager(
 
 </script>
 <script>
-/* ---- v49: Repair & damage tab (daily repair / replacement file) ---- */
+/* ---- v49: Repair & DTC tab (daily repair / replacement file) ---- */
 (function(){try{
 const $=s=>document.querySelector(s);
 const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const KEY='dt_rp_',todayK=()=>ds(Date.now()),dmyk=k=>k?k.split('-').reverse().join('.'):'';
 /* stored per report date: {t,f,ing,w:[[name,division,cap,todayRepair,todayReplace,todayDiff,progRepair,progReplace,progDiff],...]} */
-const keys=()=>{const a=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(KEY)&&/^\d{4}-\d{2}-\d{2}$/.test(k.slice(KEY.length)))a.push(k.slice(KEY.length))}return a.sort()};
-let GC={};const get=d=>GC[d]||(GC[d]=LS.get(KEY+d,null));
+const rawKeys=()=>{const a=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(KEY)&&/^\d{4}-\d{2}-\d{2}$/.test(k.slice(KEY.length)))a.push(k.slice(KEY.length))}return a};
+/* a file is shown under its REPORTING date (the day it is uploaded / used), falling back to its report date */
+let ME=null,MT=0;
+const emap=()=>{const n=Date.now();if(ME&&n-MT<1500)return ME;const m={};for(const k of rawKeys()){const r=LS.get(KEY+k,null);if(!r||!r.w)continue;const e=/^\d{4}-\d{2}-\d{2}$/.test(r.ing||'')?r.ing:k;if(!m[e]||(r.t||0)>m[e].t)m[e]={k,t:r.t||0}}ME=m;MT=n;return m};
+const keys=()=>Object.keys(emap()).sort();
+let GC={};const get=d=>GC[d]||(GC[d]=(()=>{const m=emap()[d];return m?LS.get(KEY+m.k,null):null})());
 /* used by the main dashboard */
-window.RPG=(day,z)=>{const r=LS.get(KEY+day,null);if(!r||!r.w)return null;let s=0,n=0;for(const w of r.w)if(!z||w[1]===z){s+=w[3];n++}return n?s:null};
-window.RPCAP=(z,day)=>{const ks=keys().filter(k=>k<=day);if(!ks.length)return null;const r=LS.get(KEY+ks[ks.length-1],null);if(!r||!r.w)return null;let s=0,n=0;for(const w of r.w)if(!z||w[1]===z){s+=w[2];n++}return n?s:null};
+window.RPG=(day,z)=>{const m=emap()[day];const r=m&&LS.get(KEY+m.k,null);if(!r||!r.w)return null;let s=0,n=0;for(const w of r.w)if(!z||w[1]===z){s+=w[3];n++}return n?s:null};
+window.RPCAP=(z,day)=>{const ks=keys().filter(k=>k<=day);if(!ks.length)return null;const r=LS.get(KEY+emap()[ks[ks.length-1]].k,null);if(!r||!r.w)return null;let s=0,n=0;for(const w of r.w)if(!z||w[1]===z){s+=w[2];n++}return n?s:null};
 
 /* ---------- read the Excel file ---------- */
 const pd=s=>{const m=String(s).match(/(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{2,4})/);if(!m)return null;const y=m[3].length===2?'20'+m[3]:m[3];return y+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')};
@@ -2264,11 +2268,11 @@ function readFile(file){
   const wb=XLSX.read(fr.result,{type:'array'});const out=[],errs=[];
   for(const sn of wb.SheetNames){const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null});const p=parseSheet(rows,sn);if(!p)continue;if(p.err){errs.push(p.err);continue}
    if(!LS.set(KEY+p.rep,{t:Date.now(),f:file.name,ing:p.ing||'',w:p.w}))throw new Error('Could not save (storage full)');out.push(p)}
-  GC={};
+  GC={};ME=null;
   if(!out.length)return toast(errs[0]||'This does not look like the repair and DTC file (no "Name of Workshop" table found)');
   out.sort((a,b)=>a.rep<b.rep?-1:1);const last=out[out.length-1];
-  ST.from=ST.to=last.rep;ST.auto=false;
-  toast('Repair file saved: report date '+dmyk(last.rep)+', '+last.w.length+' workshops, '+last.nd+' divisions'+(last.bad?'. Note: '+last.bad+' division total(s) in the file differ from the workshop sum':'. Division totals match')+(errs.length?'. '+errs[0]:''));
+  const ef=last.ing||last.rep;ST.from=ST.to=ef;ST.auto=false;const mg=$('#rdmsg');if(mg)mg.textContent=dmyk(last.rep)+' report uploaded';
+  toast(dmyk(last.rep)+' report uploaded. Shown under '+dmyk(ef)+'. '+last.w.length+' workshops, '+last.nd+' divisions'+(last.bad?'. Note: '+last.bad+' division total(s) in the file differ from the workshop sum':'. Division totals match')+(errs.length?'. '+errs[0]:''));
   if(d.open)draw();try{render()}catch(e){}
  }catch(e){console.error(e);toast('Could not read the file: '+e.message)}};
  fr.readAsArrayBuffer(file)}
@@ -2280,7 +2284,7 @@ function total(Dy,f){const last=get(Dy[Dy.length-1]);const t=sumW(last.w.filter(
 const ST={from:todayK(),to:todayK(),div:'',wk:'',auto:true,note:''};
 function rangeDays(){const all=keys();let f=ST.from,t=ST.to;if(f>t){const x=f;f=t;t=x}ST.note='';
  let Dy=all.filter(k=>k>=f&&k<=t);
- if(!Dy.length&&ST.auto&&all.length){const pre=all.filter(k=>k<=t);const L=pre.length?pre[pre.length-1]:all[all.length-1];Dy=[L];ST.note='No repair file for '+dmyk(t)+'. Showing the latest available date.'}
+ if(!Dy.length&&ST.auto&&all.length){const pre=all.filter(k=>k<=t);const L=pre.length?pre[pre.length-1]:all[all.length-1];Dy=[L];ST.note=''}
  return{Dy,all}}
 function order(Dy,idx){const seen=[],s=new Set();for(let i=Dy.length-1;i>=0;i--){const r=get(Dy[i]);for(const w of r.w){const k=idx===1?w[1]:w[1]+'|'+w[0];if(!s.has(k)){s.add(k);seen.push(idx===1?w[1]:[w[1],w[0]])}}}return seen}
 
@@ -2300,14 +2304,14 @@ const K=(l,v)=>'<div class="k"><span>'+l+'</span><b>'+v+'</b></div>';
 
 /* ---------- dialog ---------- */
 const d=document.createElement('dialog');d.id='rdd';d.className='v27d';d.style.cssText='width:98vw;max-width:98vw;height:96vh;max-height:96vh';
-d.innerHTML='<div class="row" style="margin:0 0 6px"><h3 style="margin:0;flex:1">Repair &amp; damage</h3><button id="rdup">Upload repair file</button><button id="rdxl">Excel</button><button id="rdpr">Print</button><button id="rdx">Close</button></div><div class="rdfl" id="rdfl"></div><main id="rdb"></main><input type="file" id="rdfi" accept=".xlsx,.xls" hidden>';
+d.innerHTML='<div class="row" style="margin:0 0 6px"><h3 style="margin:0;flex:1">Repair &amp; DTC</h3><span id="rdmsg" style="font-weight:700;color:#1a7f37;margin-right:10px"></span><button id="rdup">Upload repair file</button><button id="rdxl">Excel</button><button id="rdpr">Print</button><button id="rdx">Close</button></div><div class="rdfl" id="rdfl"></div><main id="rdb"></main><input type="file" id="rdfi" accept=".xlsx,.xls" hidden>';
 document.body.appendChild(d);
 const sty=document.createElement('style');sty.textContent=`
 #rdd{padding:10px}#rdd main#rdb{margin:0!important;padding:0!important;max-width:none!important;display:block;min-height:0;width:auto!important;background:transparent}#rdd .rdfl{display:flex;gap:8px 12px;flex-wrap:wrap;align-items:flex-end;margin:0 0 10px}#rdd .rdfl label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;text-transform:uppercase;color:var(--m-mu,#8a5a3c)}
-#rdd .rdbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;width:100%}#rdd .rdbar label{font-weight:700;margin:0 2px}#rdd .dbx{position:relative;display:inline-flex;align-items:center}#rdd .rdtx{width:112px!important;min-width:0!important;text-align:center;cursor:pointer}#rdd .rdic{padding:5px 8px}#rdd .rdhid{position:absolute;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}#rdd .rdsh{background:var(--m-tt,#c2410c);color:#fff;font-weight:700}#rdd .rdfl select,#rdd .rdfl input{height:36px;font-size:14px;min-width:120px;max-width:260px;box-sizing:border-box}
+#rdd .rdbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;width:100%}#rdd .rdbar label{font-weight:700;margin:0 2px}#rdd .dbx{position:relative;display:inline-flex;align-items:center}#rdd .rdtx{width:112px!important;min-width:0!important;text-align:center;cursor:pointer}#rdd .rdic{padding:5px 8px}#rdd .rdhid{position:absolute;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}#rdd .rdsh{background:var(--m-tt,#c2410c);color:#fff;font-weight:700}#pa .rdpg+.rdpg{break-before:page;page-break-before:always}#pa .rdpg table{font-size:13px}#pa .rdpg td,#pa .rdpg th{padding:1px 5px;line-height:1.15}#pa .rdpg .card{padding:4px 0;margin:0}#pa .rdpg h2{margin:0 0 4px}#rdd .rdfl select,#rdd .rdfl input{height:36px;font-size:14px;min-width:120px;max-width:260px;box-sizing:border-box}
 #rdd .rdnote{font-size:12.5px;margin:0 0 8px}#rdd .sc{overflow:auto;max-width:100%}#rdd .rdx2{background:var(--m-zt,#CDE9DB)}
 #rdd details.card>summary{cursor:pointer;font-size:17px;font-weight:700;padding:2px 0}#rdd details.card>summary small{font-weight:400;font-size:12px;opacity:.8}
-@media(max-width:700px){#rdd{width:100vw!important;max-width:100vw!important;overflow-x:hidden}#rdd *{box-sizing:border-box}#rdd .rdfl label{flex:1 1 130px}#rdd .rdfl select,#rdd .rdfl input{max-width:100%;width:100%}#rdd table{font-size:11px}}`;
+@media(max-width:700px){#rdd{width:100vw!important;max-width:100vw!important;overflow-x:hidden}#rdd *{box-sizing:border-box}#rdd .rdfl label{flex:1 1 130px}#pa .rdpg+.rdpg{break-before:page;page-break-before:always}#pa .rdpg table{font-size:13px}#pa .rdpg td,#pa .rdpg th{padding:1px 5px;line-height:1.15}#pa .rdpg .card{padding:4px 0;margin:0}#pa .rdpg h2{margin:0 0 4px}#rdd .rdfl select,#rdd .rdfl input{max-width:100%;width:100%}#rdd table{font-size:11px}}`;
 document.head.appendChild(sty);
 function wsNames(Dy){const s=[];if(!ST.div)return s;for(const x of order(Dy,2))if(x[0]===ST.div)s.push(x[1]);return s}
 function draw(){
@@ -2331,7 +2335,7 @@ function draw(){
  const last=get(Dy[Dy.length-1]);
  const title=ST.wk?ST.wk+' ('+ST.div+')':(ST.div||'All workshop divisions');
  const tl=multi?' (selected dates)':' today';
- let h='<div class="mu rdnote">Report date '+E(rng)+(last&&last.ing?' · reporting date '+dmyk(last.ing):'')+(ST.note?' · <b>'+E(ST.note)+'</b>':'')+(multi?' · Today columns are added over the dates; capacity and progressive are as on '+dmyk(Dy[Dy.length-1])+'.':'')+'</div>';
+ let h=multi?'<div class="mu rdnote">Today columns are added over the dates; capacity and progressive are as on '+dmyk(Dy[Dy.length-1])+'.</div>':'';
  h+='<div class="card"><h2>'+E(title)+'<span>'+E(rng)+'</span></h2><div class="kp">'+K('Repairing capacity',T[0])+K('Repairing'+tl,T[1])+K('DTC'+tl,T[2])+K('Difference'+tl,T[3])+K('Repairing progressive',T[4])+K('DTC progressive',T[5])+K('Difference progressive',T[6])+'</div></div>';
  if(!ST.div){h+='<div class="card"><h2>Division wise report<span>PUVVNL</span></h2>'+divTable(Dy)+'</div>'
   +'<details class="card"><summary>Workshop and division wise report <small>tap to open</small></summary><div style="margin-top:10px">'+wsTable(Dy)+'</div></details>'}
@@ -2339,7 +2343,7 @@ function draw(){
  else h+='<div class="card"><h2>'+E(ST.wk)+'<span>'+E(ST.div)+'</span></h2>'+TBL(HEAD('Name of workshop')+ROW(1,ST.wk,T))+'</div>';
  if(multi)h+='<div class="card"><h2>Date wise<span>'+E(title)+'</span></h2>'+dateTable(Dy,f)+'</div>';
  b.innerHTML=h;b.querySelectorAll('th.rdx2').forEach(x=>{const n=x.nextElementSibling&&getComputedStyle(x.nextElementSibling);if(n){x.style.background=n.backgroundColor;x.style.color=n.color}})}
-function open(){if(window.V27&&!V27.can('rep'))return toast('No right to view this report');ST.auto=true;ST.from=ST.to=todayK();ST.div='';ST.wk='';if(!d.open)d.showModal();draw()}
+function open(){{const mg=$('#rdmsg');if(mg)mg.textContent=''}if(window.V27&&!V27.can('rep'))return toast('No right to view this report');ST.auto=true;ST.from=ST.to=todayK();ST.div='';ST.wk='';if(!d.open)d.showModal();draw()}
 d.addEventListener('click',e=>{const t=e.target;
  if(t.id==='rdx'){d.close();return}
  if(t.id==='rdup'){$('#rdfi').value='';$('#rdfi').click();return}
@@ -2358,16 +2362,32 @@ d.addEventListener('change',e=>{const t=e.target;
  if(t.id==='rdw'){ST.wk=t.value;draw();return}});
 function pr(){const{Dy}=rangeDays();if(!Dy.length)return toast('No data to print');
  const p=$('#pa');document.body.classList.remove('pax');
- p.innerHTML=pgWrap('<h2 style="margin:0 0 6px">Repair &amp; damage report</h2>'+$('#rdb').innerHTML.replace(/<details class="card">/,'<details class="card" open>'));
- if(window.prFit)prFit(p,2);document.body.classList.add('pax');
+ const tmp=document.createElement('div');tmp.innerHTML=$('#rdb').innerHTML;
+ const dt=tmp.querySelector('details.card');let tb='';if(dt){const sc=dt.querySelector('.sc');tb=sc?sc.outerHTML:'';dt.remove()}
+ const rng=Dy.length>1?dmyk(Dy[0])+' to '+dmyk(Dy[Dy.length-1]):dmyk(Dy[0]);
+ const hd='<h2 style="margin:0 0 6px">Repair &amp; DTC report <small style="font-weight:600">'+E(rng)+'</small></h2>';
+ let h='<div class="rdpg"><div class="pzw">'+hd+tmp.innerHTML+'</div></div>';
+ if(tb)h+='<div class="rdpg"><div class="pzw">'+hd+'<div class="card"><h2>Workshop and division wise report</h2>'+tb+'</div></div></div>';
+ p.innerHTML=pgWrap(h);rdFit(p);document.body.classList.add('pax');
  const done=()=>{document.body.classList.remove('pax');p.innerHTML='';window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);setTimeout(()=>window.print(),60)}
+/* each page is shrunk / enlarged on its own so that it fills exactly one A4 landscape page */
+function rdFit(p){try{
+ const css=[...document.querySelectorAll('style')].map(x=>x.textContent).join('\n').replace(/@media\s+screen/g,'@media not all and (min-width:0)').replace(/@media\s+print/g,'@media all');
+ const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;left:-20000px;top:0;width:1123px;height:900px;border:0;visibility:hidden';document.body.appendChild(f);
+ const dc=f.contentDocument;dc.open();dc.write('<!doctype html><html><head><meta charset="utf-8"><style>'+css+'</style></head><body class="'+document.body.className.replace(/\bpax\b/g,'')+' pax"><div id="pa">'+p.innerHTML+'</div></body></html>');dc.close();
+ const cap=(210-20)*96/25.4*0.93,Z=[];
+ dc.querySelectorAll('.rdpg').forEach(pg=>{const w=pg.querySelector('.pzw');let z=1;for(let i=0;i<6;i++){w.style.zoom=z;const h=pg.getBoundingClientRect().height;if(Math.abs(h-cap)/cap<0.02&&h<=cap)break;z=Math.min(1.35,Math.max(0.35,z*cap/h*(h>cap?0.99:1)))}Z.push(z)});
+ f.remove();
+ p.querySelectorAll('.rdpg .pzw').forEach((w,i)=>{w.style.zoom=(Z[i]||1).toFixed(3)});
+ window.PRFIT={z:Z}
+}catch(e){console.error('rdFit',e)}}
 
 /* ---------- Excel ---------- */
 async function xl(){const{Dy}=rangeDays();if(!Dy.length)return toast('No data to download');if(typeof ExcelJS==='undefined')return toast('Excel library could not load (check internet)');
  try{const wb=new ExcelJS.Workbook(),B={style:'thin',color:{argb:'FF7F9DB9'}},bd={top:B,left:B,bottom:B,right:B};
   const fill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:'FF'+c}});
   const rng=Dy.length>1?dmyk(Dy[0])+' to '+dmyk(Dy[Dy.length-1]):dmyk(Dy[0]);
-  const sheet=(name,first,lines)=>{const ws=wb.addWorksheet(name);ws.addRow(['Repair & damage report - '+rng]);ws.getRow(1).font={bold:true,size:13};ws.addRow([]);
+  const sheet=(name,first,lines)=>{const ws=wb.addWorksheet(name);ws.addRow(['Repair & DTC report - '+rng]);ws.getRow(1).font={bold:true,size:13};ws.addRow([]);
    const h1=ws.addRow(['Sr. No.',first,'Repairing capacity','Today','','','Progressive','','']),h2=ws.addRow(['','','','Repairing','DTC','Difference','Repairing','DTC','Difference']);
    ws.mergeCells('A3:A4');ws.mergeCells('B3:B4');ws.mergeCells('C3:C4');ws.mergeCells('D3:F3');ws.mergeCells('G3:I3');
    for(const r of[h1,h2])r.eachCell(c=>{c.font={bold:true};c.fill=fill('CDE9DB');c.border=bd;c.alignment={horizontal:'center',vertical:'middle',wrapText:true}});
@@ -2382,7 +2402,7 @@ async function xl(){const{Dy}=rangeDays();if(!Dy.length)return toast('No data to
    sheet('Workshop and division wise','Name of workshop',L2)}
   if(Dy.length>1){const ws=wb.addWorksheet('Date wise');ws.addRow(['Date','Repairing capacity','Repairing','DTC','Difference','Progressive repairing','Progressive DTC','Progressive difference']).eachCell(c=>{c.font={bold:true};c.fill=fill('CDE9DB');c.border=bd});
    for(const k of Dy){const t=sumW(get(k).w.filter(f));ws.addRow([dmyk(k)].concat(t)).eachCell(c=>{c.border=bd})}ws.columns=[{width:14},{width:12},{width:11},{width:12},{width:11},{width:14},{width:16},{width:14}]}
-  const buf=await wb.xlsx.writeBuffer(),u=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),a=document.createElement('a');a.href=u;a.download='Repair_and_damage_'+Dy[Dy.length-1]+'.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+  const buf=await wb.xlsx.writeBuffer(),u=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),a=document.createElement('a');a.href=u;a.download='Repair_and_DTC_'+Dy[Dy.length-1]+'.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
  catch(e){console.error(e);toast('Excel failed: '+e.message)}}
 window.RDM={open,draw,state:ST,parseSheet,keys};
 }catch(e){window.__rdErr=e;console.error('rd.js',e)}})();
