@@ -580,7 +580,7 @@ function calc(rec,T,actual,D,zf,ext){const pr=PRMAP(),b=new Date(D+'T00:00:00').
   it.f.push(bey?'pb':'pw','open');
   bey?a.pb++:a.pw++;st.open++;if(bey)st.pb++;const e=PE(c);
   if(e&&e[1]<=lim)it.f.push('prg');else{const f0=dx.get(idOf(c));if(f0===DPCAT[4]){it.f.push('rsd');a.rsd++}else if(f0===DPCAT[5]){it.f.push('rpt');a.rpt++}else if(f0===DPCAT[6]){it.f.push('rsd');a.rsd++}else it.f.push('prp')}if(e&&e[1]<=lim){if(e[2]){it.f.push('opr');if(e[3]&&d0(isFinite(T)?T:Date.now())-d0(e[3])>=2*DAY)it.f.push('o24')}a.tf++;a.prg++;st.tf++;if(e[2]){a.opr++;st.opr++;if(e[3]&&d0(isFinite(T)?T:Date.now())-d0(e[3])>=2*DAY)a.o24++}}}
- for(const z in A)for(const d in A[z]){const a=A[z][d];if(a.prev+a.reg<a.prg)for(const q of (NSQ[z+'|'+d]||[]).slice().sort((x,y)=>x.c.reg-y.c.reg).slice(0,a.prg-a.prev-a.reg)){/* PR pending would be minus: bring No Supply complaints having PR into Registered / Previous days pending */
+ for(const z in A)for(const d in A[z]){const a=A[z][d];if(false)for(const q of (NSQ[z+'|'+d]||[]).slice().sort((x,y)=>x.c.reg-y.c.reg).slice(0,a.prg-a.prev-a.reg)){/* PR pending would be minus: bring No Supply complaints having PR into Registered / Previous days pending */
   const c=q.c,by2=bf(c,q.closed),f2=[q.pv?'prev':'reg','total'];q.pv?a.prev++:a.reg++;st.tot++;if(q.closed){by2?a.cb++:a.cw++;f2.push(by2?'cb':'cw')}else{by2?(a.pb++,a.pbn++):a.pw++;f2.push(by2?'pb':'pw','open');st.open++;if(by2){st.pb++;st.pbn++}}L.push({c,z,d,f:f2})}
  a.tf=a.prg;a.prp=Math.max(0,a.prev+a.reg-a.prg-a.rsd-a.rpt)}st.prp=0;for(const z in A)for(const d in A[z])st.prp+=A[z][d].prp;
  return{A,st,L}}
@@ -721,7 +721,7 @@ const SB=!!(SB_URL&&SB_KEY);
 function sbBase(u){u=u.trim();const d=u.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);if(d)return'https://'+d[1]+'.supabase.co';const m=u.match(/[a-z0-9-]+\.supabase\.co/i);return m?'https://'+m[0]:u.replace(/\/+$/,'')}
 const DEF_URL='https://script.google.com/macros/s/AKfycbwoGiqvZDDXjOHXt5xTsj-V-WST3ebSThRQt4y_Fk4nEyWtUiqlKR6vvw7maHer4qy1/exec';
 const SY={url:SB?sbBase(SB_URL):DEF_URL,ts:LS.get(SB?'dt_ts_sb':'dt_ts',{}),q:{},timer:null,busy:false,iv:null},_set=LS.set,SK=k=>/^dt_(days$|r_|rp_|pr$|o_|pd_|po_|x_|cap$|fix$|mpr$|tf$|dp_x$|dp_cap$|tfsrc$|tfhide$|pw$|users$|purged$|fb)/.test(k);
-const VER='v55-filefirst',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const VER='v59-prp2',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 function mark(k){if(SK(k)&&SY.url){SY.ts[k]=Date.now();_set(SB?'dt_ts_sb':'dt_ts',SY.ts);SY.q[k]=1;if(SY.fc)delete SY.fc[k];if(SY.big)delete SY.big[k];clearTimeout(SY.timer);SY.timer=setTimeout(push,1200);ind('Saving…')}}
 LS.set=(k,v)=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;const ok=_set(k,v);mark(k);return ok};
 LS.del=k=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;try{localStorage.removeItem(k)}catch(e){}mark(k)};
@@ -891,14 +891,14 @@ function prOpenRows(zf,ref,minAge){let tf=[];try{tf=getTF()||[]}catch(e){}const 
  const T=tf.filter(t=>t&&t.p&&t.k&&!t.id&&!t.rd&&!have.has(full(t.p))).map(t=>{let c=null;for(const k of(cands(String(t.k))||[]))if(mp.has(k)){c=mp.get(k);break}return{i:t.p,k:t.k,d:+t.pdt||0,dv:t.dv||'',ss:t.ss||'',wp:t.wk||'',z:c?c.z:'',cr:'',o:1}});
  return E.concat(T).filter(r=>(!zf||zn(r.z||'')===zf)&&(!minAge||(r.d&&d0(ref)-d0(r.d)>=2*DAY))).sort((a,b)=>(a.d||1e15)-(b.d||1e15))}
 function prCmpStatus(ref){const mp=new Map();for(const c of withNS(LAST.rec))mp.set(c.k,c);return r=>{for(const k of cands(r.k)){const c=mp.get(k);if(c)return(/CLOS|RESOLV/.test(c.s)||(c.cl&&c.cl<=ref))?'Closed':'Pending'}return'Not in 1912'}}
-function showPRList(title,minAge){const ref=LAST.ref24,R=prOpenRows(S.zf,ref,minAge),stf=prCmpStatus(ref);
- const D=R.map(r=>({r,s:stf(r),z:zn(r.z||'')||'UNKNOWN',w:wkn(r.wp)||'UNKNOWN',a:!!(r.d&&d0(ref)-d0(r.d)>=2*DAY)}));
+function showPRList(title,minAge,po){const ref=LAST.ref24,R=prOpenRows(S.zf,ref,minAge),stf=prCmpStatus(ref);
+ const D=R.map(r=>({r,s:stf(r),z:zn(r.z||'')||'UNKNOWN',w:wkn(r.wp)||'UNKNOWN',a:!!(r.d&&d0(ref)-d0(r.d)>=2*DAY)})).filter((()=>{if(!po)return()=>true;const st=new Set(LAST.L.filter(i=>i.f.includes(po)).map(i=>i.c.k)),seen=new Set();return x=>{const k=cands(x.r.k).find(q=>st.has(q));if(!k||seen.has(k))return false;seen.add(k);return true}})());
  const sm=(key,lab)=>{const g=new Map();for(const x of D){const o=g.get(x[key])||[0,0,0,0,0,0];o[0]++;if(x.s==='Pending')o[1]++;else if(x.s==='Closed')o[2]++;else o[3]++;if(x.a){o[4]++;if(x.s==='Pending')o[5]++}g.set(x[key],o)}
   const rows=[...g.entries()].sort((p,q)=>q[1][1]-p[1][1]||q[1][0]-p[1][0]).map(([k,o])=>[k].concat(o)),tot=['TOTAL',0,0,0,0,0,0];rows.forEach(r=>{for(let n=1;n<7;n++)tot[n]+=r[n]});rows.push(tot);
   return'<h4 style=\"margin:10px 0 6px\">'+lab+'</h4>'+tbl([lab.split(' ')[0],'Open PR (gate out open)','Against pending complaints','Against closed complaints','Not in 1912 data','Open 24 hrs or more','24 hrs or more - pending complaints'],rows)};
  const head=['PR Number','Complaint No','Complaint Status','Zone','Division','Substation','Workshop','Indent Created','Open Since (hrs)','24 hrs or more','Indent Creator'],rows=D.map(x=>[x.r.i,x.r.k||'',x.s,x.z,x.r.dv||'',x.r.ss||'',x.w,fdt(x.r.d),x.r.d?String(Math.floor((ref-x.r.d)/H)):'',x.a?'Yes':'No',x.r.cr||'']);
  LL={title,head,rows};$('#lt').textContent=title+' ('+rows.length+')';
- $('#ln').textContent='PRs whose gate out status is still open in PR data ('+(minAge?'open 24 hours or more from indent creation time':'all open')+'); Store / ESC PRs are excluded. The number on the card counts only PRs against complaints still pending in 1912; PRs against closed complaints are listed here but not counted in the card.';
+ $('#ln').textContent='PRs whose gate out status is still open in PR data ('+(minAge?'open 24 hours or more from indent creation time':'all open')+'); Store / ESC PRs are excluded. '+(po?'All open PRs against Distribution Transformer and No Supply complaints are listed, same as the number on the card.':'The number on the card counts only PRs against complaints still pending in 1912; PRs against closed complaints are listed here but not counted in the card.');
  $('#lb').innerHTML=tbl(head,rows)+(rows.length>500?'<div class=\"mu\">Showing first 500; Excel has all.</div>':'')+'<details style=\"margin-top:12px\"><summary style=\"cursor:pointer;font-weight:700\">Show zone / workshop summary</summary>'+sm('z','Zone wise pendency')+sm('w','Workshop wise pendency')+'</details>';$('#ld').showModal()}
 function wsOf(c){const rows=(S.pr&&S.pr.rows)||[];if(WKS!==S.pr||!WKM){WKS=S.pr;WKM=new Map();for(const r of rows){const w=wkn(r.wp);if(!w)continue;for(const k of cands(r.k))if(!WKM.has(k))WKM.set(k,w)}}return WKM.get(c.k)||''}
 const stat=c=>(/CLOS|RESOLV/.test(c.s)?'CLOSED':'PENDING')+(/BEYOND/.test(c.s)?' BEYOND':/WITHIN/.test(c.s)?' WITHIN':'');
@@ -939,7 +939,7 @@ function decorate(){const out=$('#out');if(!out.querySelectorAll)return;
 $('#out').addEventListener('click',e=>{const t=e.target,x=t.dataset||{};if(t.id==='edm'){EDIT=!EDIT;return render()}if(!LAST)return;
  if(x.card==='pbn')return drill('pb','','',x.title,null,LAST.L.filter(i=>i.c.nsf));
  if(x.card==='pb'&&LAST.m&&LAST.m.pbn)return drill('pb','','','Pending beyond time (DT)',t.textContent,LAST.L.filter(i=>!i.c.nsf));
- if(x.card==='o24'||x.card==='wopr')return showPRList(x.title,x.card==='o24'?DAY:0);
+ if(x.card==='o24'||x.card==='wopr')return showPRList(x.title,0,x.card==='o24'?'o24':'opr');
  if(x.card){const items=x.card==='r48'?LAST.r48L.map(c=>({c,f:['r48']})):x.card==='o24'?withNS(LAST.rec).filter(c=>{const e=(PRMAP())[c.k];return e&&e[2]&&e[3]&&Date.now()-e[3]>DAY&&(!S.zf||zn(c.z)===S.zf)}).map(c=>({c,z:'',d:'',f:['o24']})):null;return drill(x.card,'','',x.title,t.tagName==='B'?t.textContent:null,items)}
  if(x.k&&!(EDIT&&t.classList.contains('ed')))return drill(x.k,x.zz,x.dd,[x.dd||x.zz||S.zf||'PUVVNL',t.closest('table').querySelector('tr').children[t.cellIndex].textContent].join(' - '),t.textContent,x.k==='pb'?LAST.L.filter(i=>!i.c.nsf):undefined);
  if(x.slot!=null){const i=+x.slot,j=+x.col,R=calc(LAST.rec,LAST.T[i],!LAST.vrt&&i===LAST.last,S.day,S.zf,!LAST.vrt&&i===LAST.last);drill(['open','prp','pb','opr','prg'][j],'','',LAST.slotRows[i][0]+' - '+['Open','PR creation pending','Beyond time','Open PR','No. T/F damage'][j],t.textContent,j===2?R.L.filter(i=>!i.c.nsf):R.L)}});
