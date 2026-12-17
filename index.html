@@ -617,7 +617,7 @@ function render0(){WLC=NSC=null;const out=$('#out');
  const ref24=(!vrt&&(sel===-1||sel===last))?Date.now():T[sel];let auto24=0;zs.forEach(z=>{for(const d in R.A[z])auto24+=Math.min(R.A[z][d].o24,R.A[z][d].opr)});
  const zOf=z=>{let a=0,b=0;for(const d in R.A[z]){a+=R.A[z][d].opr;b+=Math.min(R.A[z][d].o24,R.A[z][d].opr)}return[a,b]},
  sumZ=(k,ix)=>S.zf?(x[k+'|'+S.zf+'|'+sel]??(zs.includes(S.zf)?zOf(S.zf)[ix]:tt.opr)):allZ.reduce((s2,z)=>s2+(x[k+'|'+z+'|'+sel]??zOf(z)[ix]),0),
- rdv=(S.zf?x['rd|'+S.zf]:(allZ.some(z=>x['rd|'+z]!=null)?allZ.reduce((s2,z)=>s2+(+x['rd|'+z]||0),0):x.rd))??(window.RPG?RPG(S.day,S.zf):null),
+ rdv=(window.RPG?RPG(S.day,S.zf):null)??(S.zf?x['rd|'+S.zf]:(allZ.some(z=>x['rd|'+z]!=null)?allZ.reduce((s2,z)=>s2+(+x['rd|'+z]||0),0):x.rd)),
  m={r48,pend:sumZ('pend',0),o24:sumZ('o24',1),rd:rdv,rc:(window.RPCAP?RPCAP(S.zf,S.day):null)??capOf(S.zf),pbn:tt.pbn||0};
  LAST={A:R.A,tt,zs,lbl,slotRows,m,base,L:R.L,r48L:withNS(rec).filter(c=>(!c.nsf||PRMAP()[c.k][1]<=(!vrt&&(sel===-1||sel===last)?T[0]+2*H+5*DAY:T[sel]))&&(!S.zf||zn(c.z)===S.zf)&&c.reg<=end&&c.reg>end-2*DAY),rec,T,last,ref24,vrt};
  $('#sub').textContent=fd(S.day)+' · '+lbl+' · data '+new Date(rec.t).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+(S.pr?'':' · no PR data');
@@ -721,7 +721,7 @@ const SB=!!(SB_URL&&SB_KEY);
 function sbBase(u){u=u.trim();const d=u.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);if(d)return'https://'+d[1]+'.supabase.co';const m=u.match(/[a-z0-9-]+\.supabase\.co/i);return m?'https://'+m[0]:u.replace(/\/+$/,'')}
 const DEF_URL='https://script.google.com/macros/s/AKfycbwoGiqvZDDXjOHXt5xTsj-V-WST3ebSThRQt4y_Fk4nEyWtUiqlKR6vvw7maHer4qy1/exec';
 const SY={url:SB?sbBase(SB_URL):DEF_URL,ts:LS.get(SB?'dt_ts_sb':'dt_ts',{}),q:{},timer:null,busy:false,iv:null},_set=LS.set,SK=k=>/^dt_(days$|r_|rp_|pr$|o_|pd_|po_|x_|cap$|fix$|mpr$|tf$|dp_x$|dp_cap$|tfsrc$|tfhide$|pw$|users$|purged$|fb)/.test(k);
-const VER='v54-server',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const VER='v55-filefirst',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 function mark(k){if(SK(k)&&SY.url){SY.ts[k]=Date.now();_set(SB?'dt_ts_sb':'dt_ts',SY.ts);SY.q[k]=1;if(SY.fc)delete SY.fc[k];if(SY.big)delete SY.big[k];clearTimeout(SY.timer);SY.timer=setTimeout(push,1200);ind('Saving…')}}
 LS.set=(k,v)=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;const ok=_set(k,v);mark(k);return ok};
 LS.del=k=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;try{localStorage.removeItem(k)}catch(e){}mark(k)};
