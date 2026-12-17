@@ -721,7 +721,7 @@ const SB=!!(SB_URL&&SB_KEY);
 function sbBase(u){u=u.trim();const d=u.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);if(d)return'https://'+d[1]+'.supabase.co';const m=u.match(/[a-z0-9-]+\.supabase\.co/i);return m?'https://'+m[0]:u.replace(/\/+$/,'')}
 const DEF_URL='https://script.google.com/macros/s/AKfycbwoGiqvZDDXjOHXt5xTsj-V-WST3ebSThRQt4y_Fk4nEyWtUiqlKR6vvw7maHer4qy1/exec';
 const SY={url:SB?sbBase(SB_URL):DEF_URL,ts:LS.get(SB?'dt_ts_sb':'dt_ts',{}),q:{},timer:null,busy:false,iv:null},_set=LS.set,SK=k=>/^dt_(days$|r_|rp_|pr$|o_|pd_|po_|x_|cap$|fix$|mpr$|tf$|dp_x$|dp_cap$|tfsrc$|tfhide$|pw$|users$|purged$|fb)/.test(k);
-const VER='v52-page1',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const VER='v53-repdate',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 function mark(k){if(SK(k)&&SY.url){SY.ts[k]=Date.now();_set(SB?'dt_ts_sb':'dt_ts',SY.ts);SY.q[k]=1;if(SY.fc)delete SY.fc[k];if(SY.big)delete SY.big[k];clearTimeout(SY.timer);SY.timer=setTimeout(push,1200);ind('Saving…')}}
 LS.set=(k,v)=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;const ok=_set(k,v);mark(k);return ok};
 LS.del=k=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;try{localStorage.removeItem(k)}catch(e){}mark(k)};
@@ -2227,9 +2227,9 @@ const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>
 const KEY='dt_rp_',todayK=()=>ds(Date.now()),dmyk=k=>k?k.split('-').reverse().join('.'):'';
 /* stored per report date: {t,f,ing,w:[[name,division,cap,todayRepair,todayReplace,todayDiff,progRepair,progReplace,progDiff],...]} */
 const rawKeys=()=>{const a=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(KEY)&&/^\d{4}-\d{2}-\d{2}$/.test(k.slice(KEY.length)))a.push(k.slice(KEY.length))}return a};
-/* a file is shown under its REPORTING date (the day it is uploaded / used), falling back to its report date */
+/* a file is shown under its REPORT date */
 let ME=null,MT=0;
-const emap=()=>{const n=Date.now();if(ME&&n-MT<1500)return ME;const m={};for(const k of rawKeys()){const r=LS.get(KEY+k,null);if(!r||!r.w)continue;const e=/^\d{4}-\d{2}-\d{2}$/.test(r.ing||'')?r.ing:k;if(!m[e]||(r.t||0)>m[e].t)m[e]={k,t:r.t||0}}ME=m;MT=n;return m};
+const emap=()=>{const n=Date.now();if(ME&&n-MT<1500)return ME;const m={};for(const k of rawKeys()){const r=LS.get(KEY+k,null);if(!r||!r.w)continue;const e=k;if(!m[e]||(r.t||0)>m[e].t)m[e]={k,t:r.t||0}}ME=m;MT=n;return m};
 const keys=()=>Object.keys(emap()).sort();
 let GC={};const get=d=>GC[d]||(GC[d]=(()=>{const m=emap()[d];return m?LS.get(KEY+m.k,null):null})());
 /* used by the main dashboard */
@@ -2271,8 +2271,8 @@ function readFile(file){
   GC={};ME=null;
   if(!out.length)return toast(errs[0]||'This does not look like the repair and DTC file (no "Name of Workshop" table found)');
   out.sort((a,b)=>a.rep<b.rep?-1:1);const last=out[out.length-1];
-  const ef=last.ing||last.rep;ST.from=ST.to=ef;ST.auto=false;
-  toast(dmyk(last.rep)+' report uploaded. Shown under '+dmyk(ef)+'. '+last.w.length+' workshops, '+last.nd+' divisions'+(last.bad?'. Note: '+last.bad+' division total(s) in the file differ from the workshop sum':'. Division totals match')+(errs.length?'. '+errs[0]:''));
+  const ef=last.rep;ST.from=ST.to=ef;ST.auto=false;
+  toast(dmyk(last.rep)+' report uploaded. '+last.w.length+' workshops, '+last.nd+' divisions'+(last.bad?'. Note: '+last.bad+' division total(s) in the file differ from the workshop sum':'. Division totals match')+(errs.length?'. '+errs[0]:''));
   if(d.open)draw();try{render()}catch(e){}
  }catch(e){console.error(e);toast('Could not read the file: '+e.message)}};
  fr.readAsArrayBuffer(file)}
