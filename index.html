@@ -721,7 +721,7 @@ const SB=!!(SB_URL&&SB_KEY);
 function sbBase(u){u=u.trim();const d=u.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);if(d)return'https://'+d[1]+'.supabase.co';const m=u.match(/[a-z0-9-]+\.supabase\.co/i);return m?'https://'+m[0]:u.replace(/\/+$/,'')}
 const DEF_URL='https://script.google.com/macros/s/AKfycbwoGiqvZDDXjOHXt5xTsj-V-WST3ebSThRQt4y_Fk4nEyWtUiqlKR6vvw7maHer4qy1/exec';
 const SY={url:SB?sbBase(SB_URL):DEF_URL,ts:LS.get(SB?'dt_ts_sb':'dt_ts',{}),q:{},timer:null,busy:false,iv:null},_set=LS.set,SK=k=>/^dt_(days$|r_|rp_|pr$|o_|pd_|po_|x_|cap$|fix$|mpr$|tf$|dp_x$|dp_cap$|tfsrc$|tfhide$|pw$|users$|purged$|fb)/.test(k);
-const VER='v53-repdate',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const VER='v54-server',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 function mark(k){if(SK(k)&&SY.url){SY.ts[k]=Date.now();_set(SB?'dt_ts_sb':'dt_ts',SY.ts);SY.q[k]=1;if(SY.fc)delete SY.fc[k];if(SY.big)delete SY.big[k];clearTimeout(SY.timer);SY.timer=setTimeout(push,1200);ind('Saving…')}}
 LS.set=(k,v)=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;const ok=_set(k,v);mark(k);return ok};
 LS.del=k=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;try{localStorage.removeItem(k)}catch(e){}mark(k)};
@@ -2274,6 +2274,9 @@ function readFile(file){
   const ef=last.rep;ST.from=ST.to=ef;ST.auto=false;
   toast(dmyk(last.rep)+' report uploaded. '+last.w.length+' workshops, '+last.nd+' divisions'+(last.bad?'. Note: '+last.bad+' division total(s) in the file differ from the workshop sum':'. Division totals match')+(errs.length?'. '+errs[0]:''));
   if(d.open)draw();try{render()}catch(e){}
+  try{const ks=out.map(o=>KEY+o.rep);let n=0;const iv=setInterval(()=>{n++;if(typeof SY==='undefined'||!SY.url||n>90){clearInterval(iv);return}
+   const big=ks.filter(k=>SY.big&&SY.big[k]);if(big.length){clearInterval(iv);toast('Repair file saved on this device but NOT on server (too big)');return}
+   if(ks.every(k=>!SY.q[k])&&!SY.busy){clearInterval(iv);toast(dmyk(last.rep)+' report saved on server')}},800)}catch(e){}
  }catch(e){console.error(e);toast('Could not read the file: '+e.message)}};
  fr.readAsArrayBuffer(file)}
 
@@ -2405,6 +2408,7 @@ async function xl(){const{Dy}=rangeDays();if(!Dy.length)return toast('No data to
    for(const k of Dy){const t=sumW(get(k).w.filter(f));ws.addRow([dmyk(k)].concat(t)).eachCell(c=>{c.border=bd})}ws.columns=[{width:14},{width:12},{width:11},{width:12},{width:11},{width:14},{width:16},{width:14}]}
   const buf=await wb.xlsx.writeBuffer(),u=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),a=document.createElement('a');a.href=u;a.download='Repair_and_DTC_'+Dy[Dy.length-1]+'.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
  catch(e){console.error(e);toast('Excel failed: '+e.message)}}
+let SIG='';setInterval(()=>{if(!d.open)return;const g=keys().map(k=>k+':'+((emap()[k]||{}).t||0)).join(',');if(SIG&&g!==SIG)draw();SIG=g},4000);
 window.RDM={open,draw,state:ST,parseSheet,keys};
 }catch(e){window.__rdErr=e;console.error('rd.js',e)}})();
 
