@@ -721,7 +721,7 @@ const SB=!!(SB_URL&&SB_KEY);
 function sbBase(u){u=u.trim();const d=u.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);if(d)return'https://'+d[1]+'.supabase.co';const m=u.match(/[a-z0-9-]+\.supabase\.co/i);return m?'https://'+m[0]:u.replace(/\/+$/,'')}
 const DEF_URL='https://script.google.com/macros/s/AKfycbwoGiqvZDDXjOHXt5xTsj-V-WST3ebSThRQt4y_Fk4nEyWtUiqlKR6vvw7maHer4qy1/exec';
 const SY={url:SB?sbBase(SB_URL):DEF_URL,ts:LS.get(SB?'dt_ts_sb':'dt_ts',{}),q:{},timer:null,busy:false,iv:null},_set=LS.set,SK=k=>/^dt_(days$|r_|rp_|pr$|o_|pd_|po_|x_|cap$|fix$|mpr$|tf$|dp_x$|dp_cap$|tfsrc$|tfhide$|pw$|users$|purged$|fb)/.test(k);
-const VER='v61-snapday',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const VER='v62-srvday',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 function mark(k){if(SK(k)&&SY.url){SY.ts[k]=Date.now();_set(SB?'dt_ts_sb':'dt_ts',SY.ts);SY.q[k]=1;if(SY.fc)delete SY.fc[k];if(SY.big)delete SY.big[k];clearTimeout(SY.timer);SY.timer=setTimeout(push,1200);ind('Saving…')}}
 LS.set=(k,v)=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;const ok=_set(k,v);mark(k);return ok};
 LS.del=k=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;try{localStorage.removeItem(k)}catch(e){}mark(k)};
@@ -735,10 +735,11 @@ async function pull(force){if(SB)return sbPull(force);if(!SY.url||SY.busy)return
    if(k==='dt_pr'&&r.v){const b=buildPR(r.v.rows);_set(k,b)}else if(r.v===null)localStorage.removeItem(k);else _set(k,r.v);SY.ts[k]=m.meta[k];ch=true}}
   for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(SK(k)&&!(k in m.meta)&&!(SY.ts[k]>0)){SY.ts[k]=Date.now();SY.q[k]=1}}
   _set('dt_ts',SY.ts);if(Object.keys(SY.q).length){clearTimeout(SY.timer);SY.timer=setTimeout(push,300)}
-  if(ch){S.days=allDays();S.pr=LS.get('dt_pr',null);render();if($('#vd').open)renderV();DPC=TFC=null;if($('#dpd').open)dpRefresh()}ind(SY.bad?'NOT SAVED to server ('+SY.bad+' waiting): older data is shown on other devices':'Synced '+hhmm())}
+  if(ch){S.days=allDays();S.pr=LS.get('dt_pr',null);render();if($('#vd').open)renderV();DPC=TFC=null;if($('#dpd').open)dpRefresh()}ind(SY.bad?'NOT SAVED to server ('+SY.bad+' waiting): older data is shown on other devices':'Synced '+hhmm()+SLT())}
  catch(e){ind('Sync error: '+e.message);if(!S.days.length)setTimeout(()=>pull(true),5000)}finally{SY.busy=false}}
 async function sbReq(path,opt={}){const h={apikey:SB_KEY,'Content-Type':'application/json',...(opt.headers||{})};
  const r=await fetch(SY.url+'/rest/v1/dt_kv'+path,{signal:(window.AbortSignal&&AbortSignal.timeout)?AbortSignal.timeout(90000):undefined,...opt,headers:h});if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.message||('HTTP '+r.status))}return opt.method?null:r.json()}
+function SLT(){return SY.lat?' · server data up to '+SY.lat.split('-').reverse().join('.'):''}
 async function sbPush(){if(SY.pb)return;const keys=Object.keys(SY.q);if(!keys.length)return;SY.q={};SY.pb=1;SY.fc=SY.fc||{};SY.big=SY.big||{};const bad=[],bigk=[];let msg='',sent=0;
  const PH=LS.get('dt_ph',{}),hs=t=>{let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return t.length+':'+h};
  const items=keys.map(k=>({k,raw:localStorage.getItem(k)})).sort((a,b)=>(a.raw||'').length-(b.raw||'').length);
@@ -746,19 +747,19 @@ async function sbPush(){if(SY.pb)return;const keys=Object.keys(SY.q);if(!keys.le
   try{let v=it.raw==null?null:JSON.parse(it.raw);if(k==='dt_pr'&&v)v={rows:v.rows||[]};
    const body=JSON.stringify(v),h=hs(v&&!Array.isArray(v)&&v.rows&&v.t!=null?JSON.stringify({...v,t:0}):body);if(PH[k]===h)continue;
    await sbReq('?on_conflict=k',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},signal:(window.AbortSignal&&AbortSignal.timeout)?AbortSignal.timeout(120000):undefined,body:'[{"k":'+JSON.stringify(k)+',"v":'+body+',"t":'+(SY.ts[k]||Date.now())+'}]'});
-   PH[k]=h;sent++;delete SY.fc[k];_set('dt_ph',PH)}
+   PH[k]=h;sent++;if(/^dt_r_\d{4}-\d{2}-\d{2}$/.test(k)&&(!SY.lat||k.slice(5)>SY.lat))SY.lat=k.slice(5);delete SY.fc[k];_set('dt_ph',PH)}
   catch(e){const m=String(e&&e.message||e);msg=m;if(/timeout|timed out|57014|too large|413|aborted/i.test(m)){SY.fc[k]=(SY.fc[k]||0)+1;if(SY.fc[k]>=3){SY.big[k]=1;bigk.push(k);continue}}bad.push(k)}}
  SY.pb=0;SY.bad=bad.length+bigk.length;const mb=k=>k+' ('+(((localStorage.getItem(k)||'').length/1048576).toFixed(1))+' MB)';
  if(bad.length){bad.forEach(k=>SY.q[k]=1);ind('NOT SAVED to server ('+bad.length+' waiting, retry in 30 s): '+msg+(bigk.length?' | Too big to save: '+bigk.map(mb).join(', '):''));clearTimeout(SY.rt);SY.rt=setTimeout(sbPush,30000)}
  else if(bigk.length)ind('Report too big to save to server: '+bigk.map(mb).join(', ')+'. All other data is saved. Upload a smaller file or contact the admin.');
- else ind('Saved '+hhmm())}
+ else ind('Saved '+hhmm()+SLT())}
 async function sbPull(force){if(SY.busy){if(Date.now()-(SY.bt||0)>120000)SY.busy=false;else return}SY.bt=Date.now();const ae=document.activeElement;if(!force&&ae&&ae.isContentEditable)return;SY.busy=true;
- try{const ph0=LS.get('dt_ph',{}),meta=await sbReq('?select=k,t'),have=new Set(meta.map(m=>m.k)),need=meta.filter(m=>(m.t>(SY.ts[m.k]||0)||(m.k.startsWith('dt_r_')&&localStorage.getItem(m.k)==null&&m.t!==SY.ts[m.k]))&&!SY.q[m.k]).map(m=>m.k);
+ try{const ph0=LS.get('dt_ph',{}),meta=await sbReq('?select=k,t'),dl=meta.map(m=>m.k).filter(k=>/^dt_r_\d{4}-\d{2}-\d{2}$/.test(k)).sort(),_l=(SY.lat=dl.length?dl[dl.length-1].slice(5):SY.lat),have=new Set(meta.map(m=>m.k)),need=meta.filter(m=>(m.t>(SY.ts[m.k]||0)||(m.k.startsWith('dt_r_')&&localStorage.getItem(m.k)==null&&m.t!==SY.ts[m.k]))&&!SY.q[m.k]).map(m=>m.k);
   if(need.length){const NB=[];for(let i=0;i<need.length;i+=20)NB.push(need.slice(i,i+20));for(const nb of NB)for(const x of await sbReq('?select=k,v,t&k=in.('+encodeURIComponent(nb.map(k=>'"'+k+'"').join(','))+')')){
     if(x.v===null)localStorage.removeItem(x.k);else _set(x.k,x.k==='dt_pr'?buildPR(x.v.rows):x.v);delete ph0[x.k];SY.ts[x.k]=x.t}}
   for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(SK(k)&&!have.has(k)){SY.ts[k]=SY.ts[k]||Date.now();SY.q[k]=1}}
   for(const m of meta)if(SK(m.k)&&localStorage.getItem(m.k)!=null&&(SY.ts[m.k]||0)>m.t&&!SY.q[m.k])SY.q[m.k]=1;_set('dt_ts_sb',SY.ts);_set('dt_ph',ph0);if(Object.keys(SY.q).length){clearTimeout(SY.timer);SY.timer=setTimeout(sbPush,300)}
-  if(need.length){S.days=allDays();S.pr=LS.get('dt_pr',null);render();if($('#vd').open)renderV();DPC=TFC=null;if($('#dpd').open)dpRefresh()}ind(SY.bad?'NOT SAVED to server ('+SY.bad+' waiting): older data is shown on other devices':'Synced '+hhmm())}
+  if(need.length){S.days=allDays();S.pr=LS.get('dt_pr',null);render();if($('#vd').open)renderV();DPC=TFC=null;if($('#dpd').open)dpRefresh()}ind(SY.bad?'NOT SAVED to server ('+SY.bad+' waiting): older data is shown on other devices':'Synced '+hhmm()+SLT())}
  catch(e){ind('Sync error: '+e.message);if(!S.days.length)setTimeout(()=>pull(true),5000)}finally{SY.busy=false}}
 function startSync(){clearInterval(SY.iv);if(SY.url){ind('Loading data…');pull(true);SY.iv=setInterval(()=>pull(),30000)}else ind('')}
 $('#surl').onclick=()=>{const u=$('#url').value.trim();if(!/^https:\/\/script\.google\.com\/.+\/exec/.test(u)){$('#sst').textContent='Paste the Web App URL ending with /exec';return}SY.url=u;_set('dt_url',u);ind('Connecting…');startSync()};
