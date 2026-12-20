@@ -722,7 +722,7 @@ const SB=!!(SB_URL&&SB_KEY);
 function sbBase(u){u=u.trim();const d=u.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);if(d)return'https://'+d[1]+'.supabase.co';const m=u.match(/[a-z0-9-]+\.supabase\.co/i);return m?'https://'+m[0]:u.replace(/\/+$/,'')}
 const DEF_URL='https://script.google.com/macros/s/AKfycbwoGiqvZDDXjOHXt5xTsj-V-WST3ebSThRQt4y_Fk4nEyWtUiqlKR6vvw7maHer4qy1/exec';
 const SY={url:SB?sbBase(SB_URL):DEF_URL,ts:LS.get(SB?'dt_ts_sb':'dt_ts',{}),q:{},timer:null,busy:false,iv:null},_set=LS.set,SK=k=>/^dt_(days$|r_|rp_|pr$|o_|pd_|po_|x_|cap$|fix$|mpr$|tf$|dp_x$|dp_cap$|tfsrc$|tfhide$|pw$|users$|purged$|fb)/.test(k);
-const VER='v64-oldlist',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const VER='v65-prtoday',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 function mark(k){if(SK(k)&&SY.url){SY.ts[k]=Date.now();_set(SB?'dt_ts_sb':'dt_ts',SY.ts);SY.q[k]=1;if(SY.fc)delete SY.fc[k];if(SY.big)delete SY.big[k];clearTimeout(SY.timer);SY.timer=setTimeout(push,1200);ind('Saving…')}}
 LS.set=(k,v)=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;const ok=_set(k,v);mark(k);return ok};
 LS.del=k=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;try{localStorage.removeItem(k)}catch(e){}mark(k)};
@@ -1127,7 +1127,8 @@ function tfMerge(nw,auto){const old=(auto&&TFMEM)?TFMEM:LS.get('dt_tf',null),m=n
   for(const r of m.values()){if(r.pdt&&r.pdt<lim)continue;const o={};for(const f of KEEP){const v=r[f];if(v!==''&&v!==0&&v!=null)o[f]=v}o.p=r.p;if(r.rm)o.rm=String(r.rm).slice(0,100);rows.push(o)}
   if(auto){TFMEM={t:Date.now(),rows};TFC=rows;TFT=TFMEM.t;DPC=null}else if(!LS.set('dt_tf',{t:Date.now(),rows}))throw new Error('Could not save TF Tracker data (browser storage is full)')}
  return{ch,add,ex,n:m.size,skip:0}}
-function tfLine(){const rows=getTF();if(!rows.length)return'TF Tracker data: not uploaded yet';let mx=0;for(const r of rows)if(r.pdt>mx)mx=r.pdt;return'TF Tracker data: '+rows.length+' PRs, last upload '+dmy(TFT,1)+', latest PR date '+(mx?dmy(mx):'-')}
+function tfTodayN(a){const t=d0(Date.now());let n=0;for(const r of a)if(r&&+r.pdt&&d0(+r.pdt)===t)n++;return n}
+function tfLine(){const rows=getTF();if(!rows.length)return'TF Tracker data: not uploaded yet';let mx=0;const lim=Date.now()+DAY;for(const r of rows)if(r.pdt>mx&&r.pdt<lim)mx=r.pdt;return'TF Tracker data: '+rows.length+' PRs, PRs created today '+tfTodayN(rows)+', last fetch/upload '+dmy(TFT,1)+', latest PR date '+(mx?dmy(mx):'-')}
 function loadTF(R){let t;try{t=table(R,TFW,['p'])}catch(e){throw new Error('PR NO column not found. The first rows must contain a header row with at least PR NO.')}
  const ix=t.ix,rows=[];let skip=0;for(const r of t.rows){const o=tfRowFrom(f=>f in ix?r[ix[f]]:'');if(!o.p){if(r.some(v=>String(v==null?'':v).trim()))skip++;continue}rows.push(o)}
  if(!rows.length)throw new Error('No rows with a PR NO found in the data');
@@ -1157,7 +1158,7 @@ async function tfOne(src){if(tfSecret(src.key))throw new Error('this key is a se
  return rows}
 async function tfReq(){const S0=tfSources();if(!tfAutoOn())return null;
  const res=await Promise.allSettled(S0.map(tfOne)),rows=[],bad=[];
- res.forEach((r,i)=>{const n=S0[i].n||('Server '+(i+1));if(r.status==='fulfilled'){rows.push(...r.value);TFST[n]=r.value.length+' PRs'}else{TFST[n]='ERROR: '+(r.reason&&r.reason.message||r.reason);bad.push(n+': '+(r.reason&&r.reason.message||r.reason))}});
+ res.forEach((r,i)=>{const n=S0[i].n||('Server '+(i+1));if(r.status==='fulfilled'){rows.push(...r.value);TFST[n]=r.value.length+' PRs, created today '+tfTodayN(r.value)+', fetched '+dmy(Date.now(),1).slice(11)}else{TFST[n]='ERROR: '+(r.reason&&r.reason.message||r.reason);bad.push(n+': '+(r.reason&&r.reason.message||r.reason))}});
  return{rows,bad,n:S0.length}}
 var TFI=null;
 async function tfPoll(){if(!tfAutoOn())return;try{const q=await tfReq();DP.tfErr=q.bad.length?'TF Tracker problem - '+q.bad.join(' | '):'';if(q.rows.length){const s=tfMerge(q.rows,1);if(s.ch){dpDraw(true);try{if(S.days&&S.days.length)render()}catch(e){}}}}catch(e){DP.tfErr='TF Tracker unreachable: '+e.message}dpInfo()}
