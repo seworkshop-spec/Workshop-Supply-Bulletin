@@ -453,11 +453,12 @@ try{const L=localStorage,H=document.documentElement,g=k=>{try{return L.getItem(k
 <div id="toast"></div><div id="pa"></div>
 <script>
 const $=s=>document.querySelector(s),H=36e5,DAY=864e5;
-const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+function lsFree(keep){const ks=[];for(let i=0;i<localStorage.length;i++)ks.push(localStorage.key(i));const m=ks.map(x=>/^dt_(?:r|x|pd|po|o)_(\d{4}-\d{2}-\d{2})$/.exec(x||'')).filter(Boolean);const days=[...new Set(m.map(x=>x[1]))].sort();const cand=days.slice(0,-3).filter(d=>d!==keep);if(!cand.length)return null;const d=cand[0];for(const x of m)if(x[1]===d)localStorage.removeItem(x[0]);try{localStorage.setItem('dt_cut',d)}catch(e){}return d}
+const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){const j=JSON.stringify(v);try{localStorage.setItem(k,j);return true}catch(e){const kd=(/_(\d{4}-\d{2}-\d{2})$/.exec(k)||[])[1];for(let n=0;n<80;n++){const d=lsFree(kd);if(!d)break;try{localStorage.setItem(k,j);try{S.days=allDays()}catch(_){}try{toast('Phone storage was full. Old days up to '+d.split('-').reverse().join('.')+' were removed from this device only (server keeps them).')}catch(_){}return true}catch(e2){}}return false}}};
 const nz=s=>String(s==null?'':s).toLowerCase().replace(/[^a-z0-9]/g,'');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MON={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
-const allDays=()=>{const st=new Set(LS.get('dt_days',[]));try{for(let i=0;i<localStorage.length;i++){const m=/^dt_r_(\d{4}-\d{2}-\d{2})$/.exec(localStorage.key(i)||'');if(m)st.add(m[1])}}catch(e){}return[...st].filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)).sort()};
+const allDays=()=>{const st=new Set(LS.get('dt_days',[]));try{for(let i=0;i<localStorage.length;i++){const m=/^dt_r_(\d{4}-\d{2}-\d{2})$/.exec(localStorage.key(i)||'');if(m)st.add(m[1])}}catch(e){}return[...st].filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&d>(localStorage.getItem('dt_cut')||'')).sort()};
 const SPN={};
 function minRegDay(day){const raw=localStorage.getItem('dt_r_'+day);if(raw==null)return day;const c=SPN[day];if(c&&c.n===raw.length)return c.m;let m=day;try{const r=JSON.parse(raw);let mn=Infinity;for(const g of[r.rows,r.ns,r.ot])for(const c of(g||[]))if(c.reg&&c.reg<mn)mn=c.reg;if(isFinite(mn)){const e=ds(mn);if(e<m)m=e}}catch(e){}SPN[day]={n:raw.length,m};return m}
 function vDays(){const st=new Set(allDays());for(const D of allDays()){const m=minRegDay(D);if(m>=D)continue;let t=new Date(m+'T00:00:00').getTime(),n=0;while(n++<62){const d=ds(t);if(d>D)break;st.add(d);t+=DAY}}return[...st].sort()}
@@ -721,7 +722,7 @@ const SB=!!(SB_URL&&SB_KEY);
 function sbBase(u){u=u.trim();const d=u.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);if(d)return'https://'+d[1]+'.supabase.co';const m=u.match(/[a-z0-9-]+\.supabase\.co/i);return m?'https://'+m[0]:u.replace(/\/+$/,'')}
 const DEF_URL='https://script.google.com/macros/s/AKfycbwoGiqvZDDXjOHXt5xTsj-V-WST3ebSThRQt4y_Fk4nEyWtUiqlKR6vvw7maHer4qy1/exec';
 const SY={url:SB?sbBase(SB_URL):DEF_URL,ts:LS.get(SB?'dt_ts_sb':'dt_ts',{}),q:{},timer:null,busy:false,iv:null},_set=LS.set,SK=k=>/^dt_(days$|r_|rp_|pr$|o_|pd_|po_|x_|cap$|fix$|mpr$|tf$|dp_x$|dp_cap$|tfsrc$|tfhide$|pw$|users$|purged$|fb)/.test(k);
-const VER='v62-srvday',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const VER='v63-space',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 function mark(k){if(SK(k)&&SY.url){SY.ts[k]=Date.now();_set(SB?'dt_ts_sb':'dt_ts',SY.ts);SY.q[k]=1;if(SY.fc)delete SY.fc[k];if(SY.big)delete SY.big[k];clearTimeout(SY.timer);SY.timer=setTimeout(push,1200);ind('Saving…')}}
 LS.set=(k,v)=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;const ok=_set(k,v);mark(k);return ok};
 LS.del=k=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;try{localStorage.removeItem(k)}catch(e){}mark(k)};
@@ -754,7 +755,7 @@ async function sbPush(){if(SY.pb)return;const keys=Object.keys(SY.q);if(!keys.le
  else if(bigk.length)ind('Report too big to save to server: '+bigk.map(mb).join(', ')+'. All other data is saved. Upload a smaller file or contact the admin.');
  else ind('Saved '+hhmm()+SLT())}
 async function sbPull(force){if(SY.busy){if(Date.now()-(SY.bt||0)>120000)SY.busy=false;else return}SY.bt=Date.now();const ae=document.activeElement;if(!force&&ae&&ae.isContentEditable)return;SY.busy=true;
- try{const ph0=LS.get('dt_ph',{}),meta=await sbReq('?select=k,t'),dl=meta.map(m=>m.k).filter(k=>/^dt_r_\d{4}-\d{2}-\d{2}$/.test(k)).sort(),_l=(SY.lat=dl.length?dl[dl.length-1].slice(5):SY.lat),have=new Set(meta.map(m=>m.k)),need=meta.filter(m=>(m.t>(SY.ts[m.k]||0)||(m.k.startsWith('dt_r_')&&localStorage.getItem(m.k)==null&&m.t!==SY.ts[m.k]))&&!SY.q[m.k]).map(m=>m.k);
+ try{const ph0=LS.get('dt_ph',{}),meta=await sbReq('?select=k,t'),dl=meta.map(m=>m.k).filter(k=>/^dt_r_\d{4}-\d{2}-\d{2}$/.test(k)).sort(),_l=(SY.lat=dl.length?dl[dl.length-1].slice(5):SY.lat),have=new Set(meta.map(m=>m.k)),need=meta.filter(m=>!(/^dt_(?:r|x|pd|po|o)_\d{4}-\d{2}-\d{2}$/.test(m.k)&&m.k.slice(-10)<=(localStorage.getItem('dt_cut')||''))&&(m.t>(SY.ts[m.k]||0)||(m.k.startsWith('dt_r_')&&localStorage.getItem(m.k)==null&&m.t!==SY.ts[m.k]))&&!SY.q[m.k]).map(m=>m.k);
   if(need.length){const NB=[];for(let i=0;i<need.length;i+=20)NB.push(need.slice(i,i+20));for(const nb of NB)for(const x of await sbReq('?select=k,v,t&k=in.('+encodeURIComponent(nb.map(k=>'"'+k+'"').join(','))+')')){
     if(x.v===null)localStorage.removeItem(x.k);else _set(x.k,x.k==='dt_pr'?buildPR(x.v.rows):x.v);delete ph0[x.k];SY.ts[x.k]=x.t}}
   for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(SK(k)&&!have.has(k)){SY.ts[k]=SY.ts[k]||Date.now();SY.q[k]=1}}
