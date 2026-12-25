@@ -722,7 +722,7 @@ const SB=!!(SB_URL&&SB_KEY);
 function sbBase(u){u=u.trim();const d=u.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);if(d)return'https://'+d[1]+'.supabase.co';const m=u.match(/[a-z0-9-]+\.supabase\.co/i);return m?'https://'+m[0]:u.replace(/\/+$/,'')}
 const DEF_URL='https://script.google.com/macros/s/AKfycbwoGiqvZDDXjOHXt5xTsj-V-WST3ebSThRQt4y_Fk4nEyWtUiqlKR6vvw7maHer4qy1/exec';
 const SY={url:SB?sbBase(SB_URL):DEF_URL,ts:LS.get(SB?'dt_ts_sb':'dt_ts',{}),q:{},timer:null,busy:false,iv:null},_set=LS.set,SK=k=>/^dt_(days$|r_|rp_|pr$|o_|pd_|po_|x_|cap$|fix$|mpr$|tf$|dp_x$|dp_cap$|tfsrc$|tfhide$|pw$|users$|purged$|fb)/.test(k);
-const VER='v66-zoom',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const VER='v67-zoomtop',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 function mark(k){if(SK(k)&&SY.url){SY.ts[k]=Date.now();_set(SB?'dt_ts_sb':'dt_ts',SY.ts);SY.q[k]=1;if(SY.fc)delete SY.fc[k];if(SY.big)delete SY.big[k];clearTimeout(SY.timer);SY.timer=setTimeout(push,1200);ind('Saving…')}}
 LS.set=(k,v)=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;const ok=_set(k,v);mark(k);return ok};
 LS.del=k=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;try{localStorage.removeItem(k)}catch(e){}mark(k)};
@@ -2429,11 +2429,11 @@ window.RDM={open,draw,state:ST,parseSheet,keys};
  z=Math.min(MAX,Math.max(MIN,z));
  const root=document.documentElement;
  const st=document.createElement('style');
- st.textContent='#zmb{position:fixed;bottom:10px;right:10px;z-index:60;display:flex;align-items:center;gap:2px;background:#fff;border:1px solid #e2d6c8;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.15);padding:2px 4px;font:600 12px system-ui,sans-serif;color:#b45309;user-select:none}#zmb button{border:0;background:none;color:#b45309;font-size:17px;line-height:1;width:30px;height:30px;border-radius:8px;cursor:pointer;padding:0}#zmb button:active{background:#fde9d6}#zmb span{min-width:38px;text-align:center;cursor:pointer}@media(max-width:820px){#zmb{bottom:66px}}@media print{#zmb{display:none!important}}';
+ st.textContent='#zmb{display:flex;align-items:center;gap:4px;margin-left:auto;user-select:none;font:700 13px system-ui,sans-serif;color:#b42f0a}#zmb button{border:1px solid #e2d6c8;background:#fff;color:#b42f0a;font-size:18px;line-height:1;width:32px;height:32px;min-width:32px;border-radius:50%;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center}#zmb button:active{background:#fde9d6}#zmb span{min-width:40px;text-align:center;cursor:pointer}@media print{#zmb{display:none!important}}';
  document.head.appendChild(st);
  const b=document.createElement('div');b.id='zmb';
  b.innerHTML='<button id="zmo" title="Zoom out" aria-label="Zoom out">&#8722;</button><span id="zmv" title="Reset to 100%"></span><button id="zmi" title="Zoom in" aria-label="Zoom in">+</button><button id="zmr" title="Refresh" aria-label="Refresh">&#8635;</button>';
- document.body.appendChild(b);
+ (document.querySelector('header')||document.body).appendChild(b);
  function ap(){root.style.zoom=z===100?'':(z/100);document.getElementById('zmv').textContent=z+'%';try{localStorage.setItem(K,String(z))}catch(e){}try{window.dispatchEvent(new Event('resize'))}catch(e){}}
  function set(v){z=Math.min(MAX,Math.max(MIN,v));ap()}
  document.getElementById('zmo').onclick=()=>set(z-ST);
