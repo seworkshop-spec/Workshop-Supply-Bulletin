@@ -722,7 +722,7 @@ const SB=!!(SB_URL&&SB_KEY);
 function sbBase(u){u=u.trim();const d=u.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);if(d)return'https://'+d[1]+'.supabase.co';const m=u.match(/[a-z0-9-]+\.supabase\.co/i);return m?'https://'+m[0]:u.replace(/\/+$/,'')}
 const DEF_URL='https://script.google.com/macros/s/AKfycbwoGiqvZDDXjOHXt5xTsj-V-WST3ebSThRQt4y_Fk4nEyWtUiqlKR6vvw7maHer4qy1/exec';
 const SY={url:SB?sbBase(SB_URL):DEF_URL,ts:LS.get(SB?'dt_ts_sb':'dt_ts',{}),q:{},timer:null,busy:false,iv:null},_set=LS.set,SK=k=>/^dt_(days$|r_|rp_|pr$|o_|pd_|po_|x_|cap$|fix$|mpr$|tf$|dp_x$|dp_cap$|tfsrc$|tfhide$|pw$|users$|purged$|fb)/.test(k);
-const VER='v68-lowdata',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const VER='v69-lowdata',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 function mark(k){if(SK(k)&&SY.url){SY.ts[k]=Date.now();_set(SB?'dt_ts_sb':'dt_ts',SY.ts);SY.q[k]=1;if(SY.fc)delete SY.fc[k];if(SY.big)delete SY.big[k];clearTimeout(SY.timer);SY.timer=setTimeout(push,1200);ind('Saving…')}}
 LS.set=(k,v)=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;const ok=_set(k,v);mark(k);return ok};
 LS.del=k=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;try{localStorage.removeItem(k)}catch(e){}mark(k)};
@@ -1149,19 +1149,32 @@ async function tfFindTable(base,key,given){if(given)return given;if(TFTBS[base])
  let best='',sc=0;for(const n of names){const cols=Object.keys((defs[n]&&defs[n].properties)||{}).map(nz);let v=0;if(cols.some(c=>['prno','prnumber','prnum'].includes(c)))v+=3;for(const c of['drivername','drivermobile','issuedate','workshop','complainnumber','complainno','complaintno','capacity','jename'])if(cols.includes(c))v++;if(v>sc){sc=v;best=n}}
  if(!best||sc<4)throw new Error('PR table not found automatically. Tables seen: '+(names.join(', ')||'none'));
  return TFTBS[base]=best}
+/* Supabase egress saver: (1) ask feed_version first (TF-Tracker SQL STEP 146) - nothing changed = nothing downloaded; (2) after the first full
+   read, only the rows changed since the last read (updated_at); a full read again every 6 hours (also catches deleted rows); (3) no reading while
+   the app is hidden (it reads as soon as it is opened again). */
+var TFV={};
+async function tfVer(base,key){try{const r=await fetch(base+'/rest/v1/rpc/feed_version',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json'},body:'{}'});if(!r.ok)return null;return String(await r.json())}catch(e){return null}}
 async function tfOne(src){if(tfSecret(src.key))throw new Error('this key is a secret key - use the publishable (anon) key only');
- const base=sbBase(src.url),all=[],tb=await tfFindTable(base,src.key,src.tb),since=ds(Date.now()-120*DAY);
- for(let off=0;;off+=1000){const r=await fetch(base+'/rest/v1/'+encodeURIComponent(tb)+'?select=*&pr_date=gte.'+since+'&order=pr_date.desc,pr_no.asc&limit=1000&offset='+off,{method:'GET',headers:{apikey:src.key,Authorization:'Bearer '+src.key}});
-  if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.message||('HTTP '+r.status))}
-  const a=await r.json();all.push(...a);if(a.length<1000)break}
+ const base=sbBase(src.url),all=[],tb=await tfFindTable(base,src.key,src.tb),since=ds(Date.now()-120*DAY),st=TFV[base]||(TFV[base]={});
+ const ver=await tfVer(base,src.key),full=!st.full||Date.now()-st.full>6*3600e3;
+ if(ver&&st.ver===ver&&!full)return null;                                     // nothing changed on this server since the last read
+ const inc=!full&&st.last?'&updated_at=gt.'+encodeURIComponent(new Date(Date.parse(st.last)-600e3).toISOString()):'';
+ let mx=full?'':(st.last||'');
+ for(let off=0;;off+=1000){const r=await fetch(base+'/rest/v1/'+encodeURIComponent(tb)+'?select=*&pr_date=gte.'+since+inc+'&order=pr_date.desc,pr_no.asc&limit=1000&offset='+off,{method:'GET',headers:{apikey:src.key,Authorization:'Bearer '+src.key}});
+  if(!r.ok){if(inc&&r.status===400){st.full=0;return tfOne(src)}const j=await r.json().catch(()=>({}));throw new Error(j.message||('HTTP '+r.status))}
+  const a=await r.json();all.push(...a);for(const o of a){if(o&&o.updated_at&&String(o.updated_at)>mx)mx=String(o.updated_at)}if(a.length<1000)break}
  const rows=[];for(const o of all){const N={};for(const k in o)N[nz(k)]=o[k];const x=tfRowFrom(f=>{for(const a of TFW[f])if(a in N)return N[a];return''});if(x.p)rows.push(x)}
+ if(full||!st.map)st.map=new Map();for(const x of rows)st.map.set(String(x.p),x);
+ if(full)st.full=Date.now();st.last=mx;if(ver)st.ver=ver;st.at=Date.now();
  return rows}
 async function tfReq(){const S0=tfSources();if(!tfAutoOn())return null;
  const res=await Promise.allSettled(S0.map(tfOne)),rows=[],bad=[];
- res.forEach((r,i)=>{const n=S0[i].n||('Server '+(i+1));if(r.status==='fulfilled'){rows.push(...r.value);TFST[n]=r.value.length+' PRs, created today '+tfTodayN(r.value)+', fetched '+dmy(Date.now(),1).slice(11)}else{TFST[n]='ERROR: '+(r.reason&&r.reason.message||r.reason);bad.push(n+': '+(r.reason&&r.reason.message||r.reason))}});
+ res.forEach((r,i)=>{const n=S0[i].n||('Server '+(i+1));if(r.status==='fulfilled'){const st=TFV[sbBase(S0[i].url)]||{},all=st.map?[...st.map.values()]:(r.value||[]);if(r.value)rows.push(...r.value);TFST[n]=all.length+' PRs, created today '+tfTodayN(all)+', fetched '+dmy(st.at||Date.now(),1).slice(11)+(r.value===null?' (no change since)':'')}else{TFST[n]='ERROR: '+(r.reason&&r.reason.message||r.reason);bad.push(n+': '+(r.reason&&r.reason.message||r.reason))}});
  return{rows,bad,n:S0.length}}
 var TFI=null;
-async function tfPoll(){if(!tfAutoOn())return;try{const q=await tfReq();DP.tfErr=q.bad.length?'TF Tracker problem - '+q.bad.join(' | '):'';if(q.rows.length){const s=tfMerge(q.rows,1);if(s.ch){dpDraw(true);try{if(S.days&&S.days.length)render()}catch(e){}}}}catch(e){DP.tfErr='TF Tracker unreachable: '+e.message}dpInfo()}
+var TFLAST=0;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tfAutoOn()&&Date.now()-TFLAST>3e5)tfPoll()});
+async function tfPoll(){if(!tfAutoOn())return;if(document.hidden)return;TFLAST=Date.now();try{const q=await tfReq();DP.tfErr=q.bad.length?'TF Tracker problem - '+q.bad.join(' | '):'';if(q.rows.length){const s=tfMerge(q.rows,1);if(s.ch){dpDraw(true);try{if(S.days&&S.days.length)render()}catch(e){}}}}catch(e){DP.tfErr='TF Tracker unreachable: '+e.message}dpInfo()}
 setTimeout(()=>{try{if(S.days&&S.days.length)render()}catch(e){}},400);
 setTimeout(()=>{if(tfAutoOn()){tfPoll();clearInterval(TFI);TFI=setInterval(tfPoll,3e5)}},2500);
 function tfParseLine(l){l=l.trim();if(!l)return null;
