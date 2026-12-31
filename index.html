@@ -722,7 +722,7 @@ const SB=!!(SB_URL&&SB_KEY);
 function sbBase(u){u=u.trim();const d=u.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);if(d)return'https://'+d[1]+'.supabase.co';const m=u.match(/[a-z0-9-]+\.supabase\.co/i);return m?'https://'+m[0]:u.replace(/\/+$/,'')}
 const DEF_URL='https://script.google.com/macros/s/AKfycbwoGiqvZDDXjOHXt5xTsj-V-WST3ebSThRQt4y_Fk4nEyWtUiqlKR6vvw7maHer4qy1/exec';
 const SY={url:SB?sbBase(SB_URL):DEF_URL,ts:LS.get(SB?'dt_ts_sb':'dt_ts',{}),q:{},timer:null,busy:false,iv:null},_set=LS.set,SK=k=>/^dt_(days$|r_|rp_|pr$|o_|pd_|po_|x_|cap$|fix$|mpr$|tf$|dp_x$|dp_cap$|tfsrc$|tfhide$|pw$|users$|purged$|fb)/.test(k);
-const VER='v71-selfupd',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const VER='v72-selfupd',ind=m=>{$('#syb').textContent=m+' · '+VER;$('#sst').textContent=m+' · '+VER},hhmm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 function mark(k){if(SK(k)&&SY.url){SY.ts[k]=Date.now();_set(SB?'dt_ts_sb':'dt_ts',SY.ts);SY.q[k]=1;if(SY.fc)delete SY.fc[k];if(SY.big)delete SY.big[k];clearTimeout(SY.timer);SY.timer=setTimeout(push,1200);ind('Saving…')}}
 LS.set=(k,v)=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;const ok=_set(k,v);mark(k);return ok};
 LS.del=k=>{WLC=NSC=null;if(k!=='dt_dp_x')DPC=TFC=null;try{localStorage.removeItem(k)}catch(e){}mark(k)};
@@ -1540,6 +1540,15 @@ $('#dprok').onclick=dpRespSave;$('#dprcx').onclick=()=>$('#dpr').close();
  const icon=n=>{try{const c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),r=n*.22,gr=g.createLinearGradient(0,0,n,n);gr.addColorStop(0,'#1e40af');gr.addColorStop(1,'#2563eb');g.fillStyle=gr;g.beginPath();g.moveTo(r,0);g.arcTo(n,0,n,n,r);g.arcTo(n,n,0,n,r);g.arcTo(0,n,0,0,r);g.arcTo(0,0,n,0,r);g.fill();g.font=(n*.6)+'px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('⚡',n/2,n/2+n*.04);return c.toDataURL('image/png')}catch(x){return ''}};
  fetch('manifest.webmanifest',{method:'HEAD'}).then(r=>{if(!r.ok)throw 0}).catch(()=>{const u=location.origin+location.pathname,m={name:'DT Complaint Report',short_name:'DT Report',start_url:u,scope:u.replace(/[^\/]*$/,''),display:'standalone',background_color:'#f1f5f9',theme_color:'#1e40af',icons:[{src:icon(192),sizes:'192x192',type:'image/png',purpose:'any'},{src:icon(512),sizes:'512x512',type:'image/png',purpose:'any'}]};document.getElementById('mf').href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}))});
  if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+ /* AUTO UPDATE: every 10 min (and when the app is shown again) read sw.js (about 1 KB); a newer version on GitHub is loaded by itself at a SAFE moment:
+    nothing waiting to be saved to the server, no window open, nobody typing, no click/key/touch for 3 minutes. Never a loop (30 min between tries). */
+ (function(){const MINE='dt-report-v72';let NEW='',idle=Date.now();['click','keydown','touchstart','input','wheel'].forEach(ev=>addEventListener(ev,()=>{idle=Date.now()},true));
+  const busy=()=>{try{if(typeof SY!=='undefined'&&(Object.keys(SY.q||{}).length||SY.pb))return 1}catch(e){}if(document.querySelector('dialog[open]'))return 1;const a=document.activeElement;if(a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))&&document.hasFocus())return 1;return Date.now()-idle<18e4?1:0};
+  const safe=()=>{if(!NEW)return;try{const t=JSON.parse(sessionStorage.getItem('dt_upd_try')||'null');if(t&&t.v===NEW&&Date.now()-t.at<18e5)return}catch(e){}if(busy())return;try{sessionStorage.setItem('dt_upd_try',JSON.stringify({v:NEW,at:Date.now()}))}catch(e){}location.reload()};
+  const check=()=>{if(location.protocol!=='https:'&&location.hostname!=='localhost')return;fetch('sw.js?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const C\s*=\s*['"]([^'"]+)['"]/.exec(t||'');if(!m||m[1]===MINE)return;NEW=m[1];try{navigator.serviceWorker&&navigator.serviceWorker.getRegistration().then(g=>g&&g.update()).catch(()=>{})}catch(e){}safe()}).catch(()=>{})};
+  setTimeout(check,6e4);setInterval(check,6e5);setInterval(safe,6e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(NEW)safe();else check()}});
+  try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.t==='wb-ping'){try{e.ports[0]&&e.ports[0].postMessage('ok')}catch(x){}setTimeout(check,1500)}})}catch(e){}
+  window.dtUpd={check,safe,st:()=>({mine:MINE,nw:NEW}),_idle:v=>{idle=v}}})();
  addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;if(standalone())return;bi.hidden=false;if(!localStorage.getItem('dt_ib_x')){ib.style.display='flex'}});
  addEventListener('appinstalled',hideAll);
  if(!standalone()&&ios){bi.hidden=false}
@@ -2457,13 +2466,6 @@ window.RDM={open,draw,state:ST,parseSheet,keys};
  let sv='';window.addEventListener('beforeprint',()=>{sv=root.style.zoom;root.style.zoom=''});window.addEventListener('afterprint',()=>{root.style.zoom=sv});
  ap();
  document.addEventListener('visibilitychange',()=>{try{if(!document.hidden&&typeof pull==='function'&&SY.url)pull()}catch(e){}});
- /* auto update: when a newer version is on the server, the app reloads by itself, but only when it is idle (no window open, nothing being typed, nothing waiting to be saved) */
- let chk=0;
- const idle=()=>{try{if(document.querySelector('dialog[open]'))return false;const a=document.activeElement;if(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable))return false;if(typeof SY!=='undefined'&&(SY.busy||SY.pb||Object.keys(SY.q||{}).length))return false;return true}catch(e){return false}};
- async function upd(){try{if(document.hidden||Date.now()-chk<6e4)return;chk=Date.now();const r=await fetch('./index.html?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const VER='([^']+)'/);if(!m||m[1]===VER)return;window.__newVer=m[1];if(idle())location.reload()}catch(e){}}
- setTimeout(upd,45000);setInterval(upd,6e5);
- try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.t==='wb-ping'){try{e.ports[0]&&e.ports[0].postMessage('ok')}catch(x){}chk=0;setTimeout(upd,1500)}})}catch(e){}
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(upd,3000)});
 })();
 
 </script>
